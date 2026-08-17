@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.RnaUnifier;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.io.*;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -54,7 +55,11 @@ class RnaUnifierIntegrationTest {
     private File resourceFile(String path) {
         URL url = getClass().getClassLoader().getResource(path);
         assertNotNull(url, "Resource not found: " + path);
-        return new File(url.getFile());
+        try {
+            return new File(url.toURI());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException("Invalid resource URI: " + path, e);
+        }
     }
 
     /** Verifica che l'output extended BPSEQ abbia un'intestazione corretta. */
