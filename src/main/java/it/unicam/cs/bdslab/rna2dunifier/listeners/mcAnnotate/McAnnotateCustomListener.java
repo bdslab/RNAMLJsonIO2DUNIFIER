@@ -21,6 +21,7 @@ import it.unicam.cs.bdslab.mcannotate.McAnnotateGrammarParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.HashMap;
 import java.util.Map;
 import org.antlr.v4.runtime.tree.TerminalNode;
@@ -170,6 +171,35 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         return Integer.parseInt(residueId.substring(i));
     }
 
+    /**
+     * Extracts the chain identifier from a {@code RESREF} token (WP5 task #3), which the
+     * grammar defines as either a quoted chain plus number (e.g. {@code '3'1} → chain
+     * {@code "3"}) or a single letter plus number (e.g. {@code C1} → chain {@code "C"}).
+     *
+     * @param residueId the residue identifier (e.g. "A1" or "'3'1")
+     * @return the chain identifier, or {@code null} if it could not be parsed
+     */
+    private String parseChain(String residueId) {
+        if (residueId == null || residueId.isEmpty()) return null;
+
+        if (residueId.charAt(0) == '\'') {
+            int closingQuote = residueId.indexOf('\'', 1);
+            if (closingQuote < 0) {
+                logger.warn("Malformed quoted chain in residue id '{}'", residueId);
+                return null;
+            }
+            return residueId.substring(1, closingQuote);
+        }
+
+        int i = residueId.length();
+        while (i > 0 && Character.isDigit(residueId.charAt(i - 1))) i--;
+        if (i == 0) {
+            logger.warn("No chain prefix found in residue id '{}'", residueId);
+            return null;
+        }
+        return residueId.substring(0, i);
+    }
+
     // ----------------------------------------------------------------------
     // Stacking and base-pair lines – build pairs
     // ----------------------------------------------------------------------
@@ -305,6 +335,14 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             nt2,
             bondType
         );
-        return new Pair(zero1, zero2, nt1, nt2, bondType);
+        return new Pair.Builder()
+            .setPos1(zero1)
+            .setPos2(zero2)
+            .setNucleotide1(nt1)
+            .setNucleotide2(nt2)
+            .setType(bondType)
+            .setResidue1(new ResidueId.Builder().setAuthAsymId(parseChain(parts[0])).setAuthSeqId(orig1).build())
+            .setResidue2(new ResidueId.Builder().setAuthAsymId(parseChain(parts[1])).setAuthSeqId(orig2).build())
+            .build();
     }
 }

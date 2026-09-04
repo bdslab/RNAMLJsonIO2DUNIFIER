@@ -189,6 +189,12 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     @Override
     public void enterResidueSpec(BarnabaGrammarParser.ResidueSpecContext ctx) {
         int pdbNumber = Integer.parseInt(ctx.INT().getFirst().getText());
+        // ctx.INT().get(1) (the "_0" suffix in e.g. "A_1_0") is intentionally left unread here:
+        // WP5 task #3 does not populate ResidueId.authAsymId for Barnaba, since this second
+        // integer's semantics are unverified (always "_0" in the current samples) and it would
+        // be a guess to treat it as a chain identifier.
+        // TODO WP4 (07/09): verificare semantica esatta del 2° intero di Barnaba prima di usarlo
+        // come possibile chain ID.
         Integer index = nucleotidePositionMap.get(pdbNumber);
         if (index == null) {
             logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);

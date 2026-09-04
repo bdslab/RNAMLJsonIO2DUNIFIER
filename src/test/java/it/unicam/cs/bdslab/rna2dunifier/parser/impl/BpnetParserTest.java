@@ -448,4 +448,29 @@ class BpnetParserTest {
                 return BondType.UNKNOWN;
         }
     }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #3: chain identifier, tool-reported residue number, insertion code
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("1YMO_A – first pair carries authAsymId, authSeqId and the fixed insertionCode '?'")
+    void test1YMO_A_residueIdPopulated() throws Exception {
+        // Line: "1 1 G ? A 29 29 C ? A W:WC BP 0.37" -> zero-based pair (0,28)
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.1YMO_A.out"));
+        Pair pair = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 0 && p.getPos2() == 28) || (p.getPos1() == 28 && p.getPos2() == 0))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertNotNull(pair.getResidue1());
+        assertNotNull(pair.getResidue2());
+        assertEquals("A", pair.getResidue1().getAuthAsymId());
+        assertEquals("A", pair.getResidue2().getAuthAsymId());
+        assertEquals(1, pair.getResidue1().getAuthSeqId());
+        assertEquals(29, pair.getResidue2().getAuthSeqId());
+        assertEquals("?", pair.getResidue1().getInsertionCode());
+        assertEquals("?", pair.getResidue2().getInsertionCode());
+    }
 }

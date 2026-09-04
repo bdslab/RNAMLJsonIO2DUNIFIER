@@ -329,4 +329,22 @@ class McAnnotateParserTest {
             }
         }
     }
+
+    // =========================================================================
+    // WP5 task #3: chain identifier and tool-reported residue number
+    // =========================================================================
+    @Test
+    @DisplayName("1YMO_A – A1-A29 carries chain 'A' and authSeqId 1/29 on its ResidueId")
+    void test1YMO_A_residueIdPopulated() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.txt"));
+        Pair pair = getPair(s.getPairs(), 0, 28);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertNotNull(pair.getResidue1());
+        assertNotNull(pair.getResidue2());
+        assertEquals("A", pair.getResidue1().getAuthAsymId());
+        assertEquals("A", pair.getResidue2().getAuthAsymId());
+        // getResidue1()/getResidue2() reflect PAIR_ID order (e.g. "A1-A29"), not pos1/pos2 order.
+        Set<Integer> authSeqIds = Set.of(pair.getResidue1().getAuthSeqId(), pair.getResidue2().getAuthSeqId());
+        assertEquals(Set.of(1, 29), authSeqIds);
+    }
 }

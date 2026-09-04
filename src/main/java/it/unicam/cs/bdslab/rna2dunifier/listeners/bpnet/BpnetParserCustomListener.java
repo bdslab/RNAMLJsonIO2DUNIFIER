@@ -21,6 +21,7 @@ import it.unicam.cs.bdslab.bpnet.BpnetGrammarParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -35,6 +36,8 @@ import org.slf4j.LoggerFactory;
  * {@link ExtendedRNASecondaryStructure} object. It handles:
  * <ul>
  *   <li>Header lines containing a position and nucleotide (building the sequence)</li>
+ *   <li>Header and pair lines' chain identifier (second {@code TEXT} token) into a
+ *       {@link ResidueId} per residue, with a fixed {@code "?"} insertion code (WP5 task #3)</li>
  *   <li>Pair lines containing two positions and a bond specification</li>
  *   <li>Conversion of bpnet bond notations into internal {@link BondType} format</li>
  * </ul>
@@ -79,6 +82,9 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
 
     /** Current nucleotide character from the most recent header line. */
     private String currentNucleotide;
+
+    /** Identity of the residue described by the most recent header line (WP5 task #3). */
+    private ResidueId currentResidue;
 
     /**
      * Returns the parsed RNA secondary structure.
@@ -127,6 +133,16 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         String currentNucleotideRaw = ctx.TEXT().getFirst().getText();
         currentNucleotide = currentNucleotideRaw.length() > 1 ? "N" : currentNucleotideRaw;
 
+        // WP5 task #3: chain identifier is the second TEXT token (after the '?' separator);
+        // insertion code is always the fixed literal "?" for bpnet (the format always includes
+        // that column, but never a real insertion code).
+        String currentChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
+        currentResidue = new ResidueId.Builder()
+            .setAuthAsymId(currentChain)
+            .setAuthSeqId(currentPosition)
+            .setInsertionCode("?")
+            .build();
+
         sequence.append(currentNucleotide);
         if (logger.isTraceEnabled()) logger.trace("Added residue {}: {}", currentPosition, currentNucleotide);
     }
@@ -143,22 +159,33 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     @Override
     public void enterPair(BpnetGrammarParser.PairContext ctx) {
         BondType type = getType(ctx.BOND().getText());
+        int partnerPosition = Integer.parseInt(ctx.INT().getFirst().getText());
         if (type == null) {
             logger.warn(
                 "Bond type is null for pair {}‑{} (bond={})",
                 currentPosition,
-                Integer.parseInt(ctx.INT().getFirst().getText()),
+                partnerPosition,
                 ctx.BOND().getText()
             );
         }
+
+        String partnerChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
+        ResidueId partnerResidue = new ResidueId.Builder()
+            .setAuthAsymId(partnerChain)
+            .setAuthSeqId(partnerPosition)
+            .setInsertionCode("?")
+            .build();
+
         pairs.add(
-            new Pair(
-                currentPosition - 1,
-                Integer.parseInt(ctx.INT().getFirst().getText()) - 1,
-                currentNucleotide,
-                ctx.TEXT().getFirst().getText(),
-                type
-            )
+            new Pair.Builder()
+                .setPos1(currentPosition - 1)
+                .setPos2(partnerPosition - 1)
+                .setNucleotide1(currentNucleotide)
+                .setNucleotide2(ctx.TEXT().getFirst().getText())
+                .setType(type)
+                .setResidue1(currentResidue)
+                .setResidue2(partnerResidue)
+                .build()
         );
     }
 

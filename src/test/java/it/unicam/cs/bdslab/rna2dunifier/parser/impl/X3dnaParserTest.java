@@ -167,4 +167,30 @@ class X3dnaParserTest {
             assertNotEquals(p.getPos1(), p.getPos2(), "Self-pair found at position " + p.getPos1() + " in " + fileName);
         }
     }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #3: chain identifier (previously discarded from "A.G1"-style identifiers)
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("Pair-only JSON – chain prefix populated on ResidueId (nt1='A.G1', nt2='A.C29')")
+    void testPairOnlyJson_chainPopulated() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A_dssr.json"));
+        // Note: in the pair-only JSON the position map is built from the distinct PDB residue
+        // numbers that actually appear across the "pairs" array (sorted), not from a dense
+        // 1..N range - residue 29 lands at zero-based index 24 here, not 28, because several
+        // residues between 1 and 29 never appear in any pair in this particular file.
+        Pair pair = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 0 && p.getPos2() == 24) || (p.getPos1() == 24 && p.getPos2() == 0))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(pair, "Expected pair (0,24)");
+        assertNotNull(pair.getResidue1());
+        assertNotNull(pair.getResidue2());
+        assertEquals("A", pair.getResidue1().getAuthAsymId());
+        assertEquals("A", pair.getResidue2().getAuthAsymId());
+        assertEquals(1, pair.getResidue1().getAuthSeqId());
+        assertEquals(29, pair.getResidue2().getAuthSeqId());
+    }
 }

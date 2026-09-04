@@ -221,4 +221,33 @@ class RnaModelEnricherTest {
         assertEquals(1, matches.size(), "Expected exactly one StackingInteraction for the adjacent pair A2-A3");
         assertEquals("stacking", matches.get(0).getProvenance().getAnnotationType());
     }
+
+    @Test
+    @DisplayName("WP5 task #3: FR3D's structure-level Chain ID/PDB ID propagate to every ResidueId")
+    void fr3dChainAndPdbIdPropagatedFromHeaderInfo() throws Exception {
+        // JSONFr3dListener is untouched by task #3: chain/PDB ID stay in headerInfo only
+        // ("chain_id": "A", "pdb_id": "1YMO_A"), so the enricher's generic headerInfo-merge is
+        // what makes them reach ResidueId here.
+        ExtendedRNASecondaryStructure structure;
+        try (
+            InputStream is = getClass()
+                .getClassLoader()
+                .getResourceAsStream("rna-output/fr3d/1YMO_A_A_basepair.json")
+        ) {
+            assertNotNull(is, "FR3D sample resource not found");
+            structure = new it.unicam.cs.bdslab.rna2dunifier.parser.impl.Fr3dParser().parse(is);
+        }
+        assertEquals("A", structure.getHeaderInfo().get("Chain ID"));
+        assertEquals("1YMO_A", structure.getHeaderInfo().get("PDB ID"));
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.FR3D, "2026-09-04T00:00:00Z");
+
+        assertFalse(enriched.getBasePairInteractions().isEmpty());
+        for (BasePairInteraction bp : enriched.getBasePairInteractions()) {
+            assertEquals("A", bp.getFirstResidue().getAuthAsymId());
+            assertEquals("A", bp.getSecondResidue().getAuthAsymId());
+            assertEquals("1YMO_A", bp.getFirstResidue().getPdbId());
+            assertEquals("1YMO_A", bp.getSecondResidue().getPdbId());
+        }
+    }
 }

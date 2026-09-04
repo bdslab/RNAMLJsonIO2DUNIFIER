@@ -21,6 +21,7 @@ import it.unicam.cs.bdslab.JSON.JSONParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,6 +38,8 @@ import org.slf4j.LoggerFactory;
  *       ignoring nested arrays with the same name (e.g., inside {@code "helices"} or {@code "stems"}).</li>
  *   <li>Parsing nucleotide identifiers in formats like {@code "A.G2"}, {@code "A.GTP1"}, or {@code "A.A23/76"}
  *       into a nucleotide letter (or {@code "N"} for non‑standard residues) and a PDB position number.</li>
+ *   <li>Extracting the chain prefix (e.g. {@code "A"} in {@code "A.G2"}) into a {@link ResidueId}
+ *       per residue, previously discarded entirely (WP5 task #3).</li>
  *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
  *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
@@ -333,10 +336,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 return;
             }
 
+            // WP5 task #3: the chain prefix (e.g. "A" in "A.G2"), discarded until now.
+            ResidueId residueId = new ResidueId.Builder().setAuthAsymId(extractChain(fullIdentifier)).setAuthSeqId(pdbPos).build();
+
             if (isFirst) {
-                builder.setPos1(idx).setNucleotide1(base);
+                builder.setPos1(idx).setNucleotide1(base).setResidue1(residueId);
             } else {
-                builder.setPos2(idx).setNucleotide2(base);
+                builder.setPos2(idx).setNucleotide2(base).setResidue2(residueId);
             }
         }
 
@@ -373,6 +379,20 @@ public class JSONX3dnaListener extends JSONBaseListener {
             }
             // In case of multiple dots, take everything after the first dot
             return full.substring(full.indexOf('.') + 1);
+        }
+
+        /**
+         * Extracts the chain identifier (everything before the first dot) from a full
+         * identifier, e.g. {@code "A.G2"} → {@code "A"} (WP5 task #3).
+         *
+         * @param full the full identifier (e.g., {@code "A.G2"})
+         * @return the chain identifier, or {@code null} if there is no dot to split on
+         */
+        private String extractChain(String full) {
+            if (full == null || full.isEmpty()) return null;
+            int dotIndex = full.indexOf('.');
+            if (dotIndex < 0) return null;
+            return full.substring(0, dotIndex);
         }
 
         /**
