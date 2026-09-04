@@ -23,6 +23,7 @@ import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import java.io.InputStream;
 import java.util.*;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -250,6 +251,31 @@ class RnaviewParserTest {
                     }
                 }
             }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #3: chain identifier and tool-reported residue number
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("1YMO_A – chain and tool-reported residue number populated on ResidueId")
+    void testParse1YMO_A_residueIdPopulated() throws Exception {
+        // Line: "1_29, A:     1 G-C    29 A: +/+ cis         XIX" -> zero-based pair (0,28)
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("rna-output/rnaview/1YMO_A.pdb.out")) {
+            ExtendedRNASecondaryStructure s = parser.parse(is);
+            Pair pair = s
+                .getPairs()
+                .stream()
+                .filter(p -> (p.getPos1() == 0 && p.getPos2() == 28) || (p.getPos1() == 28 && p.getPos2() == 0))
+                .findFirst()
+                .orElse(null);
+            assertNotNull(pair, "Expected pair (0,28)");
+            assertNotNull(pair.getResidue1());
+            assertNotNull(pair.getResidue2());
+            assertEquals("A", pair.getResidue1().getAuthAsymId());
+            assertEquals("A", pair.getResidue2().getAuthAsymId());
+            assertEquals(1, pair.getResidue1().getAuthSeqId());
+            assertEquals(29, pair.getResidue2().getAuthSeqId());
         }
     }
 }

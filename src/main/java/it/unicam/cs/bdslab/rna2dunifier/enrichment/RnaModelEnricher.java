@@ -157,11 +157,13 @@ public final class RnaModelEnricher {
 
     /**
      * Resolves the {@link ResidueId} for one side of a pair: starts from what the listener
-     * already populated on the {@link Pair} (if any), falls back to a minimal identity built
-     * from the position/nucleotide otherwise, then fills in {@code authAsymId}/{@code pdbId}
-     * from structure‑level {@code headerInfo} if the listener did not set them per‑residue
-     * (this is how FR3D's structure‑level "Chain ID"/"PDB ID" reach {@link ResidueId} without
-     * any FR3D‑specific branching here).
+     * already populated on the {@link Pair} (if any), falling back field‑by‑field — not
+     * all‑or‑nothing — to a position/nucleotide‑derived default for {@code authSeqId}/
+     * {@code residueName}, and to structure‑level {@code headerInfo} for {@code authAsymId}/
+     * {@code pdbId}, whenever the listener left that specific field unset (this is how FR3D's
+     * structure‑level "Chain ID"/"PDB ID" reach {@link ResidueId} without any FR3D‑specific
+     * branching here, and how a listener that only sets e.g. {@code authAsymId} still gets a
+     * sensible {@code residueName} in the meantime).
      */
     private static ResidueId resolveResidueId(Pair pair, boolean first, Map<String, String> headerInfo) {
         ResidueId base = first ? pair.getResidue1() : pair.getResidue2();
@@ -171,9 +173,9 @@ public final class RnaModelEnricher {
         String pdbId = base != null ? base.getPdbId() : null;
         Integer modelId = base != null ? base.getModelId() : null;
         String authAsymId = base != null ? base.getAuthAsymId() : null;
-        Integer authSeqId = base != null ? base.getAuthSeqId() : (pos + 1);
+        Integer authSeqId = (base != null && base.getAuthSeqId() != null) ? base.getAuthSeqId() : (pos + 1);
         String insertionCode = base != null ? base.getInsertionCode() : null;
-        String residueName = base != null ? base.getResidueName() : nucleotide;
+        String residueName = (base != null && base.getResidueName() != null) ? base.getResidueName() : nucleotide;
 
         if (authAsymId == null) authAsymId = headerInfo.get(CHAIN_ID_HEADER);
         if (pdbId == null) pdbId = headerInfo.get(PDB_ID_HEADER);
