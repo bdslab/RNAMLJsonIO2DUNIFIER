@@ -23,7 +23,10 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.StackingInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import it.unicam.cs.bdslab.rna2dunifier.parser.impl.McAnnotateParser;
+import it.unicam.cs.bdslab.rna2dunifier.parser.impl.RnaviewParser;
 import it.unicam.cs.bdslab.rna2dunifier.parser.impl.X3dnaParser;
 import java.io.InputStream;
 import java.util.List;
@@ -140,12 +143,82 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("Stacking and base-triple lists stay empty until their own WP5 tasks (#2, #8)")
-    void stackingAndTripleListsEmptyForNow() throws Exception {
+    @DisplayName("Base-triple list stays empty until its own WP5 task (#8)")
+    void tripleListEmptyForNow() throws Exception {
         ExtendedRNASecondaryStructure structure = parseX3dnaSample();
         EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
 
-        assertTrue(enriched.getStackingInteractions().isEmpty());
         assertTrue(enriched.getBaseTripleInteractions().isEmpty());
+    }
+
+    @Test
+    @DisplayName("x3dna sample has no STACKING pairs today, so its stacking list is empty")
+    void x3dnaSampleHasNoStacking() throws Exception {
+        ExtendedRNASecondaryStructure structure = parseX3dnaSample();
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
+
+        assertTrue(structure.getPairs().stream().noneMatch(p -> p.getType() == BondType.STACKING));
+        assertTrue(enriched.getStackingInteractions().isEmpty());
+    }
+
+    @Test
+    @DisplayName("WP5 task #2: RNAview stacking pairs are classified as StackingInteraction, not BasePairInteraction")
+    void rnaviewStackingClassifiedAsStackingInteraction() throws Exception {
+        ExtendedRNASecondaryStructure structure;
+        try (
+            InputStream is = getClass()
+                .getClassLoader()
+                .getResourceAsStream("rna-output/rnaview/1YMO_A.pdb.out")
+        ) {
+            assertNotNull(is, "RNAview sample resource not found");
+            structure = new RnaviewParser().parse(is);
+        }
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.RNAVIEW, "2026-09-04T00:00:00Z");
+
+        // The raw RNAview file has a known stacked pair at zero-based positions 6,35 (see
+        // RnaviewParserTest#testParse1YMO_Raw_ContainsStackedAndNonCanonical). Its ResidueId
+        // is not yet populated by the listener (WP5 task #3), so it falls back to authSeqId = pos+1.
+        boolean hasExpectedStack = enriched
+            .getStackingInteractions()
+            .stream()
+            .anyMatch(
+                st ->
+                    (st.getFirstResidue().getAuthSeqId() == 7 && st.getSecondResidue().getAuthSeqId() == 36) ||
+                    (st.getFirstResidue().getAuthSeqId() == 36 && st.getSecondResidue().getAuthSeqId() == 7)
+            );
+        assertTrue(hasExpectedStack, "Expected a StackingInteraction for RNAview's stacked pair 7-36");
+
+        // No STACKING pair should have leaked into the base-pair list.
+        assertTrue(enriched.getBasePairInteractions().stream().allMatch(bp -> bp.getNormalizedFamily() != BondType.STACKING));
+    }
+
+    @Test
+    @DisplayName("WP5 task #2 bug fix: mc-annotate 'Adjacent stackings' now produce StackingInteraction")
+    void mcAnnotateAdjacentStackingClassified() throws Exception {
+        ExtendedRNASecondaryStructure structure;
+        try (
+            InputStream is = getClass()
+                .getClassLoader()
+                .getResourceAsStream("rna-output/mc-annotate/txt/1YMO_A.txt")
+        ) {
+            assertNotNull(is, "mc-annotate sample resource not found");
+            structure = new McAnnotateParser().parse(is);
+        }
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.MCANNOTATE, "2026-09-04T00:00:00Z");
+
+        // "A2-A3 : adjacent_5p upward pairing" -> zero-based positions 1,2 -> authSeqId 2,3
+        List<StackingInteraction> matches = enriched
+            .getStackingInteractions()
+            .stream()
+            .filter(
+                st ->
+                    (st.getFirstResidue().getAuthSeqId() == 2 && st.getSecondResidue().getAuthSeqId() == 3) ||
+                    (st.getFirstResidue().getAuthSeqId() == 3 && st.getSecondResidue().getAuthSeqId() == 2)
+            )
+            .toList();
+        assertEquals(1, matches.size(), "Expected exactly one StackingInteraction for the adjacent pair A2-A3");
+        assertEquals("stacking", matches.get(0).getProvenance().getAnnotationType());
     }
 }

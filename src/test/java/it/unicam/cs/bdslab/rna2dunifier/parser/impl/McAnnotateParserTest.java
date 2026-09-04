@@ -76,10 +76,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("1YMO_A – total base pairs (33)")
+    @DisplayName("1YMO_A – total base pairs (55, including adjacent stackings)")
     void test1YMO_A_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.txt"));
-        assertEquals(33, s.getPairs().size());
+        assertEquals(55, s.getPairs().size());
     }
 
     @Test
@@ -126,10 +126,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("2K95_A – total base pairs (35)")
+    @DisplayName("2K95_A – total base pairs (56, including adjacent stackings)")
     void test2K95_A_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A.txt"));
-        assertEquals(35, s.getPairs().size());
+        assertEquals(56, s.getPairs().size());
     }
 
     @Test
@@ -166,10 +166,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("2M8K_A – total base pairs (33)")
+    @DisplayName("2M8K_A – total base pairs (59, including adjacent stackings)")
     void test2M8K_A_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("2M8K_A.txt"));
-        assertEquals(33, s.getPairs().size());
+        assertEquals(59, s.getPairs().size());
     }
 
     @Test
@@ -197,10 +197,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("4PLX_A – total base pairs (41)")
+    @DisplayName("4PLX_A – total base pairs (96, including adjacent stackings)")
     void test4PLX_A_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_A.txt"));
-        assertEquals(41, s.getPairs().size());
+        assertEquals(96, s.getPairs().size());
     }
 
     @Test
@@ -226,10 +226,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("4PLX_B – total base pairs (44)")
+    @DisplayName("4PLX_B – total base pairs (88, including adjacent stackings)")
     void test4PLX_B_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B.txt"));
-        assertEquals(44, s.getPairs().size());
+        assertEquals(88, s.getPairs().size());
     }
 
     @Test
@@ -255,10 +255,10 @@ class McAnnotateParserTest {
     }
 
     @Test
-    @DisplayName("4PLX_C – total base pairs (38)")
+    @DisplayName("4PLX_C – total base pairs (81, including adjacent stackings)")
     void test4PLX_C_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_C.txt"));
-        assertEquals(38, s.getPairs().size());
+        assertEquals(81, s.getPairs().size());
     }
 
     @Test
@@ -274,17 +274,56 @@ class McAnnotateParserTest {
     }
 
     // =========================================================================
+    // Adjacent stackings (WP5 task #2 bug fix: enterAdjacentLine was missing)
+    // =========================================================================
+    @Test
+    @DisplayName("1YMO_A – 'Adjacent stackings' section now produces STACKING pairs")
+    void test1YMO_A_adjacentStackingsProduceStackingPairs() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.txt"));
+        // "A2-A3 : adjacent_5p upward pairing" -> indices 1,2
+        Pair adjacentStack = getPair(s.getPairs(), 1, 2);
+        assertNotNull(adjacentStack, "Expected a pair for the adjacent stacking A2-A3");
+        boolean hasStackingForPair12 = s
+            .getPairs()
+            .stream()
+            .anyMatch(p -> ((p.getPos1() == 1 && p.getPos2() == 2) || (p.getPos1() == 2 && p.getPos2() == 1)) && p.getType() == BondType.STACKING);
+        assertTrue(hasStackingForPair12, "A2-A3 should have a STACKING interaction from the Adjacent stackings section");
+    }
+
+    @Test
+    @DisplayName("1YMO_A – A2-A3 also carries a separate (non-stacking) Base-pairs annotation")
+    void test1YMO_A_adjacentPairAlsoHasBasePairAnnotation() throws Exception {
+        // mc-annotate reports A2-A3 twice: once as a stacking (Adjacent stackings) and once
+        // with its own edge annotation in Base-pairs ("G-G O2'/C8 ... adjacent_5p upward pairing",
+        // which has no cis/trans token and therefore normalizes to BondType.UNKNOWN). Both are
+        // legitimate, distinct interactions for the same two residues.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.txt"));
+        long distinctTypesForPair12 = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 1 && p.getPos2() == 2) || (p.getPos1() == 2 && p.getPos2() == 1))
+            .map(Pair::getType)
+            .distinct()
+            .count();
+        assertEquals(2, distinctTypesForPair12, "A2-A3 should carry two distinct interaction types (STACKING and UNKNOWN)");
+    }
+
+    // =========================================================================
     // Global consistency checks
     // =========================================================================
     @Test
-    @DisplayName("All files – no duplicate pairs")
+    @DisplayName("All files – no duplicate (position, type) pairs")
     void testNoDuplicatePairs() throws Exception {
+        // Keyed on (pos1, pos2, type) rather than just (pos1, pos2): mc-annotate can legitimately
+        // report two different interactions for the same residue pair — e.g. a stacking annotation
+        // in "Adjacent stackings" and a separate (possibly non-canonical/UNKNOWN) annotation for the
+        // same two residues in "Base-pairs" (see 1YMO_A.txt, A2-A3). That is not a duplicate.
         String[] files = { "1YMO_A.txt", "2K95_A.txt", "2M8K_A.txt", "4PLX_A.txt", "4PLX_B.txt", "4PLX_C.txt" };
         for (String file : files) {
             ExtendedRNASecondaryStructure s = parser.parse(resource(file));
             Set<String> keys = new HashSet<>();
             for (Pair p : s.getPairs()) {
-                String key = Math.min(p.getPos1(), p.getPos2()) + "_" + Math.max(p.getPos1(), p.getPos2());
+                String key = Math.min(p.getPos1(), p.getPos2()) + "_" + Math.max(p.getPos1(), p.getPos2()) + "_" + p.getType();
                 assertFalse(keys.contains(key), "Duplicate pair in " + file + ": " + key);
                 keys.add(key);
             }

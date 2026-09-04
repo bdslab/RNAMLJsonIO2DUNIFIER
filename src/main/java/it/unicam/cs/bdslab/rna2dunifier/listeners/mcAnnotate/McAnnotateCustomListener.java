@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
  * {@link ExtendedRNASecondaryStructure} object. It handles:
  * <ul>
  *   <li>Residue section – reconstructs the RNA sequence and builds a position map</li>
- *   <li>Non‑adjacent stacking lines – creates stacking interactions</li>
+ *   <li>Adjacent and non‑adjacent stacking lines – creates stacking interactions</li>
  *   <li>Base‑pair lines – creates base‑pair interactions with proper bond types</li>
  * </ul>
  * The listener maps original residue numbers to zero‑based indices and
@@ -173,6 +173,22 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     // ----------------------------------------------------------------------
     // Stacking and base-pair lines – build pairs
     // ----------------------------------------------------------------------
+
+    /**
+     * Called when entering an {@code adjacentLine} rule (the "Adjacent stackings" section,
+     * i.e. stacking between consecutive bases). Creates a stacking pair (bond type
+     * "stacking") and adds it to the structure builder, exactly like
+     * {@link #enterNonAdjacentLine(McAnnotateGrammarParser.NonAdjacentLineContext)} does for
+     * the "Non-Adjacent stackings" section.
+     *
+     * @param ctx the parse tree context
+     */
+    @Override
+    public void enterAdjacentLine(McAnnotateGrammarParser.AdjacentLineContext ctx) {
+        String pairId = ctx.PAIR_ID().getText();
+        Pair p = buildPair(pairId, BondType.STACKING);
+        structureBuilder.addPair(p);
+    }
 
     /**
      * Called when entering a {@code nonAdjacentLine} rule.
