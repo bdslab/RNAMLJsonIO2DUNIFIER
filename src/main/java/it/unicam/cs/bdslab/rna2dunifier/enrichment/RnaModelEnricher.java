@@ -94,31 +94,37 @@ public final class RnaModelEnricher {
         String toolVersion = headerInfo.get(TOOL_VERSION_HEADER);
 
         AnalysisProvenance basePairProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-pair");
+        AnalysisProvenance stackingProvenance = buildProvenance(toolType, toolVersion, executionDate, "stacking");
 
         List<BasePairInteraction> basePairInteractions = new ArrayList<>();
+        List<StackingInteraction> stackingInteractions = new ArrayList<>();
 
         for (Pair pair : structure.getPairs()) {
-            // Stacking pairs are classified into StackingInteraction starting from WP5 task #2
-            // (feature/2-stacking-export); until then they are skipped here entirely, matching
-            // today's behaviour where BpseqExporter already excludes STACKING from its columns.
-            if (pair.getType() == BondType.STACKING) continue;
-
             ResidueId first = resolveResidueId(pair, true, headerInfo);
             ResidueId second = resolveResidueId(pair, false, headerInfo);
 
-            basePairInteractions.add(
-                new BasePairInteraction.Builder()
-                    .setProvenance(basePairProvenance)
-                    .setFirstResidue(first)
-                    .setSecondResidue(second)
-                    .setCisTransOrientation(cisTransOf(pair.getType()))
-                    .setNormalizedFamily(pair.getType())
-                    .setOriginalLabel(pair.getOriginalLabel())
-                    .build()
-            );
+            if (pair.getType() == BondType.STACKING) {
+                stackingInteractions.add(
+                    new StackingInteraction.Builder()
+                        .setProvenance(stackingProvenance)
+                        .setFirstResidue(first)
+                        .setSecondResidue(second)
+                        .build()
+                );
+            } else {
+                basePairInteractions.add(
+                    new BasePairInteraction.Builder()
+                        .setProvenance(basePairProvenance)
+                        .setFirstResidue(first)
+                        .setSecondResidue(second)
+                        .setCisTransOrientation(cisTransOf(pair.getType()))
+                        .setNormalizedFamily(pair.getType())
+                        .setOriginalLabel(pair.getOriginalLabel())
+                        .build()
+                );
+            }
         }
 
-        List<StackingInteraction> stackingInteractions = List.of();
         List<BaseTripleInteraction> baseTripleInteractions = List.of();
 
         return new EnrichedRNASecondaryStructure.Builder()
