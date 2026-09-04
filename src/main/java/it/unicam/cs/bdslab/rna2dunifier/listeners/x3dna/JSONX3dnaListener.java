@@ -39,6 +39,10 @@ import org.slf4j.LoggerFactory;
  *       into a nucleotide letter (or {@code "N"} for non‑standard residues) and a PDB position number.</li>
  *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
  *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
+ *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
+ *       structure's header info under the key {@code "Tool Version"}.</li>
+ *   <li>Reading each pair's {@code "name"} field (the tool's own interaction label, e.g.
+ *       {@code "WC"}) into {@link Pair#getOriginalLabel()}.</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -159,6 +163,10 @@ public class JSONX3dnaListener extends JSONBaseListener {
         if (depth == 1 && key.equals("pairs")) {
             inPairs = true;
             buildPositionMap(ctx);
+        } else if (depth == 1 && key.equals("program")) {
+            // Top-level DSSR "program" field, e.g. "DSSR v2.8.1-2026mar12 by xiangjun@x3dna.org".
+            String val = getStringValue(ctx.value());
+            if (val != null) structureBuilder.addHeaderInfo("Tool Version", val);
         } else if (inPairs && currentPairBuilder != null) {
             String val = getStringValue(ctx.value());
             if (val == null) return;
@@ -172,6 +180,9 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     break;
                 case "LW":
                     currentPairBuilder.setType(BondType.fromString(val));
+                    break;
+                case "name":
+                    currentPairBuilder.setOriginalLabel(val);
                     break;
             }
         }
