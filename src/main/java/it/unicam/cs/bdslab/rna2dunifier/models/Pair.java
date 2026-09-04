@@ -39,6 +39,13 @@ public final class Pair {
     private final String nucleotide1;
     private final String nucleotide2;
 
+    // Optional enrichment fields (WP5): never set by the constructors below, only by
+    // Builder#build(). Left out of equals()/hashCode()/toString() on purpose, so identity
+    // and existing behavior (e.g. bpnet's Set<Pair> deduplication) are unaffected.
+    private ResidueId residue1;
+    private ResidueId residue2;
+    private String originalLabel;
+
     /**
      * Constructs a Pair with the specified positions and bond type.
      *
@@ -143,6 +150,36 @@ public final class Pair {
     }
 
     /**
+     * Returns the identity of the residue at {@link #getPos1()}, if the source listener
+     * populated it (WP5 enrichment data: chain, raw residue name, tool‑reported numbering).
+     *
+     * @return the first residue's {@link ResidueId}, or {@code null} if not populated
+     */
+    public ResidueId getResidue1() {
+        return residue1;
+    }
+
+    /**
+     * Returns the identity of the residue at {@link #getPos2()}, if the source listener
+     * populated it (WP5 enrichment data: chain, raw residue name, tool‑reported numbering).
+     *
+     * @return the second residue's {@link ResidueId}, or {@code null} if not populated
+     */
+    public ResidueId getResidue2() {
+        return residue2;
+    }
+
+    /**
+     * Returns the interaction label as reported verbatim by the source tool
+     * (e.g. x3dna‑DSSR's {@code "name"} field, such as {@code "WC"}).
+     *
+     * @return the original label, or {@code null} if the source tool does not report one
+     */
+    public String getOriginalLabel() {
+        return originalLabel;
+    }
+
+    /**
      * Returns a human‑readable string representation of the pair.
      *
      * @return string in the format "(type pos1:nuc1 pos2:nuc2)"
@@ -219,6 +256,9 @@ public final class Pair {
         private BondType type;
         private String nucleotide1;
         private String nucleotide2;
+        private ResidueId residue1;
+        private ResidueId residue2;
+        private String originalLabel;
 
         /**
          * Sets the position of the first nucleotide.
@@ -276,12 +316,49 @@ public final class Pair {
         }
 
         /**
+         * Sets the identity of the residue at {@code pos1} (WP5 enrichment data).
+         *
+         * @param residue1 the first residue's {@link ResidueId}
+         * @return this builder
+         */
+        public Builder setResidue1(ResidueId residue1) {
+            this.residue1 = residue1;
+            return this;
+        }
+
+        /**
+         * Sets the identity of the residue at {@code pos2} (WP5 enrichment data).
+         *
+         * @param residue2 the second residue's {@link ResidueId}
+         * @return this builder
+         */
+        public Builder setResidue2(ResidueId residue2) {
+            this.residue2 = residue2;
+            return this;
+        }
+
+        /**
+         * Sets the tool's original interaction label (WP5 enrichment data).
+         *
+         * @param originalLabel the raw label reported by the source tool
+         * @return this builder
+         */
+        public Builder setOriginalLabel(String originalLabel) {
+            this.originalLabel = originalLabel;
+            return this;
+        }
+
+        /**
          * Builds the {@link Pair} instance.
          *
          * @return a new immutable {@code Pair}
          */
         public Pair build() {
-            return new Pair(pos1, pos2, nucleotide1, nucleotide2, type);
+            Pair pair = new Pair(pos1, pos2, nucleotide1, nucleotide2, type);
+            pair.residue1 = this.residue1;
+            pair.residue2 = this.residue2;
+            pair.originalLabel = this.originalLabel;
+            return pair;
         }
     }
 }

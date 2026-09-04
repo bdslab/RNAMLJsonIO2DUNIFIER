@@ -1,0 +1,209 @@
+/*
+ * Copyright 2026 Francesco Palozzi
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package it.unicam.cs.bdslab.rna2dunifier.models;
+
+/**
+ * A base‑pair interaction between two residues, enriched with the metadata that
+ * {@link Pair} cannot carry without breaking backward compatibility (residue identity,
+ * cis/trans orientation as an explicit string, the tool's original interaction label).
+ *
+ * <p><strong>Note:</strong> the Leontis‑Westhof edges of the two residues (e.g. "W" and "H"
+ * for a cWH pair) are not modelled as separate {@code firstEdge}/{@code secondEdge} fields
+ * yet. Doing so requires fixing a normalisation ambiguity in how RNAview/mc-annotate/bpnet
+ * edge notations collapse into {@link BondType}, which is a separate, more delicate change.
+ * {@code // TODO WP4 (07/09): valutare separazione firstEdge/secondEdge (richiede fix del
+ * bug di normalizzazione degli edge in BondType/listener) — vedi discussione PROMPT.md}.
+ *
+ * <p>Instances are immutable; a {@link Builder} is provided for construction.
+ *
+ * @author Leonardo Castignani
+ * @see StackingInteraction
+ * @see BaseTripleInteraction
+ */
+public final class BasePairInteraction extends Interaction {
+
+    private final ResidueId firstResidue;
+    private final ResidueId secondResidue;
+    private final String cisTransOrientation;
+    private final BondType normalizedFamily;
+    private final String originalLabel;
+
+    private BasePairInteraction(Builder builder) {
+        super(builder.provenance);
+        this.firstResidue = builder.firstResidue;
+        this.secondResidue = builder.secondResidue;
+        this.cisTransOrientation = builder.cisTransOrientation;
+        this.normalizedFamily = builder.normalizedFamily;
+        this.originalLabel = builder.originalLabel;
+    }
+
+    /**
+     * Returns the identity of the first residue of the pair.
+     *
+     * @return the first residue's {@link ResidueId}
+     */
+    public ResidueId getFirstResidue() {
+        return firstResidue;
+    }
+
+    /**
+     * Returns the identity of the second residue of the pair.
+     *
+     * @return the second residue's {@link ResidueId}
+     */
+    public ResidueId getSecondResidue() {
+        return secondResidue;
+    }
+
+    /**
+     * Returns the cis/trans orientation of the pair, as {@code "cis"} or {@code "trans"}.
+     * Derived from {@link #getNormalizedFamily()} (the {@code c}/{@code t} prefix of the
+     * Leontis‑Westhof family); {@code null} for {@link BondType#UNKNOWN}.
+     *
+     * @return {@code "cis"}, {@code "trans"}, or {@code null}
+     */
+    public String getCisTransOrientation() {
+        return cisTransOrientation;
+    }
+
+    /**
+     * Returns the normalised Leontis‑Westhof bond family for this pair.
+     *
+     * @return the {@link BondType}
+     */
+    public BondType getNormalizedFamily() {
+        return normalizedFamily;
+    }
+
+    /**
+     * Returns the interaction label as reported verbatim by the source tool
+     * (e.g. x3dna‑DSSR's {@code "name"} field, such as {@code "WC"} or {@code "Wobble"}).
+     *
+     * @return the original label, or {@code null} if the source tool does not report one
+     */
+    public String getOriginalLabel() {
+        return originalLabel;
+    }
+
+    /**
+     * Returns whether the two residues belong to different chains.
+     * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
+     * to avoid the two ever falling out of sync.
+     *
+     * @return {@code true}/{@code false} if both residues report a chain identifier,
+     *         or {@code null} if chain information is not available for either residue
+     *         (e.g. Barnaba, RNApolis)
+     */
+    public Boolean isInterChain() {
+        return computeInterChain(firstResidue, secondResidue);
+    }
+
+    static Boolean computeInterChain(ResidueId firstResidue, ResidueId secondResidue) {
+        String chain1 = firstResidue != null ? firstResidue.getAuthAsymId() : null;
+        String chain2 = secondResidue != null ? secondResidue.getAuthAsymId() : null;
+        if (chain1 == null || chain2 == null) return null;
+        return !chain1.equals(chain2);
+    }
+
+    /**
+     * Builder class for {@link BasePairInteraction}.
+     */
+    public static class Builder {
+
+        private AnalysisProvenance provenance;
+        private ResidueId firstResidue;
+        private ResidueId secondResidue;
+        private String cisTransOrientation;
+        private BondType normalizedFamily;
+        private String originalLabel;
+
+        /**
+         * Sets the provenance of this interaction.
+         *
+         * @param provenance the {@link AnalysisProvenance}
+         * @return this builder
+         */
+        public Builder setProvenance(AnalysisProvenance provenance) {
+            this.provenance = provenance;
+            return this;
+        }
+
+        /**
+         * Sets the first residue.
+         *
+         * @param firstResidue the first residue's identity
+         * @return this builder
+         */
+        public Builder setFirstResidue(ResidueId firstResidue) {
+            this.firstResidue = firstResidue;
+            return this;
+        }
+
+        /**
+         * Sets the second residue.
+         *
+         * @param secondResidue the second residue's identity
+         * @return this builder
+         */
+        public Builder setSecondResidue(ResidueId secondResidue) {
+            this.secondResidue = secondResidue;
+            return this;
+        }
+
+        /**
+         * Sets the cis/trans orientation.
+         *
+         * @param cisTransOrientation {@code "cis"} or {@code "trans"}
+         * @return this builder
+         */
+        public Builder setCisTransOrientation(String cisTransOrientation) {
+            this.cisTransOrientation = cisTransOrientation;
+            return this;
+        }
+
+        /**
+         * Sets the normalised Leontis‑Westhof family.
+         *
+         * @param normalizedFamily the {@link BondType}
+         * @return this builder
+         */
+        public Builder setNormalizedFamily(BondType normalizedFamily) {
+            this.normalizedFamily = normalizedFamily;
+            return this;
+        }
+
+        /**
+         * Sets the tool's original interaction label.
+         *
+         * @param originalLabel the raw label reported by the source tool
+         * @return this builder
+         */
+        public Builder setOriginalLabel(String originalLabel) {
+            this.originalLabel = originalLabel;
+            return this;
+        }
+
+        /**
+         * Builds the {@link BasePairInteraction} instance.
+         *
+         * @return a new immutable {@code BasePairInteraction}
+         */
+        public BasePairInteraction build() {
+            return new BasePairInteraction(this);
+        }
+    }
+}

@@ -1,0 +1,184 @@
+/*
+ * Copyright 2026 Francesco Palozzi
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package it.unicam.cs.bdslab.rna2dunifier.enrichment;
+
+import it.unicam.cs.bdslab.rna2dunifier.models.AnalysisProvenance;
+import it.unicam.cs.bdslab.rna2dunifier.models.BasePairInteraction;
+import it.unicam.cs.bdslab.rna2dunifier.models.BaseTripleInteraction;
+import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
+import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
+import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
+import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import it.unicam.cs.bdslab.rna2dunifier.models.StackingInteraction;
+import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Transforms an existing {@link ExtendedRNASecondaryStructure} (produced by any of the seven
+ * supported parsers, unchanged) into a richer {@link EnrichedRNASecondaryStructure}, without
+ * requiring any change to {@code RnaUnifier} or to the existing parsing pipeline.
+ *
+ * <p>The enrichment relies on two sources of data:
+ * <ul>
+ *   <li>the WP5 fields some listeners now populate directly on {@link Pair}
+ *       ({@link Pair#getResidue1()}, {@link Pair#getResidue2()}, {@link Pair#getOriginalLabel()});</li>
+ *   <li>structure‑level {@code headerInfo} entries (e.g. FR3D's {@code "PDB ID"} and
+ *       {@code "Chain ID"}), used to fill in any {@link ResidueId} fields the listener could
+ *       not set per‑residue.</li>
+ * </ul>
+ *
+ * <p>This class is stateless; all methods are static.
+ *
+ * @author Leonardo Castignani
+ * @see EnrichedRNASecondaryStructure
+ */
+public final class RnaModelEnricher {
+
+    /** Header key used by {@code JSONX3dnaListener} to store the tool version (x3dna‑DSSR's {@code "program"} field). */
+    private static final String TOOL_VERSION_HEADER = "Tool Version";
+
+    /** Header key used by {@code JSONFr3dListener} to store the structure's PDB ID. */
+    private static final String PDB_ID_HEADER = "PDB ID";
+
+    /** Header key used by {@code JSONFr3dListener} to store the structure's chain ID. */
+    private static final String CHAIN_ID_HEADER = "Chain ID";
+
+    private RnaModelEnricher() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
+    /**
+     * Enriches a structure, generating the execution timestamp at call time.
+     *
+     * @param structure the already‑parsed structure to enrich
+     * @param toolType  the tool that produced {@code structure} (determines the provenance's tool name)
+     * @return the enriched view of {@code structure}
+     */
+    public static EnrichedRNASecondaryStructure enrich(ExtendedRNASecondaryStructure structure, ToolType toolType) {
+        return enrich(structure, toolType, Instant.now().toString());
+    }
+
+    /**
+     * Enriches a structure using an explicit execution timestamp (mainly for testing, so
+     * assertions do not depend on wall‑clock time).
+     *
+     * @param structure     the already‑parsed structure to enrich
+     * @param toolType      the tool that produced {@code structure} (determines the provenance's tool name)
+     * @param executionDate the timestamp to record in every produced {@link AnalysisProvenance}
+     * @return the enriched view of {@code structure}
+     */
+    public static EnrichedRNASecondaryStructure enrich(
+        ExtendedRNASecondaryStructure structure,
+        ToolType toolType,
+        String executionDate
+    ) {
+        Map<String, String> headerInfo = structure.getHeaderInfo();
+        String toolVersion = headerInfo.get(TOOL_VERSION_HEADER);
+
+        AnalysisProvenance basePairProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-pair");
+
+        List<BasePairInteraction> basePairInteractions = new ArrayList<>();
+
+        for (Pair pair : structure.getPairs()) {
+            // Stacking pairs are classified into StackingInteraction starting from WP5 task #2
+            // (feature/2-stacking-export); until then they are skipped here entirely, matching
+            // today's behaviour where BpseqExporter already excludes STACKING from its columns.
+            if (pair.getType() == BondType.STACKING) continue;
+
+            ResidueId first = resolveResidueId(pair, true, headerInfo);
+            ResidueId second = resolveResidueId(pair, false, headerInfo);
+
+            basePairInteractions.add(
+                new BasePairInteraction.Builder()
+                    .setProvenance(basePairProvenance)
+                    .setFirstResidue(first)
+                    .setSecondResidue(second)
+                    .setCisTransOrientation(cisTransOf(pair.getType()))
+                    .setNormalizedFamily(pair.getType())
+                    .setOriginalLabel(pair.getOriginalLabel())
+                    .build()
+            );
+        }
+
+        List<StackingInteraction> stackingInteractions = List.of();
+        List<BaseTripleInteraction> baseTripleInteractions = List.of();
+
+        return new EnrichedRNASecondaryStructure.Builder()
+            .setSource(structure)
+            .setBasePairInteractions(basePairInteractions)
+            .setStackingInteractions(stackingInteractions)
+            .setBaseTripleInteractions(baseTripleInteractions)
+            .build();
+    }
+
+    private static AnalysisProvenance buildProvenance(
+        ToolType toolType,
+        String toolVersion,
+        String executionDate,
+        String annotationType
+    ) {
+        return new AnalysisProvenance.Builder()
+            .setToolName(toolType.name())
+            .setToolVersion(toolVersion)
+            .setExecutionDate(executionDate)
+            .setAnnotationType(annotationType)
+            .build();
+    }
+
+    private static String cisTransOf(BondType type) {
+        if (type.isCis()) return "cis";
+        if (type.isTrans()) return "trans";
+        return null;
+    }
+
+    /**
+     * Resolves the {@link ResidueId} for one side of a pair: starts from what the listener
+     * already populated on the {@link Pair} (if any), falls back to a minimal identity built
+     * from the position/nucleotide otherwise, then fills in {@code authAsymId}/{@code pdbId}
+     * from structure‑level {@code headerInfo} if the listener did not set them per‑residue
+     * (this is how FR3D's structure‑level "Chain ID"/"PDB ID" reach {@link ResidueId} without
+     * any FR3D‑specific branching here).
+     */
+    private static ResidueId resolveResidueId(Pair pair, boolean first, Map<String, String> headerInfo) {
+        ResidueId base = first ? pair.getResidue1() : pair.getResidue2();
+        int pos = first ? pair.getPos1() : pair.getPos2();
+        String nucleotide = first ? pair.getNucleotide1() : pair.getNucleotide2();
+
+        String pdbId = base != null ? base.getPdbId() : null;
+        Integer modelId = base != null ? base.getModelId() : null;
+        String authAsymId = base != null ? base.getAuthAsymId() : null;
+        Integer authSeqId = base != null ? base.getAuthSeqId() : (pos + 1);
+        String insertionCode = base != null ? base.getInsertionCode() : null;
+        String residueName = base != null ? base.getResidueName() : nucleotide;
+
+        if (authAsymId == null) authAsymId = headerInfo.get(CHAIN_ID_HEADER);
+        if (pdbId == null) pdbId = headerInfo.get(PDB_ID_HEADER);
+
+        return new ResidueId.Builder()
+            .setPdbId(pdbId)
+            .setModelId(modelId)
+            .setAuthAsymId(authAsymId)
+            .setAuthSeqId(authSeqId)
+            .setInsertionCode(insertionCode)
+            .setResidueName(residueName)
+            .build();
+    }
+}
