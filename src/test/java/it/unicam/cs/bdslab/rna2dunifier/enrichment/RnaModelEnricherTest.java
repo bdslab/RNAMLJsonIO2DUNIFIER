@@ -19,10 +19,12 @@ package it.unicam.cs.bdslab.rna2dunifier.enrichment;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unicam.cs.bdslab.rna2dunifier.models.BasePairInteraction;
+import it.unicam.cs.bdslab.rna2dunifier.models.BaseTripleInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import it.unicam.cs.bdslab.rna2dunifier.models.StackingInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import it.unicam.cs.bdslab.rna2dunifier.parser.impl.McAnnotateParser;
@@ -30,6 +32,8 @@ import it.unicam.cs.bdslab.rna2dunifier.parser.impl.RnaviewParser;
 import it.unicam.cs.bdslab.rna2dunifier.parser.impl.X3dnaParser;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -168,12 +172,65 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("Base-triple list stays empty until its own WP5 task (#8)")
-    void tripleListEmptyForNow() throws Exception {
+    @DisplayName("WP5 task #8: x3dna sample yields real derived base triples (pivot 4 -> {4,20,26})")
+    void x3dnaSampleYieldsDerivedTriples() throws Exception {
+        // Real data (pair-only JSON): pivot pos 4 (U) has non-stacking, non-UNKNOWN partners
+        // 20 and 26 -> triple {4,20,26}; pivot pos 5 (G) has partners 19 and 27 -> {5,19,27}.
         ExtendedRNASecondaryStructure structure = parseX3dnaSample();
-        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA, "2026-09-05T00:00:00Z");
 
-        assertTrue(enriched.getBaseTripleInteractions().isEmpty());
+        assertFalse(enriched.getBaseTripleInteractions().isEmpty());
+
+        BaseTripleInteraction triple = findTripleByPositions(enriched, structure, Set.of(4, 20, 26));
+        assertNotNull(triple, "Expected a derived triple for positions {4,20,26}");
+        assertFalse(triple.isConfirmedByTool());
+        assertTrue(triple.isDerivedFromPairs());
+        assertEquals("base-triple", triple.getProvenance().getAnnotationType());
+        assertEquals(3, triple.getResidues().size());
+    }
+
+    /**
+     * Finds a derived triple by the zero-based positions of its three residues. Matches on the
+     * structure's own resolved {@code authSeqId} for each position (looked up from any pair
+     * that references it) rather than assuming {@code authSeqId == position + 1} — that
+     * fallback only applies when no listener set a real one, which x3dna does (WP5 task #3),
+     * and its pair-only JSON's position map is sparse (e.g. PDB residue 29 can land at a
+     * zero-based index far from 28 — see X3dnaParserTest).
+     */
+    private BaseTripleInteraction findTripleByPositions(
+        EnrichedRNASecondaryStructure enriched,
+        ExtendedRNASecondaryStructure structure,
+        Set<Integer> zeroBasedPositions
+    ) {
+        Set<Integer> expectedAuthSeqIds = zeroBasedPositions
+            .stream()
+            .map(p -> authSeqIdAtPosition(structure, p))
+            .collect(Collectors.toSet());
+        return enriched
+            .getBaseTripleInteractions()
+            .stream()
+            .filter(t -> {
+                Set<Integer> actual = t
+                    .getResidues()
+                    .stream()
+                    .map(ResidueId::getAuthSeqId)
+                    .collect(Collectors.toSet());
+                return actual.equals(expectedAuthSeqIds);
+            })
+            .findFirst()
+            .orElse(null);
+    }
+
+    private Integer authSeqIdAtPosition(ExtendedRNASecondaryStructure structure, int pos) {
+        for (Pair p : structure.getPairs()) {
+            if (p.getPos1() == pos && p.getResidue1() != null && p.getResidue1().getAuthSeqId() != null) {
+                return p.getResidue1().getAuthSeqId();
+            }
+            if (p.getPos2() == pos && p.getResidue2() != null && p.getResidue2().getAuthSeqId() != null) {
+                return p.getResidue2().getAuthSeqId();
+            }
+        }
+        return pos + 1;
     }
 
     @Test

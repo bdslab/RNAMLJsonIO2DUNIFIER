@@ -28,8 +28,13 @@ import it.unicam.cs.bdslab.rna2dunifier.models.StackingInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Transforms an existing {@link ExtendedRNASecondaryStructure} (produced by any of the seven
@@ -95,13 +100,22 @@ public final class RnaModelEnricher {
 
         AnalysisProvenance basePairProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-pair");
         AnalysisProvenance stackingProvenance = buildProvenance(toolType, toolVersion, executionDate, "stacking");
+        AnalysisProvenance tripleProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-triple");
 
         List<BasePairInteraction> basePairInteractions = new ArrayList<>();
         List<StackingInteraction> stackingInteractions = new ArrayList<>();
+        // Position -> resolved identity, and position -> pairing partners (WP5 task #8 input):
+        // only genuine, classified base-pairing interactions count as an "edge" for triple
+        // derivation — STACKING (a different kind of interaction) and UNKNOWN (unclassifiable)
+        // are excluded, matching the criterion validated against real data for all seven tools.
+        Map<Integer, ResidueId> residueByPosition = new TreeMap<>();
+        Map<Integer, Set<Integer>> pairingAdjacency = new TreeMap<>();
 
         for (Pair pair : structure.getPairs()) {
             ResidueId first = resolveResidueId(pair, true, headerInfo);
             ResidueId second = resolveResidueId(pair, false, headerInfo);
+            residueByPosition.putIfAbsent(pair.getPos1(), first);
+            residueByPosition.putIfAbsent(pair.getPos2(), second);
 
             if (pair.getType() == BondType.STACKING) {
                 stackingInteractions.add(
@@ -122,10 +136,18 @@ public final class RnaModelEnricher {
                         .setOriginalLabel(pair.getOriginalLabel())
                         .build()
                 );
+                if (pair.getType() != BondType.UNKNOWN) {
+                    pairingAdjacency.computeIfAbsent(pair.getPos1(), k -> new TreeSet<>()).add(pair.getPos2());
+                    pairingAdjacency.computeIfAbsent(pair.getPos2(), k -> new TreeSet<>()).add(pair.getPos1());
+                }
             }
         }
 
-        List<BaseTripleInteraction> baseTripleInteractions = List.of();
+        List<BaseTripleInteraction> baseTripleInteractions = deriveBaseTriples(
+            pairingAdjacency,
+            residueByPosition,
+            tripleProvenance
+        );
 
         return new EnrichedRNASecondaryStructure.Builder()
             .setSource(structure)
@@ -133,6 +155,68 @@ public final class RnaModelEnricher {
             .setStackingInteractions(stackingInteractions)
             .setBaseTripleInteractions(baseTripleInteractions)
             .build();
+    }
+
+    /**
+     * Derives base triples from the base‑pairing adjacency graph (WP5 task #8): for every
+     * residue ("pivot") with at least two pairing partners, every unordered pair of its
+     * partners forms a candidate triple — the two edges to the pivot are already 2 of the 3
+     * possible pairs required by the "at least 2 of 3" criterion, regardless of whether the
+     * third edge (between the two partners) also exists.
+     *
+     * <p>The same triple can be reached from more than one pivot (e.g. if all three residues
+     * are mutually paired), so candidates are deduplicated on their sorted position triple
+     * before being built.
+     *
+     * <p>None of the seven supported tools report explicit triples today, so every triple
+     * produced here has {@code confirmedByTool = false} and {@code derivedFromPairs = true}.
+     *
+     * @param pairingAdjacency  position → set of positions it forms a classified (non‑stacking,
+     *                          non‑{@link BondType#UNKNOWN}) base pair with
+     * @param residueByPosition position → resolved {@link ResidueId}, covering every position
+     *                          that appears in {@code pairingAdjacency}
+     * @param provenance        the provenance to attach to every produced triple
+     * @return the derived triples, in a deterministic but unspecified order
+     */
+    private static List<BaseTripleInteraction> deriveBaseTriples(
+        Map<Integer, Set<Integer>> pairingAdjacency,
+        Map<Integer, ResidueId> residueByPosition,
+        AnalysisProvenance provenance
+    ) {
+        List<BaseTripleInteraction> triples = new ArrayList<>();
+        Set<String> seenTriples = new HashSet<>();
+
+        for (Map.Entry<Integer, Set<Integer>> entry : pairingAdjacency.entrySet()) {
+            int pivot = entry.getKey();
+            List<Integer> partners = new ArrayList<>(entry.getValue());
+
+            for (int i = 0; i < partners.size(); i++) {
+                for (int j = i + 1; j < partners.size(); j++) {
+                    int[] triple = { pivot, partners.get(i), partners.get(j) };
+                    Arrays.sort(triple);
+
+                    String key = triple[0] + "_" + triple[1] + "_" + triple[2];
+                    if (!seenTriples.add(key)) continue;
+
+                    triples.add(
+                        new BaseTripleInteraction.Builder()
+                            .setProvenance(provenance)
+                            .setResidues(
+                                List.of(
+                                    residueByPosition.get(triple[0]),
+                                    residueByPosition.get(triple[1]),
+                                    residueByPosition.get(triple[2])
+                                )
+                            )
+                            .setConfirmedByTool(false)
+                            .setDerivedFromPairs(true)
+                            .build()
+                    );
+                }
+            }
+        }
+
+        return triples;
     }
 
     private static AnalysisProvenance buildProvenance(
