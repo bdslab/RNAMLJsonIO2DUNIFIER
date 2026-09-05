@@ -21,6 +21,7 @@ import it.unicam.cs.bdslab.JSON.JSONParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Collecting residue sequence IDs from the "modified" and "annotations" arrays</li>
  *   <li>Mapping original sequence IDs to zero‑based indices</li>
  *   <li>Building base‑pair objects from the "annotations" array</li>
+ *   <li>Keeping the raw {@code nt1}/{@code nt2} residue code (before "N"-normalisation) in a
+ *       {@link ResidueId} per residue (WP5 task #5)</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -337,9 +340,13 @@ public class JSONFr3dListener extends JSONBaseListener {
                     break;
                 case "nt1":
                     currentBuilder.setNucleotide1(sanitizeNucleotide(value));
+                    // WP5 task #5: residueName keeps the raw value, unlike nucleotide1 above
+                    // (sanitizeNucleotide truncates uncommon residues to "N").
+                    currentBuilder.setResidue1(new ResidueId.Builder().setResidueName(value).build());
                     break;
                 case "nt2":
                     currentBuilder.setNucleotide2(sanitizeNucleotide(value));
+                    currentBuilder.setResidue2(new ResidueId.Builder().setResidueName(value).build());
                     break;
                 case "bp":
                     BondType type = BondType.fromString(value);

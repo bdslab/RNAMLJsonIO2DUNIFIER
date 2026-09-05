@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.List;
@@ -304,5 +305,30 @@ class Fr3dParserTest {
                 assertNotEquals(BondType.UNKNOWN, p.getType(), "Unknown bond type in " + file + " for pair " + p);
             }
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #5: raw (non-"N"-normalised) residueName on ResidueId
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("4PLX_A – modified residue 'A23' (seq_id 76) keeps its raw code on ResidueId, nucleotide2 stays 'N'")
+    void test4PLX_A_rawResidueNamePreserved() throws Exception {
+        // annotation: seq_id1=37 (nt1="U"), seq_id2=76 (nt2="A23", modified residue) -> (31,58)
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_A_A_basepair.json"));
+        Pair pair = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 31 && p.getPos2() == 58) || (p.getPos1() == 58 && p.getPos2() == 31))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(pair, "Expected pair (31,58)");
+
+        boolean firstIsModified = pair.getPos1() == 58;
+        ResidueId modifiedResidue = firstIsModified ? pair.getResidue1() : pair.getResidue2();
+        String modifiedNucleotide = firstIsModified ? pair.getNucleotide1() : pair.getNucleotide2();
+
+        assertNotNull(modifiedResidue);
+        assertEquals("A23", modifiedResidue.getResidueName(), "Raw residueName should keep 'A23', not the normalised nucleotide");
+        assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
     }
 }

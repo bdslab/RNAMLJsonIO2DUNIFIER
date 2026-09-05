@@ -40,6 +40,9 @@ import org.slf4j.LoggerFactory;
  *       into a nucleotide letter (or {@code "N"} for non‑standard residues) and a PDB position number.</li>
  *   <li>Extracting the chain prefix (e.g. {@code "A"} in {@code "A.G2"}) into a {@link ResidueId}
  *       per residue, previously discarded entirely (WP5 task #3).</li>
+ *   <li>Keeping the raw, non‑"N"-normalised residue code (e.g. {@code "GTP"}) in that same
+ *       {@link ResidueId} (WP5 task #5), while {@code nt1}/{@code nt2} stay normalised on
+ *       {@link Pair#getNucleotide1()}/{@link Pair#getNucleotide2()} for compatibility.</li>
  *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
  *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
@@ -337,7 +340,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
             }
 
             // WP5 task #3: the chain prefix (e.g. "A" in "A.G2"), discarded until now.
-            ResidueId residueId = new ResidueId.Builder().setAuthAsymId(extractChain(fullIdentifier)).setAuthSeqId(pdbPos).build();
+            // WP5 task #5: rawBase (parsed[2]) keeps the pre-"N"-normalisation code (e.g. "GTP"),
+            // while nucleotide1/nucleotide2 above stay normalised for BpseqExporter compatibility.
+            ResidueId residueId = new ResidueId.Builder()
+                .setAuthAsymId(extractChain(fullIdentifier))
+                .setAuthSeqId(pdbPos)
+                .setResidueName(parsed[2])
+                .build();
 
             if (isFirst) {
                 builder.setPos1(idx).setNucleotide1(base).setResidue1(residueId);
@@ -396,12 +405,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
         }
 
         /**
-         * Parses a residue string into an array of [base, position].
+         * Parses a residue string into an array of [base, position, rawBase].
          * Handles formats: {@code "G2"}, {@code "GTP1"}, {@code "A23/76"}.
          *
          * @param residue the residue string (without chain prefix)
-         * @return a two‑element array: [base (or "N" for non‑standard), position as string],
-         *         or {@code null} if parsing fails
+         * @return a three‑element array: [base (or "N" for non‑standard), position as string,
+         *         raw base code before "N"-normalisation — WP5 task #5], or {@code null} if
+         *         parsing fails
          */
         private String[] parse(String residue) {
             String basePart;
@@ -439,7 +449,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 posStr = posMatcher.group(1);
             }
 
-            return new String[] { base, posStr };
+            return new String[] { base, posStr, rawBase };
         }
     }
 }

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.io.InputStream;
 import java.util.*;
 import org.junit.jupiter.api.DisplayName;
@@ -276,6 +277,30 @@ class RnaviewParserTest {
             assertEquals("A", pair.getResidue2().getAuthAsymId());
             assertEquals(1, pair.getResidue1().getAuthSeqId());
             assertEquals(29, pair.getResidue2().getAuthSeqId());
+        }
+    }
+
+    @Test
+    @DisplayName("4PLX_A – modified residue 'a' (lowercase, line \"16_76, ... U-a ...\") keeps its raw code, nucleotide2 stays 'N'")
+    void testParse4PLX_A_rawResidueNamePreserved() throws Exception {
+        // Line: "16_76, A:    16 U-a    76 A: W/H cis         XXIII" -> zero-based pair (15,75)
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("rna-output/rnaview/4PLX_A.pdb.out")) {
+            ExtendedRNASecondaryStructure s = parser.parse(is);
+            Pair pair = s
+                .getPairs()
+                .stream()
+                .filter(p -> (p.getPos1() == 15 && p.getPos2() == 75) || (p.getPos1() == 75 && p.getPos2() == 15))
+                .findFirst()
+                .orElse(null);
+            assertNotNull(pair, "Expected pair (15,75)");
+
+            boolean firstIsModified = pair.getPos1() == 75;
+            ResidueId modifiedResidue = firstIsModified ? pair.getResidue1() : pair.getResidue2();
+            String modifiedNucleotide = firstIsModified ? pair.getNucleotide1() : pair.getNucleotide2();
+
+            assertNotNull(modifiedResidue);
+            assertEquals("a", modifiedResidue.getResidueName(), "Raw residueName should keep 'a', not the normalised nucleotide");
+            assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
         }
     }
 }

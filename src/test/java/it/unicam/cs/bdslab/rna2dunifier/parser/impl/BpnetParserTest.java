@@ -473,4 +473,29 @@ class BpnetParserTest {
         assertEquals("?", pair.getResidue1().getInsertionCode());
         assertEquals("?", pair.getResidue2().getInsertionCode());
     }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #5: raw residueName on ResidueId
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("1YMO_A – first pair residueName matches the raw TEXT token")
+    void test1YMO_A_rawResidueNamePopulated() throws Exception {
+        // No bpnet sample has a modified residue (the "GTP" header at position 1 in the 4PLX_*
+        // files) that actually participates in a bond line - it is always an isolated header
+        // with no pair* children and never appears as a partner elsewhere. So this only confirms
+        // residueName is correctly wired for standard residues (raw == normalised here, "G"/"C"
+        // need no truncation); the "raw differs from normalised" case for bpnet specifically
+        // relies on the same mechanism already exercised with real modified-residue data for
+        // RNAview/FR3D/x3dna.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.1YMO_A.out"));
+        Pair pair = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 0 && p.getPos2() == 28) || (p.getPos1() == 28 && p.getPos2() == 0))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertEquals(pair.getNucleotide1(), pair.getResidue1().getResidueName());
+        assertEquals(pair.getNucleotide2(), pair.getResidue2().getResidueName());
+    }
 }

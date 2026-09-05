@@ -33,7 +33,8 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Base pair lines – extracts positions (from assigned numbers) and nucleotide types</li>
  *   <li>Base pair lines – extracts the chain identifier and tool‑reported residue number
- *       for each residue into a {@link ResidueId} (WP5 task #3)</li>
+ *       for each residue into a {@link ResidueId} (WP5 task #3), including the raw
+ *       (non‑normalised) residue code (WP5 task #5)</li>
  *   <li>Annotation – determines bond type from edge pair and orientation,
  *       or marks stacking interactions</li>
  *   <li>Conversion of RNAview edge notations into internal {@link BondType} format,
@@ -155,17 +156,22 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         // ctx.NUMBER(1) follow it and describe bases[1] — the grammar rule is a strict sequential
         // list, so this is the only consistent token-to-residue assignment.
         if (ctx.CHAIN() != null && ctx.CHAIN().size() == 2 && ctx.NUMBER() != null && ctx.NUMBER().size() == 2) {
+            // WP5 task #5: residueName carries the raw base code (bases[0]/bases[1]), not the
+            // "N"-normalised value used for nucleotide1/nucleotide2 above — normalizeResidue()'s
+            // forced-N behaviour is preserved unchanged for BpseqExporter's compact sequence.
             pairBuilder
                 .setResidue1(
                     new ResidueId.Builder()
                         .setAuthAsymId(stripChainColon(ctx.CHAIN(0).getText()))
                         .setAuthSeqId(parseNumberSafely(ctx.NUMBER(0).getText()))
+                        .setResidueName(bases[0])
                         .build()
                 )
                 .setResidue2(
                     new ResidueId.Builder()
                         .setAuthAsymId(stripChainColon(ctx.CHAIN(1).getText()))
                         .setAuthSeqId(parseNumberSafely(ctx.NUMBER(1).getText()))
+                        .setResidueName(bases[1])
                         .build()
                 );
         } else {
