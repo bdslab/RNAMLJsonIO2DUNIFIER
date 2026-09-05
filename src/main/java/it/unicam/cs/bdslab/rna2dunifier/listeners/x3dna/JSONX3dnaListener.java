@@ -47,6 +47,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
  *       structure's header info under the key {@code "Tool Version"}.</li>
+ *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
+ *       structure's header info under the key {@code "PDB ID"} (WP5 task #6).</li>
  *   <li>Reading each pair's {@code "name"} field (the tool's own interaction label, e.g.
  *       {@code "WC"}) into {@link Pair#getOriginalLabel()}.</li>
  * </ul>
@@ -73,6 +75,12 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
     /** Flag indicating whether we are inside the top‑level {@code "pairs"} array. */
     private boolean inPairs = false;
+
+    /**
+     * Flag indicating whether we are inside the top‑level {@code "metadata"} object
+     * (WP5 task #6: holds DSSR's {@code "str_id"}, e.g. {@code "1YMO"}).
+     */
+    private boolean inMetadata = false;
 
     /** Helper for parsing residue identifiers. */
     private ResidueParser residueParser;
@@ -173,6 +181,15 @@ public class JSONX3dnaListener extends JSONBaseListener {
             // Top-level DSSR "program" field, e.g. "DSSR v2.8.1-2026mar12 by xiangjun@x3dna.org".
             String val = getStringValue(ctx.value());
             if (val != null) structureBuilder.addHeaderInfo("Tool Version", val);
+        } else if (depth == 1 && key.equals("metadata")) {
+            // Only the "full" DSSR JSON (as opposed to the pair-only variant) has this object.
+            inMetadata = true;
+        } else if (inMetadata && depth == 2 && key.equals("str_id")) {
+            // WP5 task #6: DSSR's own "structure identifier, derived from inpfile with extension
+            // removed" (per its "notes"), e.g. "1YMO" — a genuine tool-reported field, not
+            // something we derive ourselves from a file name.
+            String val = getStringValue(ctx.value());
+            if (val != null) structureBuilder.addHeaderInfo("PDB ID", val);
         } else if (inPairs && currentPairBuilder != null) {
             String val = getStringValue(ctx.value());
             if (val == null) return;
@@ -208,6 +225,9 @@ public class JSONX3dnaListener extends JSONBaseListener {
         if (logger.isDebugEnabled()) logger.debug("Exited pairs");
         if (key.equals("pairs")) {
             inPairs = false;
+        }
+        if (key.equals("metadata")) {
+            inMetadata = false;
         }
     }
 

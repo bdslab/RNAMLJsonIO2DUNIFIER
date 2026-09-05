@@ -331,4 +331,29 @@ class Fr3dParserTest {
         assertEquals("A23", modifiedResidue.getResidueName(), "Raw residueName should keep 'A23', not the normalised nucleotide");
         assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
     }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #6: PDB ID (structure-level, from the "pdb_id" field)
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("PDB ID is read into headerInfo for every sample file (FR3D always reports 'pdb_id')")
+    void testPdbIdPresentInHeaderInfo() throws Exception {
+        // This is pre-existing behaviour (addHeaderInfo("PDB ID", ...) for the "pdb_id" key
+        // predates this WP5 session); propagation to ResidueId.pdbId via RnaModelEnricher's
+        // headerInfo merge was already covered by RnaModelEnricherTest since WP5 task #3. This
+        // test just documents, at the parser level, that WP5 task #6 required no FR3D code
+        // change: the field was already captured, for every sample file.
+        String[] files = {
+            "1YMO_A_A_basepair.json",
+            "2K95_A_A_basepair.json",
+            "2M8K_A_A_basepair.json",
+            "4PLX_A_A_basepair.json",
+            "4PLX_B_B_basepair.json",
+            "4PLX_C_C_basepair.json",
+        };
+        for (String file : files) {
+            ExtendedRNASecondaryStructure s = parser.parse(resource(file));
+            assertNotNull(s.getHeaderInfo().get("PDB ID"), "Expected a PDB ID in headerInfo for " + file);
+        }
+    }
 }

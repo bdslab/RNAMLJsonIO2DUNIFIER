@@ -53,6 +53,16 @@ class RnaModelEnricherTest {
         }
     }
 
+    /** The "full" JSON variant (as opposed to the pair-only one) — the only one with "metadata". */
+    private ExtendedRNASecondaryStructure parseX3dnaFullSample() throws Exception {
+        try (
+            InputStream is = getClass().getClassLoader().getResourceAsStream("rna-output/x3dna-dssr/1YMO_A.json")
+        ) {
+            assertNotNull(is, "x3dna full sample resource not found");
+            return new X3dnaParser().parse(is);
+        }
+    }
+
     @Test
     @DisplayName("toolName comes from ToolType, executionDate is generated when not provided")
     void syntheticStructureGetsToolNameAndGeneratedDate() {
@@ -96,6 +106,21 @@ class RnaModelEnricherTest {
         for (BasePairInteraction bp : enriched.getBasePairInteractions()) {
             assertEquals("X3DNA", bp.getProvenance().getToolName());
             assertEquals("DSSR v2.8.1-2026mar12 by xiangjun@x3dna.org", bp.getProvenance().getToolVersion());
+        }
+    }
+
+    @Test
+    @DisplayName("WP5 task #6: x3dna PDB ID (metadata.str_id) propagates to every ResidueId.pdbId")
+    void x3dnaPdbIdPropagated() throws Exception {
+        ExtendedRNASecondaryStructure structure = parseX3dnaFullSample();
+        assertEquals("1YMO", structure.getHeaderInfo().get("PDB ID"));
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA, "2026-09-05T00:00:00Z");
+
+        assertFalse(enriched.getBasePairInteractions().isEmpty());
+        for (BasePairInteraction bp : enriched.getBasePairInteractions()) {
+            assertEquals("1YMO", bp.getFirstResidue().getPdbId());
+            assertEquals("1YMO", bp.getSecondResidue().getPdbId());
         }
     }
 
