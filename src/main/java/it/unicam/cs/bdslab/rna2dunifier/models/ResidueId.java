@@ -61,8 +61,16 @@ public final class ResidueId {
 
     /**
      * Returns the NMR model number this residue was observed in.
-     * None of the seven supported tools report this today (it is populated
-     * for future mmCIF‑based enrichment, see WP3).
+     *
+     * <p>None of the seven supported tools expose a dedicated model‑number field today
+     * (verified WP5 task #7, across every real sample file for all seven tools) — this field
+     * is populated in advance for future mmCIF‑based enrichment (see WP3), where it will
+     * finally have a real source. The one near‑miss is x3dna‑DSSR's "full" JSON output, whose
+     * {@code chains} object keys are prefixed {@code "m<N>_"} (e.g. {@code "m1_chain_A"}); that
+     * was deliberately not parsed into this field, since every available sample is a
+     * single‑model structure ({@code "m1_"} only) and no dedicated field exists to read instead
+     * of deriving the number from that compound key — the same "don't derive from an indirect
+     * source" reasoning applied to {@link #getPdbId()} for RNAview's file‑path header.
      *
      * @return the model number, or {@code null} if not available
      */
