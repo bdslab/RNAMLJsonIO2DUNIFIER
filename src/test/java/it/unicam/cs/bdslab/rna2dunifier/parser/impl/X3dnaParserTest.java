@@ -81,6 +81,23 @@ class X3dnaParserTest {
     }
 
     // -------------------------------------------------------------------------
+    // WP5 task #6: PDB ID from metadata.str_id (full JSON variant only)
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("Full JSON – PDB ID read from metadata.str_id")
+    void testFullJson_pdbIdFromMetadata() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.json"));
+        assertEquals("1YMO", s.getHeaderInfo().get("PDB ID"));
+    }
+
+    @Test
+    @DisplayName("Pair-only JSON – no 'metadata' object, so PDB ID stays null (not guessed from the file name)")
+    void testPairOnlyJson_noPdbId() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A_dssr.json"));
+        assertNull(s.getHeaderInfo().get("PDB ID"));
+    }
+
+    // -------------------------------------------------------------------------
     // Pair‑only JSON (no sequence)
     // -------------------------------------------------------------------------
     @Test
