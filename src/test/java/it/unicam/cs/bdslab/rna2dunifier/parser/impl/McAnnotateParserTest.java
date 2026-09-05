@@ -347,4 +347,21 @@ class McAnnotateParserTest {
         Set<Integer> authSeqIds = Set.of(pair.getResidue1().getAuthSeqId(), pair.getResidue2().getAuthSeqId());
         assertEquals(Set.of(1, 29), authSeqIds);
     }
+
+    @Test
+    @DisplayName("1YMO_A – A1-A29 residueName matches the raw single-letter token from the residue section")
+    void test1YMO_A_rawResidueNamePopulated() throws Exception {
+        // No mc-annotate sample has a modified residue (e.g. the "GTP" at position 1 in the
+        // 4PLX_* files) that actually participates in a base-pair or stacking line — GTP is
+        // always isolated in the residue section, never referenced by any PAIR_ID. So this only
+        // confirms residueName is correctly wired for standard residues (raw == normalised here
+        // since "G" has no truncation to apply); the "raw differs from normalised" case for
+        // mc-annotate specifically relies on the same rawResidueNameByIndex mechanism already
+        // exercised with real modified-residue data for RNAview/FR3D/x3dna.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.txt"));
+        Pair pair = getPair(s.getPairs(), 0, 28);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertEquals(pair.getNucleotide1(), pair.getResidue1().getResidueName());
+        assertEquals(pair.getNucleotide2(), pair.getResidue2().getResidueName());
+    }
 }

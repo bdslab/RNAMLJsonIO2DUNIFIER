@@ -62,6 +62,13 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     private final Map<Integer, Integer> positionMap = new HashMap<>();
 
     /**
+     * Maps zero‑based indices to the raw (non‑normalised) nucleotide token read from the
+     * residue section (e.g. "ADE"), before {@link #normalizeNucleotide(String)} collapses it
+     * to a single letter or "N" (WP5 task #5).
+     */
+    private final Map<Integer, String> rawResidueNameByIndex = new HashMap<>();
+
+    /**
      * Returns the parsed RNA secondary structure.
      *
      * @return the built {@link ExtendedRNASecondaryStructure}
@@ -108,6 +115,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterResidueSection(McAnnotateGrammarParser.ResidueSectionContext ctx) {
         sequenceBuilder.setLength(0);
         positionMap.clear();
+        rawResidueNameByIndex.clear();
         if (logger.isDebugEnabled()) logger.debug("Entering residue section");
     }
 
@@ -148,6 +156,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         if (originalNumber > 0) {
             int index = sequenceBuilder.length() - 1;
             positionMap.put(originalNumber, index);
+            rawResidueNameByIndex.put(index, nucleotideToken); // WP5 task #5: raw, pre-normalisation
             if (logger.isTraceEnabled()) logger.trace("Mapped {} → index {}", originalNumber, index);
         } else {
             logger.warn("Could not parse residue number from '{}'", residueId);
@@ -335,14 +344,28 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             nt2,
             bondType
         );
+        // WP5 task #5: raw (non-normalised) nucleotide token, e.g. "ADE" instead of the "N" that
+        // nt1/nt2 above collapse to via the sequence reconstructed by normalizeNucleotide().
         return new Pair.Builder()
             .setPos1(zero1)
             .setPos2(zero2)
             .setNucleotide1(nt1)
             .setNucleotide2(nt2)
             .setType(bondType)
-            .setResidue1(new ResidueId.Builder().setAuthAsymId(parseChain(parts[0])).setAuthSeqId(orig1).build())
-            .setResidue2(new ResidueId.Builder().setAuthAsymId(parseChain(parts[1])).setAuthSeqId(orig2).build())
+            .setResidue1(
+                new ResidueId.Builder()
+                    .setAuthAsymId(parseChain(parts[0]))
+                    .setAuthSeqId(orig1)
+                    .setResidueName(rawResidueNameByIndex.get(zero1))
+                    .build()
+            )
+            .setResidue2(
+                new ResidueId.Builder()
+                    .setAuthAsymId(parseChain(parts[1]))
+                    .setAuthSeqId(orig2)
+                    .setResidueName(rawResidueNameByIndex.get(zero2))
+                    .build()
+            )
             .build();
     }
 }

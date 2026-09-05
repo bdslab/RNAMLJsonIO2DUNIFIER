@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.io.InputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -192,5 +193,32 @@ class X3dnaParserTest {
         assertEquals("A", pair.getResidue2().getAuthAsymId());
         assertEquals(1, pair.getResidue1().getAuthSeqId());
         assertEquals(29, pair.getResidue2().getAuthSeqId());
+    }
+
+    // -------------------------------------------------------------------------
+    // WP5 task #5: raw (non-"N"-normalised) residueName on ResidueId
+    // -------------------------------------------------------------------------
+    @Test
+    @DisplayName("4PLX_B – modified residue 'GTP' (nt1='B.GTP1') keeps its raw code, nucleotide1 stays 'N'")
+    void test4PLX_B_rawResidueNamePreserved() throws Exception {
+        // pair index 1: nt1="B.GTP1" (pdb pos 1), nt2="B.C55" (pdb pos 55) -> zero-based (0,50)
+        // in this sparse pair-only file's position map.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B_dssr.json"));
+        Pair pair = s
+            .getPairs()
+            .stream()
+            .filter(p -> (p.getPos1() == 0 && p.getPos2() == 50) || (p.getPos1() == 50 && p.getPos2() == 0))
+            .findFirst()
+            .orElse(null);
+        assertNotNull(pair, "Expected pair (0,50)");
+
+        boolean firstIsModified = pair.getPos1() == 0;
+        ResidueId modifiedResidue = firstIsModified ? pair.getResidue1() : pair.getResidue2();
+        String modifiedNucleotide = firstIsModified ? pair.getNucleotide1() : pair.getNucleotide2();
+
+        assertNotNull(modifiedResidue);
+        assertEquals("GTP", modifiedResidue.getResidueName(), "Raw residueName should keep 'GTP', not the normalised nucleotide");
+        assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
+        assertEquals("B", modifiedResidue.getAuthAsymId());
     }
 }

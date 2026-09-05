@@ -135,12 +135,14 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
 
         // WP5 task #3: chain identifier is the second TEXT token (after the '?' separator);
         // insertion code is always the fixed literal "?" for bpnet (the format always includes
-        // that column, but never a real insertion code).
+        // that column, but never a real insertion code). WP5 task #5: residueName keeps the raw
+        // token (currentNucleotideRaw), unlike currentNucleotide above which stays "N"-truncated.
         String currentChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
         currentResidue = new ResidueId.Builder()
             .setAuthAsymId(currentChain)
             .setAuthSeqId(currentPosition)
             .setInsertionCode("?")
+            .setResidueName(currentNucleotideRaw)
             .build();
 
         sequence.append(currentNucleotide);
@@ -170,10 +172,12 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         }
 
         String partnerChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
+        // WP5 task #5: same raw TEXT token already used, unmodified, as nucleotide2 below.
         ResidueId partnerResidue = new ResidueId.Builder()
             .setAuthAsymId(partnerChain)
             .setAuthSeqId(partnerPosition)
             .setInsertionCode("?")
+            .setResidueName(ctx.TEXT().getFirst().getText())
             .build();
 
         pairs.add(
