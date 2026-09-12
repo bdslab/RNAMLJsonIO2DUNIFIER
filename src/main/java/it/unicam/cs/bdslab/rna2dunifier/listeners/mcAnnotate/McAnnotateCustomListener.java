@@ -37,6 +37,9 @@ import org.slf4j.LoggerFactory;
  *   <li>Residue section – reconstructs the RNA sequence and builds a position map</li>
  *   <li>Adjacent and non‑adjacent stacking lines – creates stacking interactions</li>
  *   <li>Base‑pair lines – creates base‑pair interactions with proper bond types</li>
+ *   <li>Base‑pair lines – reads the pair's strand orientation ({@code "antiparallel"}/
+ *       {@code "parallel"}) from the same {@code ORIENTATION} token already used for
+ *       cis/trans, previously discarded (WP4 task #11)</li>
  * </ul>
  * The listener maps original residue numbers to zero‑based indices and
  * reconstructs the sequence from the residue lines.
@@ -252,17 +255,22 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterBasePairLine(McAnnotateGrammarParser.BasePairLineContext ctx) {
         String bondText = (ctx.BOND() != null && !ctx.BOND().isEmpty()) ? ctx.BOND().getFirst().getText() : null;
         TerminalNode orientation = null;
+        // WP4 task #11: the grammar's ORIENTATION token also carries the pair's strand
+        // orientation ("antiparallel"/"parallel"), previously never read - captured here
+        // alongside cis/trans, from the same token list (a basePairLine can have both).
+        String strandOrientation = null;
         if (ctx.ORIENTATION() != null) {
             for (TerminalNode o : ctx.ORIENTATION()) {
                 String t = o.getText();
                 if (t.equals("cis") || t.equals("trans")) {
                     orientation = o;
-                    break;
+                } else if (t.equals("antiparallel") || t.equals("parallel")) {
+                    strandOrientation = t;
                 }
             }
         }
         BondEdges bondEdges = getBondType(orientation, bondText);
-        Pair p = buildPair(ctx.PAIR_ID().getText(), bondEdges.type(), bondEdges.firstEdge(), bondEdges.secondEdge());
+        Pair p = buildPair(ctx.PAIR_ID().getText(), bondEdges.type(), bondEdges.firstEdge(), bondEdges.secondEdge(), strandOrientation);
         structureBuilder.addPair(p);
     }
 
@@ -330,21 +338,23 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(String pos, BondType bondType) {
-        return buildPair(pos, bondType, null, null);
+        return buildPair(pos, bondType, null, null, null);
     }
 
     /**
-     * Builds a {@link Pair} object from a pair identifier string, a bond type, and the raw
+     * Builds a {@link Pair} object from a pair identifier string, a bond type, the raw
      * per‑residue edges (WP4 task #10; {@code null}/{@code null} for stacking lines, which
-     * have no edge concept).
+     * have no edge concept), and the pair's strand orientation (WP4 task #11; {@code null} for
+     * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one).
      *
-     * @param pos        the pair identifier (e.g., "A1-U2")
-     * @param bondType   the type of interaction
-     * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
-     * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     * @param pos               the pair identifier (e.g., "A1-U2")
+     * @param bondType          the type of interaction
+     * @param firstEdge         the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+     * @param secondEdge        the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     * @param strandOrientation {@code "antiparallel"}/{@code "parallel"}, or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
-    private Pair buildPair(String pos, BondType bondType, String firstEdge, String secondEdge) {
+    private Pair buildPair(String pos, BondType bondType, String firstEdge, String secondEdge, String strandOrientation) {
         String[] parts = pos.split("-");
         if (parts.length < 2) {
             logger.warn("Invalid pair identifier '{}' – cannot build pair", pos);
@@ -388,6 +398,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setType(bondType)
             .setFirstEdge(firstEdge)
             .setSecondEdge(secondEdge)
+            .setStrandOrientation(strandOrientation)
             .setResidue1(
                 new ResidueId.Builder()
                     .setAuthAsymId(parseChain(parts[0]))

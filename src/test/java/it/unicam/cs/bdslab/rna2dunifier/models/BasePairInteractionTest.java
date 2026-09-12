@@ -83,4 +83,19 @@ class BasePairInteractionTest {
         assertEquals("trans", bp.getCisTransOrientation());
         assertEquals("Wobble", bp.getOriginalLabel());
     }
+
+    @Test
+    @DisplayName("strandOrientation (WP4 task #11) defaults to null and is set from the builder")
+    void strandOrientationSetFromBuilder() {
+        BasePairInteraction withoutOrientation = new BasePairInteraction.Builder()
+            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
+            .build();
+        assertNull(withoutOrientation.getStrandOrientation(), "never invent a value the tool did not report");
+
+        BasePairInteraction withOrientation = new BasePairInteraction.Builder()
+            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
+            .setStrandOrientation("antiparallel")
+            .build();
+        assertEquals("antiparallel", withOrientation.getStrandOrientation());
+    }
 }

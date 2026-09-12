@@ -47,6 +47,7 @@ public final class BasePairInteraction extends Interaction {
     private final String originalLabel;
     private final String firstEdge;
     private final String secondEdge;
+    private final String strandOrientation;
 
     private BasePairInteraction(Builder builder) {
         super(builder.provenance);
@@ -57,6 +58,7 @@ public final class BasePairInteraction extends Interaction {
         this.originalLabel = builder.originalLabel;
         this.firstEdge = builder.firstEdge;
         this.secondEdge = builder.secondEdge;
+        this.strandOrientation = builder.strandOrientation;
     }
 
     /**
@@ -130,6 +132,19 @@ public final class BasePairInteraction extends Interaction {
     }
 
     /**
+     * Returns the pair's strand orientation, verbatim as reported by the source tool — e.g.
+     * {@code "antiparallel"} or {@code "parallel"} (WP4 task #11; mc‑annotate only today, from
+     * its {@code ORIENTATION} grammar token). Unlike {@link #getFirstEdge()}/
+     * {@link #getSecondEdge()}, this is a single, pair‑level value, not one per residue.
+     *
+     * @return the raw strand orientation, or {@code null} if the source tool does not report
+     *         one for this pair
+     */
+    public String getStrandOrientation() {
+        return strandOrientation;
+    }
+
+    /**
      * Returns whether the two residues belong to different chains.
      * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
      * to avoid the two ever falling out of sync.
@@ -162,6 +177,7 @@ public final class BasePairInteraction extends Interaction {
         private String originalLabel;
         private String firstEdge;
         private String secondEdge;
+        private String strandOrientation;
 
         /**
          * Sets the provenance of this interaction.
@@ -250,6 +266,18 @@ public final class BasePairInteraction extends Interaction {
          */
         public Builder setSecondEdge(String secondEdge) {
             this.secondEdge = secondEdge;
+            return this;
+        }
+
+        /**
+         * Sets the pair's strand orientation, verbatim as reported by the source tool (WP4
+         * task #11).
+         *
+         * @param strandOrientation e.g. {@code "antiparallel"} or {@code "parallel"}
+         * @return this builder
+         */
+        public Builder setStrandOrientation(String strandOrientation) {
+            this.strandOrientation = strandOrientation;
             return this;
         }
 
