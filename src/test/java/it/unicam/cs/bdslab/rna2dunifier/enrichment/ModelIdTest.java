@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import it.unicam.cs.bdslab.rna2dunifier.parser.RnaStructureParser;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import it.unicam.cs.bdslab.rna2dunifier.parser.impl.BarnabaParser;
@@ -34,18 +35,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP5 task #7: {@link it.unicam.cs.bdslab.rna2dunifier.models.ResidueId#getModelId()}.
+ * Test for WP4 task #9: {@link it.unicam.cs.bdslab.rna2dunifier.models.ResidueId#getModelId()}.
  *
- * <p>None of the seven supported tools expose a dedicated NMR model‑number field, verified here
- * across a real sample file per tool (and, for x3dna, both its "full" and "pair‑only" JSON
- * variants — the full variant has the closest thing to a model indicator, the {@code "m1_"}
- * prefix on {@code chains} object keys, deliberately not parsed into this field since it is a
- * compound key rather than a dedicated field, and every sample is single‑model anyway). The
- * field itself already exists on {@code ResidueId} (added in WP5 task #1's scaffolding, ready
- * for WP3's future mmCIF‑based enrichment) — this class only confirms no listener invents a
- * value for it.
+ * <p>None of the seven supported tools expose a dedicated NMR model‑number field (WP5 task #7).
+ * Per the relator's 2026‑09‑07 decision, {@code RnaModelEnricher} now defaults this field to
+ * model {@code 1} unconditionally whenever a listener left it unset — which, with today's
+ * tools, is always. This is verified here across a real sample per tool (and, for x3dna, both
+ * its "full" and "pair‑only" JSON variants).
+ *
+ * <p>This default is applied only by {@code RnaModelEnricher}; a raw {@link ResidueId} built
+ * directly (e.g. by a listener) is unaffected and can still be {@code null} — see
+ * {@code ResidueIdTest#unsetFieldsDefaultToNull} for that distinction.
  */
-@DisplayName("modelId (WP5 task #7)")
+@DisplayName("modelId defaults to 1 (WP4 task #9)")
 class ModelIdTest {
 
     private InputStream resource(String path) {
@@ -54,70 +56,69 @@ class ModelIdTest {
         return is;
     }
 
-    private void assertModelIdAlwaysNull(RnaStructureParser parser, ToolType toolType, String resourcePath) throws Exception {
+    private void assertModelIdDefaultsToOne(RnaStructureParser parser, ToolType toolType, String resourcePath) throws Exception {
         ExtendedRNASecondaryStructure structure = parser.parse(resource(resourcePath));
         assertFalse(structure.getPairs().isEmpty(), "Expected at least one pair in " + resourcePath);
 
-        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, toolType, "2026-09-05T00:00:00Z");
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, toolType, "2026-09-12T00:00:00Z");
         assertFalse(enriched.getBasePairInteractions().isEmpty());
         enriched
             .getBasePairInteractions()
             .forEach(bp -> {
-                assertNull(bp.getFirstResidue().getModelId(), resourcePath + ": firstResidue.modelId should be null");
-                assertNull(bp.getSecondResidue().getModelId(), resourcePath + ": secondResidue.modelId should be null");
+                assertEquals(1, bp.getFirstResidue().getModelId(), resourcePath + ": firstResidue.modelId should default to 1");
+                assertEquals(1, bp.getSecondResidue().getModelId(), resourcePath + ": secondResidue.modelId should default to 1");
             });
     }
 
     @Test
-    @DisplayName("RNAview – modelId stays null")
-    void rnaviewModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new RnaviewParser(), ToolType.RNAVIEW, "rna-output/rnaview/1YMO_A.pdb.out");
+    @DisplayName("RNAview – modelId defaults to 1")
+    void rnaviewModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new RnaviewParser(), ToolType.RNAVIEW, "rna-output/rnaview/1YMO_A.pdb.out");
     }
 
     @Test
-    @DisplayName("mc-annotate – modelId stays null")
-    void mcAnnotateModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new McAnnotateParser(), ToolType.MCANNOTATE, "rna-output/mc-annotate/txt/1YMO_A.txt");
+    @DisplayName("mc-annotate – modelId defaults to 1")
+    void mcAnnotateModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new McAnnotateParser(), ToolType.MCANNOTATE, "rna-output/mc-annotate/txt/1YMO_A.txt");
     }
 
     @Test
-    @DisplayName("bpnet – modelId stays null")
-    void bpnetModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new BpnetParser(), ToolType.BPNET, "rna-output/bpnet/1YMO_A.1YMO_A.out");
+    @DisplayName("bpnet – modelId defaults to 1")
+    void bpnetModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new BpnetParser(), ToolType.BPNET, "rna-output/bpnet/1YMO_A.1YMO_A.out");
     }
 
     @Test
-    @DisplayName("FR3D – modelId stays null")
-    void fr3dModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new Fr3dParser(), ToolType.FR3D, "rna-output/fr3d/1YMO_A_A_basepair.json");
+    @DisplayName("FR3D – modelId defaults to 1")
+    void fr3dModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new Fr3dParser(), ToolType.FR3D, "rna-output/fr3d/1YMO_A_A_basepair.json");
     }
 
     @Test
-    @DisplayName("Barnaba – modelId stays null")
-    void barnabaModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new BarnabaParser(), ToolType.BARNABA, "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
+    @DisplayName("Barnaba – modelId defaults to 1")
+    void barnabaModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new BarnabaParser(), ToolType.BARNABA, "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
     }
 
     @Test
-    @DisplayName("RNApolis – modelId stays null")
-    void rnapolisModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new RnapolisParser(), ToolType.RNAPOLIS, "rna-output/rnapolis/4PLX_A.3db");
+    @DisplayName("RNApolis – modelId defaults to 1")
+    void rnapolisModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new RnapolisParser(), ToolType.RNAPOLIS, "rna-output/rnapolis/4PLX_A.3db");
     }
 
     @Test
-    @DisplayName("x3dna – modelId stays null (pair-only JSON variant)")
-    void x3dnaPairOnlyModelIdNull() throws Exception {
-        assertModelIdAlwaysNull(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A_dssr.json");
+    @DisplayName("x3dna – modelId defaults to 1 (pair-only JSON variant)")
+    void x3dnaPairOnlyModelIdDefaultsToOne() throws Exception {
+        assertModelIdDefaultsToOne(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A_dssr.json");
     }
 
     @Test
-    @DisplayName("x3dna – modelId stays null even in the 'full' JSON variant with the 'm1_chain_A' key")
-    void x3dnaFullJsonModelIdNull() throws Exception {
-        // This is the borderline case discussed and decided with the user: DSSR's own "chains"
-        // object key is prefixed "m1_" (DSSR's convention for "model 1"), but there is no
-        // dedicated model-number field, every available sample is single-model ("m1_" only, no
-        // m2/m3 to verify extraction against), and parsing it out of a compound key is the same
-        // kind of indirect derivation already rejected for RNAview's PDB-ID file path.
-        assertModelIdAlwaysNull(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A.json");
+    @DisplayName("x3dna – modelId defaults to 1 even in the 'full' JSON variant with the 'm1_chain_A' key")
+    void x3dnaFullJsonModelIdDefaultsToOne() throws Exception {
+        // The "m1_" prefix on the "chains" object key is still deliberately not parsed (WP5
+        // task #7 decision, reconfirmed): it is a compound key, not a dedicated field, and no
+        // multi-model sample exists to verify extraction against. The default-1 value here
+        // comes entirely from RnaModelEnricher's WP4 task #9 fallback, not from that key.
+        assertModelIdDefaultsToOne(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A.json");
     }
 }
