@@ -47,6 +47,7 @@ public final class Pair {
     private String originalLabel;
     private String firstEdge;
     private String secondEdge;
+    private String strandOrientation;
 
     /**
      * Constructs a Pair with the specified positions and bond type.
@@ -206,6 +207,19 @@ public final class Pair {
     }
 
     /**
+     * Returns the pair's strand orientation as reported verbatim by the source tool — e.g.
+     * {@code "antiparallel"} or {@code "parallel"} — describing how the two residues' strands
+     * run relative to each other (WP4 task #11). Unlike {@link #getFirstEdge()}/
+     * {@link #getSecondEdge()}, this is a single, pair‑level value, not one per residue.
+     *
+     * @return the raw strand orientation, or {@code null} if the source tool does not report
+     *         one for this pair
+     */
+    public String getStrandOrientation() {
+        return strandOrientation;
+    }
+
+    /**
      * Returns a human‑readable string representation of the pair.
      *
      * @return string in the format "(type pos1:nuc1 pos2:nuc2)"
@@ -287,6 +301,7 @@ public final class Pair {
         private String originalLabel;
         private String firstEdge;
         private String secondEdge;
+        private String strandOrientation;
 
         /**
          * Sets the position of the first nucleotide.
@@ -401,6 +416,18 @@ public final class Pair {
         }
 
         /**
+         * Sets the pair's strand orientation, verbatim as reported by the source tool (WP4
+         * task #11).
+         *
+         * @param strandOrientation e.g. {@code "antiparallel"} or {@code "parallel"}
+         * @return this builder
+         */
+        public Builder setStrandOrientation(String strandOrientation) {
+            this.strandOrientation = strandOrientation;
+            return this;
+        }
+
+        /**
          * Builds the {@link Pair} instance.
          *
          * @return a new immutable {@code Pair}
@@ -412,6 +439,7 @@ public final class Pair {
             pair.originalLabel = this.originalLabel;
             pair.firstEdge = this.firstEdge;
             pair.secondEdge = this.secondEdge;
+            pair.strandOrientation = this.strandOrientation;
             return pair;
         }
     }
