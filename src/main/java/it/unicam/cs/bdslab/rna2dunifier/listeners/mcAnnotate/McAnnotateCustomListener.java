@@ -261,24 +261,38 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
                 }
             }
         }
-        Pair p = buildPair(ctx.PAIR_ID().getText(), getBondType(orientation, bondText));
+        BondEdges bondEdges = getBondType(orientation, bondText);
+        Pair p = buildPair(ctx.PAIR_ID().getText(), bondEdges.type(), bondEdges.firstEdge(), bondEdges.secondEdge());
         structureBuilder.addPair(p);
     }
 
     /**
-     * Converts an orientation and bond string into an internal {@link BondType}.
+     * The result of resolving a base‑pair line's bond: the {@link BondType} family, plus the
+     * raw, position‑faithful edge letters that {@link BondType#fromString} alone cannot
+     * preserve (WP4 task #10).
+     *
+     * @param type       the resolved {@link BondType}, exactly as before this task
+     * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+     * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     */
+    private record BondEdges(BondType type, String firstEdge, String secondEdge) {}
+
+    /**
+     * Converts an orientation and bond string into an internal {@link BondType}, preserving
+     * the raw per‑residue edges alongside it.
      * <p>
      * The bond format is {@code edge1/edge2} (e.g., "W/W"). Orientation is either
      * "cis" (converted to 'c') or "trans" (converted to 't').
      *
      * @param orientation the orientation token (may be null)
      * @param bond        the bond string (e.g., "W/W")
-     * @return the corresponding {@code BondType}, or {@link BondType#UNKNOWN} if orientation is missing
+     * @return the resolved bond and its raw edges; {@link BondEdges#type()} is
+     *         {@link BondType#UNKNOWN} if orientation is missing, exactly as before this task
      */
-    private BondType getBondType(TerminalNode orientation, String bond) {
+    private BondEdges getBondType(TerminalNode orientation, String bond) {
         if (orientation == null || orientation.getText().isEmpty()) {
             logger.warn("Missing orientation for bond '{}' –> UNKNOWN", bond);
-            return BondType.UNKNOWN;
+            return new BondEdges(BondType.UNKNOWN, null, null);
         }
 
         String prefix = orientation.getText().equals("cis") ? "c" : "t";
@@ -288,13 +302,18 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
         if (edges.length < 2) {
             logger.warn("Malformed bond string '{}' – UNKNOWN", bond);
-            return BondType.UNKNOWN;
+            return new BondEdges(BondType.UNKNOWN, null, null);
         }
 
+        // Edges here may be atom names rather than LW edge letters for non-standard
+        // interactions (e.g. mc-annotate's "O2'/C8" for an adjacent-residue contact) - in that
+        // case BondType.edgeLetterOrNull correctly yields null for the raw edge below, rather
+        // than storing the truncated, meaningless first character.
         String edge1 = edges[0].isEmpty() ? "?" : edges[0].substring(0, 1);
         String edge2 = edges[1].isEmpty() ? "?" : edges[1].substring(0, 1);
 
-        return BondType.fromString(prefix + edge1 + edge2);
+        BondType type = BondType.fromString(prefix + edge1 + edge2);
+        return new BondEdges(type, BondType.edgeLetterOrNull(edge1.charAt(0)), BondType.edgeLetterOrNull(edge2.charAt(0)));
     }
 
     /**
@@ -311,6 +330,21 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(String pos, BondType bondType) {
+        return buildPair(pos, bondType, null, null);
+    }
+
+    /**
+     * Builds a {@link Pair} object from a pair identifier string, a bond type, and the raw
+     * per‑residue edges (WP4 task #10; {@code null}/{@code null} for stacking lines, which
+     * have no edge concept).
+     *
+     * @param pos        the pair identifier (e.g., "A1-U2")
+     * @param bondType   the type of interaction
+     * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+     * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     * @return a new {@code Pair} with resolved positions and nucleotides
+     */
+    private Pair buildPair(String pos, BondType bondType, String firstEdge, String secondEdge) {
         String[] parts = pos.split("-");
         if (parts.length < 2) {
             logger.warn("Invalid pair identifier '{}' – cannot build pair", pos);
@@ -352,6 +386,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setNucleotide1(nt1)
             .setNucleotide2(nt2)
             .setType(bondType)
+            .setFirstEdge(firstEdge)
+            .setSecondEdge(secondEdge)
             .setResidue1(
                 new ResidueId.Builder()
                     .setAuthAsymId(parseChain(parts[0]))

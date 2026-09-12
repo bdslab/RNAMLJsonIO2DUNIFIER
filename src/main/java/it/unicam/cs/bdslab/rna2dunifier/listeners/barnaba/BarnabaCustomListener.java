@@ -162,7 +162,8 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     @Override
     public void enterInteractionLine(BarnabaGrammarParser.InteractionLineContext ctx) {
         this.pairBuilder = new Pair.Builder();
-        this.pairBuilder.setType(AnnotationMapper.toBondType(ctx.ANNOTATION().getText()));
+        AnnotationMapper.EdgeConversion conversion = AnnotationMapper.convert(ctx.ANNOTATION().getText());
+        this.pairBuilder.setType(conversion.type()).setFirstEdge(conversion.firstEdge()).setSecondEdge(conversion.secondEdge());
         this.nt1Viewed = false;
     }
 
@@ -234,11 +235,25 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
             ANNOTATION_MAP.put("GUc", BondType.fromString("cWW"));
         }
 
-        static BondType toBondType(String annotation) {
+        /**
+         * The result of converting a Barnaba annotation: the resolved {@link BondType}, plus
+         * the raw, position‑faithful edge letters — which residue (first vs second, per
+         * {@code interactionLine}'s residue order) had which edge (WP4 task #10).
+         *
+         * @param type       the resolved {@link BondType}, exactly as before this task
+         * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+         * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+         */
+        record EdgeConversion(BondType type, String firstEdge, String secondEdge) {}
+
+        static EdgeConversion convert(String annotation) {
             // Check predefined mappings
             BondType bt = ANNOTATION_MAP.get(annotation);
             if (bt != null) {
-                return bt;
+                // "WCc"/"GUc" are canonical Watson-Crick/wobble shorthands, not raw edge
+                // letters - both edges are Watson-Crick by definition (same interpretation
+                // already applied below when resolving these to cWW). Stacking has no edges.
+                return bt == BondType.STACKING ? new EdgeConversion(bt, null, null) : new EdgeConversion(bt, "W", "W");
             }
             // Handle dynamic patterns like "WHc", "HSt", etc.
             if (annotation.matches("[WHS][WHS][ct]")) {
@@ -248,12 +263,16 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
                 String transformed = orientation + edges;
                 BondType dynamicType = BondType.fromString(transformed);
                 if (dynamicType != BondType.UNKNOWN) {
-                    return dynamicType;
+                    return new EdgeConversion(
+                        dynamicType,
+                        BondType.edgeLetterOrNull(edges.charAt(0)),
+                        BondType.edgeLetterOrNull(edges.charAt(1))
+                    );
                 }
             }
             // Unknown annotation
             logger.warn("Unknown annotation: '{}' – mapped to UNKNOWN", annotation);
-            return BondType.UNKNOWN;
+            return new EdgeConversion(BondType.UNKNOWN, null, null);
         }
     }
 }

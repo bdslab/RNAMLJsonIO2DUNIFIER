@@ -354,6 +354,14 @@ public class JSONFr3dListener extends JSONBaseListener {
                         logger.warn("Unknown bond type '{}'", value);
                     }
                     currentBuilder.setType(type);
+                    // WP4 task #10: FR3D reports "bp" already prefixed with cis/trans and in
+                    // position-faithful order (nt1's edge, then nt2's edge) - a real sample has
+                    // "cSW" (non-canonical order), which BondType.fromString's canonicalisation
+                    // alone would collapse to the symmetric cWS family, losing which residue
+                    // actually had the Sugar edge.
+                    String[] edges = BondType.extractRawEdges(value);
+                    currentBuilder.setFirstEdge(edges[0]);
+                    currentBuilder.setSecondEdge(edges[1]);
                     break;
             }
         }

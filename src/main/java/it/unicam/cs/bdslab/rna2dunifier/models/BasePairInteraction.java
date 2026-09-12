@@ -21,12 +21,16 @@ package it.unicam.cs.bdslab.rna2dunifier.models;
  * {@link Pair} cannot carry without breaking backward compatibility (residue identity,
  * cis/trans orientation as an explicit string, the tool's original interaction label).
  *
- * <p><strong>Note:</strong> the Leontis‑Westhof edges of the two residues (e.g. "W" and "H"
- * for a cWH pair) are not modelled as separate {@code firstEdge}/{@code secondEdge} fields
- * yet. Doing so requires fixing a normalisation ambiguity in how RNAview/mc-annotate/bpnet
- * edge notations collapse into {@link BondType}, which is a separate, more delicate change.
- * {@code // TODO WP4 (07/09): valutare separazione firstEdge/secondEdge (richiede fix del
- * bug di normalizzazione degli edge in BondType/listener) — vedi discussione PROMPT.md}.
+ * <p><strong>WP4 task #10:</strong> {@link #getFirstEdge()}/{@link #getSecondEdge()} record
+ * which Leontis‑Westhof edge each residue actually uses, preserving the association that
+ * {@link #getNormalizedFamily()} alone cannot: {@link BondType#fromString} canonicalises a
+ * pair's raw edge order (e.g. {@code "SW"} → {@code "WS"}) to resolve the symmetric 12‑family
+ * classification, which silently discards which residue had which edge for any non‑canonical‑
+ * order input — a real, observed case (e.g. FR3D's {@code "bp": "cSW"}, x3dna‑DSSR's
+ * {@code "LW": "cHW"}). These two fields are populated directly from each listener's own raw
+ * edge characters, from the same point where they already exist before that canonicalisation,
+ * so {@link #getNormalizedFamily()}'s value is completely unaffected — unlike BPSEQE, which
+ * has no way to keep this association at all.
  *
  * <p>Instances are immutable; a {@link Builder} is provided for construction.
  *
@@ -41,6 +45,8 @@ public final class BasePairInteraction extends Interaction {
     private final String cisTransOrientation;
     private final BondType normalizedFamily;
     private final String originalLabel;
+    private final String firstEdge;
+    private final String secondEdge;
 
     private BasePairInteraction(Builder builder) {
         super(builder.provenance);
@@ -49,6 +55,8 @@ public final class BasePairInteraction extends Interaction {
         this.cisTransOrientation = builder.cisTransOrientation;
         this.normalizedFamily = builder.normalizedFamily;
         this.originalLabel = builder.originalLabel;
+        this.firstEdge = builder.firstEdge;
+        this.secondEdge = builder.secondEdge;
     }
 
     /**
@@ -100,6 +108,28 @@ public final class BasePairInteraction extends Interaction {
     }
 
     /**
+     * Returns the raw Leontis‑Westhof edge used by {@link #getFirstResidue()}, exactly as
+     * reported by the source tool — {@code "W"}, {@code "H"}, or {@code "S"} — without the
+     * canonicalising reorder {@link #getNormalizedFamily()} applies (WP4 task #10).
+     *
+     * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if the source tool does
+     *         not report a recognisable edge for this residue
+     */
+    public String getFirstEdge() {
+        return firstEdge;
+    }
+
+    /**
+     * Returns the raw Leontis‑Westhof edge used by {@link #getSecondResidue()}. See
+     * {@link #getFirstEdge()} for the full semantics.
+     *
+     * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if not available
+     */
+    public String getSecondEdge() {
+        return secondEdge;
+    }
+
+    /**
      * Returns whether the two residues belong to different chains.
      * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
      * to avoid the two ever falling out of sync.
@@ -130,6 +160,8 @@ public final class BasePairInteraction extends Interaction {
         private String cisTransOrientation;
         private BondType normalizedFamily;
         private String originalLabel;
+        private String firstEdge;
+        private String secondEdge;
 
         /**
          * Sets the provenance of this interaction.
@@ -194,6 +226,30 @@ public final class BasePairInteraction extends Interaction {
          */
         public Builder setOriginalLabel(String originalLabel) {
             this.originalLabel = originalLabel;
+            return this;
+        }
+
+        /**
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the first residue
+         * (WP4 task #10).
+         *
+         * @param firstEdge {@code "W"}, {@code "H"}, or {@code "S"}
+         * @return this builder
+         */
+        public Builder setFirstEdge(String firstEdge) {
+            this.firstEdge = firstEdge;
+            return this;
+        }
+
+        /**
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the second residue
+         * (WP4 task #10).
+         *
+         * @param secondEdge {@code "W"}, {@code "H"}, or {@code "S"}
+         * @return this builder
+         */
+        public Builder setSecondEdge(String secondEdge) {
+            this.secondEdge = secondEdge;
             return this;
         }
 
