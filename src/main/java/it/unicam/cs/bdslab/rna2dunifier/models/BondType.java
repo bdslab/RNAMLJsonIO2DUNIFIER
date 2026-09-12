@@ -114,6 +114,47 @@ public enum BondType {
     }
 
     /**
+     * Maps a single raw edge character to its canonical Leontis‑Westhof edge letter,
+     * case‑insensitively. Recognises only {@code W}/{@code H}/{@code S} — everything else
+     * (including tool‑specific placeholder characters such as RNAview's {@code -}/{@code +}
+     * for an implicit canonical Watson‑Crick pair, or bpnet's {@code z}/{@code g}, both of
+     * which callers must remap to a real edge letter themselves first, since those mappings
+     * are tool‑specific, not part of the Leontis‑Westhof vocabulary) yields {@code null}
+     * rather than a guessed value (WP4 task #10).
+     *
+     * @param c the raw character
+     * @return {@code "W"}, {@code "H"}, or {@code "S"}, or {@code null} if {@code c} is none
+     *         of those three letters
+     */
+    public static String edgeLetterOrNull(char c) {
+        char upper = Character.toUpperCase(c);
+        return (upper == 'W' || upper == 'H' || upper == 'S') ? String.valueOf(upper) : null;
+    }
+
+    /**
+     * Extracts the two per‑residue Leontis‑Westhof edge letters from a raw, position‑faithful
+     * cis/trans‑prefixed code as reported directly by a tool (e.g. {@code "cWH"}, {@code "tSW"}),
+     * <strong>without</strong> the canonicalising reorder that {@link #fromString} applies when
+     * resolving the symmetric 12‑family classification — this is what lets a caller keep track
+     * of which edge belongs to the pair's first residue versus its second, information
+     * {@link #fromString}'s result alone cannot carry (WP4 task #10; see real non‑canonical‑order
+     * examples in FR3D's {@code "bp"}, x3dna‑DSSR's {@code "LW"}, and RNApolis' interaction‑type
+     * fields, e.g. {@code "cSW"}).
+     *
+     * <p>Used for tools that report the pair already as a single cis/trans‑prefixed code; tools
+     * that instead report the two edge characters separately (RNAview, mc‑annotate, bpnet,
+     * Barnaba) resolve their own raw characters directly with {@link #edgeLetterOrNull}.
+     *
+     * @param rawLwCode the raw code (e.g. {@code "cWH"}); may be shorter or malformed
+     * @return a two‑element array {@code [firstEdge, secondEdge]}, each {@code "W"}/{@code "H"}/
+     *         {@code "S"} or {@code null} if that position is not a recognised edge letter
+     */
+    public static String[] extractRawEdges(String rawLwCode) {
+        if (rawLwCode == null || rawLwCode.length() < 3) return new String[] { null, null };
+        return new String[] { edgeLetterOrNull(rawLwCode.charAt(1)), edgeLetterOrNull(rawLwCode.charAt(2)) };
+    }
+
+    /**
      * Checks whether this bond type has a cis orientation.
      * <p>
      * Cis orientation means the two glycosidic bonds are on the same side of the base‑pair plane.

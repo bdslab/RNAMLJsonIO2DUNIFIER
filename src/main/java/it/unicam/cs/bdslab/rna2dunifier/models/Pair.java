@@ -45,6 +45,8 @@ public final class Pair {
     private ResidueId residue1;
     private ResidueId residue2;
     private String originalLabel;
+    private String firstEdge;
+    private String secondEdge;
 
     /**
      * Constructs a Pair with the specified positions and bond type.
@@ -180,6 +182,30 @@ public final class Pair {
     }
 
     /**
+     * Returns the raw Leontis‑Westhof edge used by the residue at {@link #getPos1()}, exactly
+     * as reported by the source tool — {@code "W"}, {@code "H"}, or {@code "S"} — <strong>not</strong>
+     * reordered the way {@link #getType()} canonicalises the pair's edges when resolving its
+     * symmetric 12‑family classification (WP4 task #10; see {@link BondType#extractRawEdges}).
+     *
+     * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if the source tool does
+     *         not report a recognisable edge for this side of the pair (e.g. a stacking
+     *         interaction, or an edge token outside the W/H/S vocabulary)
+     */
+    public String getFirstEdge() {
+        return firstEdge;
+    }
+
+    /**
+     * Returns the raw Leontis‑Westhof edge used by the residue at {@link #getPos2()}. See
+     * {@link #getFirstEdge()} for the full semantics.
+     *
+     * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if not available
+     */
+    public String getSecondEdge() {
+        return secondEdge;
+    }
+
+    /**
      * Returns a human‑readable string representation of the pair.
      *
      * @return string in the format "(type pos1:nuc1 pos2:nuc2)"
@@ -259,6 +285,8 @@ public final class Pair {
         private ResidueId residue1;
         private ResidueId residue2;
         private String originalLabel;
+        private String firstEdge;
+        private String secondEdge;
 
         /**
          * Sets the position of the first nucleotide.
@@ -349,6 +377,30 @@ public final class Pair {
         }
 
         /**
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the residue at
+         * {@code pos1} (WP4 task #10).
+         *
+         * @param firstEdge {@code "W"}, {@code "H"}, or {@code "S"}
+         * @return this builder
+         */
+        public Builder setFirstEdge(String firstEdge) {
+            this.firstEdge = firstEdge;
+            return this;
+        }
+
+        /**
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the residue at
+         * {@code pos2} (WP4 task #10).
+         *
+         * @param secondEdge {@code "W"}, {@code "H"}, or {@code "S"}
+         * @return this builder
+         */
+        public Builder setSecondEdge(String secondEdge) {
+            this.secondEdge = secondEdge;
+            return this;
+        }
+
+        /**
          * Builds the {@link Pair} instance.
          *
          * @return a new immutable {@code Pair}
@@ -358,6 +410,8 @@ public final class Pair {
             pair.residue1 = this.residue1;
             pair.residue2 = this.residue2;
             pair.originalLabel = this.originalLabel;
+            pair.firstEdge = this.firstEdge;
+            pair.secondEdge = this.secondEdge;
             return pair;
         }
     }

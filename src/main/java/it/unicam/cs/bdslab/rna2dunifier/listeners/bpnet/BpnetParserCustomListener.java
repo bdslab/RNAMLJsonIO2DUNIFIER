@@ -160,16 +160,21 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
      */
     @Override
     public void enterPair(BpnetGrammarParser.PairContext ctx) {
-        BondType type = getType(ctx.BOND().getText());
+        String bond = ctx.BOND().getText();
+        BondType type = getType(bond);
         int partnerPosition = Integer.parseInt(ctx.INT().getFirst().getText());
         if (type == null) {
-            logger.warn(
-                "Bond type is null for pair {}‑{} (bond={})",
-                currentPosition,
-                partnerPosition,
-                ctx.BOND().getText()
-            );
+            logger.warn("Bond type is null for pair {}‑{} (bond={})", currentPosition, partnerPosition, bond);
         }
+
+        // WP4 task #10: same per-character edge resolution getType() already applies
+        // internally (bond.charAt(0)/charAt(2) through convertEdge()), kept raw and
+        // per-residue here instead of being combined into the canonicalised BondType string.
+        // "?" (bpnet's own "unrecognised edge" placeholder) becomes null, not an invented edge.
+        String firstEdgeRaw = convertEdge(bond.charAt(0));
+        String secondEdgeRaw = convertEdge(bond.charAt(2));
+        String firstEdge = "?".equals(firstEdgeRaw) ? null : firstEdgeRaw;
+        String secondEdge = "?".equals(secondEdgeRaw) ? null : secondEdgeRaw;
 
         String partnerChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
         // WP5 task #5: same raw TEXT token already used, unmodified, as nucleotide2 below.
@@ -187,6 +192,8 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
                 .setNucleotide1(currentNucleotide)
                 .setNucleotide2(ctx.TEXT().getFirst().getText())
                 .setType(type)
+                .setFirstEdge(firstEdge)
+                .setSecondEdge(secondEdge)
                 .setResidue1(currentResidue)
                 .setResidue2(partnerResidue)
                 .build()

@@ -203,6 +203,12 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     break;
                 case "LW":
                     currentPairBuilder.setType(BondType.fromString(val));
+                    // WP4 task #10: DSSR reports "LW" already prefixed with cis/trans and in
+                    // position-faithful order (nt1's edge, then nt2's edge) - real examples in
+                    // the test samples include non-canonical-order codes like "cHW"/"cSW",
+                    // which BondType.fromString's canonicalisation alone would collapse.
+                    String[] edges = BondType.extractRawEdges(val);
+                    currentPairBuilder.setFirstEdge(edges[0]).setSecondEdge(edges[1]);
                     break;
                 case "name":
                     currentPairBuilder.setOriginalLabel(val);

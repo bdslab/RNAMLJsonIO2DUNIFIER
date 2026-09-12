@@ -149,6 +149,8 @@ public final class RnaModelEnricher {
                         .setCisTransOrientation(cisTransOf(pair.getType()))
                         .setNormalizedFamily(pair.getType())
                         .setOriginalLabel(pair.getOriginalLabel())
+                        .setFirstEdge(pair.getFirstEdge())
+                        .setSecondEdge(pair.getSecondEdge())
                         .build()
                 );
                 if (pair.getType() != BondType.UNKNOWN) {

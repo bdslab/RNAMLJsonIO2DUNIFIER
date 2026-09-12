@@ -39,6 +39,9 @@ import org.slf4j.LoggerFactory;
  *       or marks stacking interactions</li>
  *   <li>Conversion of RNAview edge notations into internal {@link BondType} format,
  *       handling special cases like ".", "?", "-", "+"</li>
+ *   <li>Preserving which raw edge belongs to which residue in {@link Pair#getFirstEdge()}/
+ *       {@link Pair#getSecondEdge()}, since {@link BondType}'s canonicalisation alone cannot
+ *       (WP4 task #10)</li>
  * </ul>
  *
  * <p>The actual edge‑pair to bond‑type mapping is delegated to a static inner helper class
@@ -237,10 +240,15 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         } else {
             String edgePair = ctx.EDGE_PAIR().getText();
             String orientation = ctx.ORIENTATION().getText();
-            BondType type = EdgePairConverter.toBondType(edgePair, orientation);
-            pairBuilder.setType(type);
+            EdgePairConverter.EdgeConversion conversion = EdgePairConverter.convert(edgePair, orientation);
+            pairBuilder.setType(conversion.type()).setFirstEdge(conversion.firstEdge()).setSecondEdge(conversion.secondEdge());
             if (logger.isTraceEnabled()) {
-                logger.trace("Annotation: edgePair={}, orientation={} → BondType={}", edgePair, orientation, type);
+                logger.trace(
+                    "Annotation: edgePair={}, orientation={} → BondType={}",
+                    edgePair,
+                    orientation,
+                    conversion.type()
+                );
             }
         }
     }
@@ -266,17 +274,31 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         }
 
         /**
-         * Converts an RNAview edge pair and orientation to a BondType.
+         * The result of converting an RNAview edge pair: the resolved (canonicalised)
+         * {@link BondType} family, plus the raw, position‑faithful edge letters — which
+         * residue (first vs second, i.e. {@code pos1} vs {@code pos2}) had which edge before
+         * that canonicalisation (WP4 task #10).
+         *
+         * @param type       the resolved {@link BondType}, exactly as before this task
+         * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+         * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+         */
+        record EdgeConversion(BondType type, String firstEdge, String secondEdge) {}
+
+        /**
+         * Converts an RNAview edge pair and orientation to a BondType, preserving the raw
+         * per‑residue edges alongside it.
          *
          * @param edgePair    the edge pair string (e.g., "W/W", "-/-", "S/H")
          * @param orientation the orientation ("cis" or "trans")
-         * @return the corresponding BondType, or BondType.UNKNOWN if not recognised
+         * @return the conversion result; {@link EdgeConversion#type()} is
+         *         {@code BondType.UNKNOWN} if not recognised, exactly as before this task
          */
-        static BondType toBondType(String edgePair, String orientation) {
+        static EdgeConversion convert(String edgePair, String orientation) {
             String prefix = "cis".equals(orientation) ? "c" : "t";
             if (edgePair == null || edgePair.length() < 3 || edgePair.charAt(1) != '/') {
                 logger.warn("Malformed EDGE_PAIR string: '{}' – expected format X/Y", edgePair);
-                return BondType.UNKNOWN;
+                return new EdgeConversion(BondType.UNKNOWN, null, null);
             }
             char edge1 = edgePair.charAt(0);
             char edge2 = edgePair.charAt(2);
@@ -284,16 +306,19 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             // Unknown edge characters
             if (edge1 == '.' || edge2 == '.' || edge1 == '?' || edge2 == '?') {
                 logger.warn("Unknown edge character(s) in '{}' – setting bond type to UNKNOWN", edgePair);
-                return BondType.UNKNOWN;
+                return new EdgeConversion(BondType.UNKNOWN, null, null);
             }
 
-            // Special case: '-' or '+' indicate canonical Watson-Crick pairs (WW)
+            // Special case: '-' or '+' indicate canonical Watson-Crick pairs (WW) - both edges
+            // are Watson-Crick by definition, same interpretation BondType.fromString already
+            // applies below, just made explicit here for the raw edges too.
             if (edge1 == edge2 && (edge1 == '-' || edge1 == '+')) {
-                return BondType.fromString(prefix + "WW");
+                return new EdgeConversion(BondType.fromString(prefix + "WW"), "W", "W");
             }
 
             // Default: combine prefix and edges
-            return BondType.fromString(prefix + edge1 + edge2);
+            BondType type = BondType.fromString(prefix + edge1 + edge2);
+            return new EdgeConversion(type, BondType.edgeLetterOrNull(edge1), BondType.edgeLetterOrNull(edge2));
         }
     }
 }

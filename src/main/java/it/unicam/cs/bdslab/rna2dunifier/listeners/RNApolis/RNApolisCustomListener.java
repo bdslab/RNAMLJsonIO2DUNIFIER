@@ -149,7 +149,14 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
             );
         }
 
-        List<Pair> pairs = pairBuilder.buildPairs(interactionSeq, currentSequence, currentInteractionType);
+        // WP4 task #10: RNApolis reports the interaction type already prefixed with cis/trans
+        // and in position-faithful order (open-bracket residue's edge, then close-bracket
+        // residue's edge) - real samples include non-canonical-order codes like "cSW"/"tSH",
+        // which BondType.fromString's canonicalisation alone would collapse. Every pair
+        // produced from this one interaction line shares the same raw edges, since they all
+        // come from the same interaction type.
+        String[] edges = BondType.extractRawEdges(typeStr);
+        List<Pair> pairs = pairBuilder.buildPairs(interactionSeq, currentSequence, currentInteractionType, edges[0], edges[1]);
 
         pairs.forEach(pair -> currentStructureBuilder.addPair(pair));
     }
@@ -177,9 +184,19 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
          * @param interactionSeq the dot-bracket-like string (e.g., "((..))", "(A..a)")
          * @param nucleotideSeq  the nucleotide sequence (for base symbols)
          * @param bondType       the bond type for all generated pairs
+         * @param firstEdge      the raw edge for the open-bracket residue (WP4 task #10),
+         *                       shared by every pair from this interaction line
+         * @param secondEdge     the raw edge for the close-bracket residue (WP4 task #10),
+         *                       shared by every pair from this interaction line
          * @return list of Pair objects (indices are 0‑based)
          */
-        public List<Pair> buildPairs(String interactionSeq, String nucleotideSeq, BondType bondType) {
+        public List<Pair> buildPairs(
+            String interactionSeq,
+            String nucleotideSeq,
+            BondType bondType,
+            String firstEdge,
+            String secondEdge
+        ) {
             if (nucleotideSeq == null) {
                 logger.warn("No nucleotide sequence provided; cannot build pairs.");
                 return Collections.emptyList();
@@ -197,7 +214,7 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
                 if (OPEN_TO_CLOSE.containsKey(symbol)) {
                     stacks.computeIfAbsent(symbol, k -> new ArrayDeque<>()).push(i);
                 } else if (CLOSE_TO_OPEN.containsKey(symbol)) {
-                    Pair p = tryCreatePair(stacks, symbol, i, nucleotideSeq, seqLen, bondType);
+                    Pair p = tryCreatePair(stacks, symbol, i, nucleotideSeq, seqLen, bondType, firstEdge, secondEdge);
                     if (p != null) {
                         pairs.add(p);
                     }
@@ -216,7 +233,9 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
             int closePos,
             String nucleotideSeq,
             int seqLen,
-            BondType bondType
+            BondType bondType,
+            String firstEdge,
+            String secondEdge
         ) {
             char openChar = CLOSE_TO_OPEN.get(closingSymbol);
             Deque<Integer> stack = stacks.get(openChar);
@@ -242,13 +261,15 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
                 );
             }
 
-            return new Pair(
-                openPos,
-                closePos,
-                Character.toString(nucleotideSeq.charAt(openPos)),
-                Character.toString(nucleotideSeq.charAt(closePos)),
-                bondType
-            );
+            return new Pair.Builder()
+                .setPos1(openPos)
+                .setPos2(closePos)
+                .setNucleotide1(Character.toString(nucleotideSeq.charAt(openPos)))
+                .setNucleotide2(Character.toString(nucleotideSeq.charAt(closePos)))
+                .setType(bondType)
+                .setFirstEdge(firstEdge)
+                .setSecondEdge(secondEdge)
+                .build();
         }
 
         private void logUnmatchedOpenings(Map<Character, Deque<Integer>> stacks) {
