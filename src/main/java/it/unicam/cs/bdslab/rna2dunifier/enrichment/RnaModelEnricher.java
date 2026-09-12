@@ -66,6 +66,21 @@ public final class RnaModelEnricher {
     /** Header key used by {@code JSONFr3dListener} to store the structure's chain ID. */
     private static final String CHAIN_ID_HEADER = "Chain ID";
 
+    /**
+     * WP4 task #9: none of the seven supported tools report an NMR model number, and the
+     * relator (2026‑09‑07 meeting) decided {@link ResidueId#getModelId()} should default to
+     * model 1 unconditionally — not merely as a missing‑value fallback — since with today's
+     * tools it is, in practice, always 1 anyway. This is the only "invented" default value
+     * authorised anywhere in this codebase; every other optional field stays {@code null} when
+     * a tool does not report it. Do not reuse this pattern elsewhere without the same explicit
+     * sign‑off.
+     *
+     * <p>Future note (not implemented here): once mmCIF/BioJava enrichment (WP3) is in place,
+     * this may become a parameter of a pipeline that resolves {@code pdbId} + {@code authAsymId}
+     * + {@code modelId} together against a real multi‑model structure, instead of a constant.
+     */
+    private static final int DEFAULT_MODEL_ID = 1;
+
     private RnaModelEnricher() {
         throw new UnsupportedOperationException("Utility class");
     }
@@ -247,7 +262,9 @@ public final class RnaModelEnricher {
      * {@code pdbId}, whenever the listener left that specific field unset (this is how FR3D's
      * structure‑level "Chain ID"/"PDB ID" reach {@link ResidueId} without any FR3D‑specific
      * branching here, and how a listener that only sets e.g. {@code authAsymId} still gets a
-     * sensible {@code residueName} in the meantime).
+     * sensible {@code residueName} in the meantime). {@code modelId} follows the same
+     * field‑by‑field fallback but to a fixed constant ({@link #DEFAULT_MODEL_ID}) rather than a
+     * derived value — see that constant's Javadoc for why (WP4 task #9).
      */
     private static ResidueId resolveResidueId(Pair pair, boolean first, Map<String, String> headerInfo) {
         ResidueId base = first ? pair.getResidue1() : pair.getResidue2();
@@ -255,7 +272,7 @@ public final class RnaModelEnricher {
         String nucleotide = first ? pair.getNucleotide1() : pair.getNucleotide2();
 
         String pdbId = base != null ? base.getPdbId() : null;
-        Integer modelId = base != null ? base.getModelId() : null;
+        Integer modelId = (base != null && base.getModelId() != null) ? base.getModelId() : DEFAULT_MODEL_ID;
         String authAsymId = base != null ? base.getAuthAsymId() : null;
         Integer authSeqId = (base != null && base.getAuthSeqId() != null) ? base.getAuthSeqId() : (pos + 1);
         String insertionCode = base != null ? base.getInsertionCode() : null;
