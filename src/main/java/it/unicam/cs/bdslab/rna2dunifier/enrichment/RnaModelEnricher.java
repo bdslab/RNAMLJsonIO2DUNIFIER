@@ -138,6 +138,7 @@ public final class RnaModelEnricher {
                         .setProvenance(stackingProvenance)
                         .setFirstResidue(first)
                         .setSecondResidue(second)
+                        .setTopology(pair.getStackingTopology())
                         .build()
                 );
             } else {

@@ -1,0 +1,48 @@
+feat(model): #13 topologia dello stacking da mc-annotate
+
+Aggiunto StackingInteraction.topology / Pair.stackingTopology (nullable),
+sorgente: solo mc-annotate. Il token DIRECTION della grammatica ("upward"/
+"downward"/"outward"/"inward", terminologia RNAPDBee) è obbligatorio sia
+in adjacentLine sia in nonAdjacentLine, mai letto finora - sempre scartato
+in enterAdjacentLine/enterNonAdjacentLine.
+
+Verificato sui 6 campioni reali mc-annotate prima di implementare: tutti e
+4 i valori RNAPDBee compaiono realmente. Scoperta rilevante durante
+l'indagine: nella sezione "Adjacent stackings" il valore è quasi sempre
+"upward" ma non sempre - 4PLX_B/4PLX_C hanno righe adiacenti con "outward"
+(es. B66-B67) - confermato quindi che il valore va letto verbatim dal
+token, mai assunto dalla sezione di appartenenza.
+
+Analizzati gli altri 6 tool sui campioni reali (stessa verifica indipendente
+del Task #11): RNAview riporta lo stacking ("stacked") ma senza alcuna
+qualificazione di topologia; Barnaba riporta lo stacking tramite codici
+direzionali (">>", "<<", "<>", "><") ma sono un vocabolario distinto, non
+RNAPDBee, ed esplicitamente fuori scope per la scelta del relatore (solo
+mc-annotate per questo task); bpnet, x3dna-DSSR (campione pairs-only),
+RNApolis e FR3D non riportano alcun qualificatore direzionale per lo
+stacking nei campioni disponibili. Nessuna modifica ai loro listener,
+resta null ovunque tranne mc-annotate.
+
+Esclusione esplicita del relatore rispettata: nessuna aggregazione in
+eliche/coaxial stacking implementata - il campo riguarda solo la topologia
+della singola interazione di stacking tra due residui, determinabile a
+valle per l'aggregazione se necessario.
+
+Wiring: StackingInteraction.getTopology() (non getStackingTopology(): la
+classe è già scoped allo stacking, stessa convenzione di
+BasePairInteraction.getNormalizedFamily() rispetto a Pair.getType());
+RnaModelEnricher propaga pair.getStackingTopology() nella build di
+StackingInteraction. McAnnotateCustomListener.buildPair esteso da 6 a 7
+argomenti; il vecchio overload a 2 argomenti (solo per le righe di
+stacking) è stato sostituito da uno a 3 argomenti che include la
+topologia.
+
+Nuovi test (StackingTopologyTest): 5 casi con dati reali, tutti e 4 i
+valori RNAPDBee coperti (upward/downward/outward/inward, sia adjacent sia
+non-adjacent), incluso un caso cross-tool su RNAview che conferma lo
+stacking senza topologia (mai dedotta, resta null).
+
+Ultimo dei 5 task WP4 approvati dal relatore (incontro 07/09). Nessuna
+modifica a RnaUnifier, BpseqExporter, ParserFactory, ToolType o alle
+grammatiche *.g4 (il token era già lessato, solo mai letto dal listener).
+Nessuna modifica a costruttori/equals/hashCode/toString esistenti.

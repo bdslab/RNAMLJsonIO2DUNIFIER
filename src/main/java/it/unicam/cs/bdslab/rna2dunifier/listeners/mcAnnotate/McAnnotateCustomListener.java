@@ -42,6 +42,9 @@ import org.slf4j.LoggerFactory;
  *       cis/trans, previously discarded (WP4 task #11)</li>
  *   <li>Base‑pair lines – reads the pair's Saenger classification from the optional
  *       trailing {@code SAENGER} token, previously never read (WP4 task #12)</li>
+ *   <li>Adjacent and non‑adjacent stacking lines – reads the stacking topology from the
+ *       {@code DIRECTION} token ({@code "upward"}/{@code "downward"}/{@code "outward"}/
+ *       {@code "inward"}), previously discarded (WP4 task #13)</li>
  * </ul>
  * The listener maps original residue numbers to zero‑based indices and
  * reconstructs the sequence from the residue lines.
@@ -225,12 +228,17 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * {@link #enterNonAdjacentLine(McAnnotateGrammarParser.NonAdjacentLineContext)} does for
      * the "Non-Adjacent stackings" section.
      *
+     * <p>WP4 task #13: also reads the stacking topology from the line's {@code DIRECTION}
+     * token (e.g. {@code "upward"}) — mandatory in the grammar, so always present for a
+     * well‑formed line, but the value itself is read verbatim rather than assumed.
+     *
      * @param ctx the parse tree context
      */
     @Override
     public void enterAdjacentLine(McAnnotateGrammarParser.AdjacentLineContext ctx) {
         String pairId = ctx.PAIR_ID().getText();
-        Pair p = buildPair(pairId, BondType.STACKING);
+        String stackingTopology = ctx.DIRECTION() != null ? ctx.DIRECTION().getText() : null;
+        Pair p = buildPair(pairId, BondType.STACKING, stackingTopology);
         structureBuilder.addPair(p);
     }
 
@@ -238,12 +246,16 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * Called when entering a {@code nonAdjacentLine} rule.
      * Creates a stacking pair (bond type "stacking") and adds it to the structure builder.
      *
+     * <p>WP4 task #13: also reads the stacking topology from the line's {@code DIRECTION}
+     * token, same semantics as {@link #enterAdjacentLine(McAnnotateGrammarParser.AdjacentLineContext)}.
+     *
      * @param ctx the parse tree context
      */
     @Override
     public void enterNonAdjacentLine(McAnnotateGrammarParser.NonAdjacentLineContext ctx) {
         String pairId = ctx.PAIR_ID().getText();
-        Pair p = buildPair(pairId, BondType.STACKING);
+        String stackingTopology = ctx.DIRECTION() != null ? ctx.DIRECTION().getText() : null;
+        Pair p = buildPair(pairId, BondType.STACKING, stackingTopology);
         structureBuilder.addPair(p);
     }
 
@@ -285,7 +297,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             bondEdges.firstEdge(),
             bondEdges.secondEdge(),
             strandOrientation,
-            saengerClassification
+            saengerClassification,
+            null
         );
         structureBuilder.addPair(p);
     }
@@ -349,12 +362,15 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * mapped through {@code positionMap} to zero‑based indices.
      * Nucleotides are retrieved from the reconstructed sequence.
      *
-     * @param pos      the pair identifier (e.g., "A1-U2")
-     * @param bondType the type of interaction
+     * @param pos               the pair identifier (e.g., "A1-U2")
+     * @param bondType          the type of interaction (always {@link BondType#STACKING} for
+     *                          the two call sites that use this overload)
+     * @param stackingTopology  the raw stacking topology (WP4 task #13; e.g. {@code "upward"}),
+     *                          or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
-    private Pair buildPair(String pos, BondType bondType) {
-        return buildPair(pos, bondType, null, null, null, null);
+    private Pair buildPair(String pos, BondType bondType, String stackingTopology) {
+        return buildPair(pos, bondType, null, null, null, null, stackingTopology);
     }
 
     /**
@@ -362,7 +378,9 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * per‑residue edges (WP4 task #10; {@code null}/{@code null} for stacking lines, which
      * have no edge concept), the pair's strand orientation (WP4 task #11; {@code null} for
      * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one),
-     * and its Saenger classification (WP4 task #12; same null‑when‑absent rule).
+     * its Saenger classification (WP4 task #12; same null‑when‑absent rule), and its stacking
+     * topology (WP4 task #13; {@code null} for base‑pair lines, which have no stacking‑topology
+     * concept).
      *
      * @param pos                    the pair identifier (e.g., "A1-U2")
      * @param bondType               the type of interaction
@@ -370,6 +388,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @param secondEdge             the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
      * @param strandOrientation      {@code "antiparallel"}/{@code "parallel"}, or {@code null}
      * @param saengerClassification  e.g. {@code "XIX"}, or {@code null}
+     * @param stackingTopology       e.g. {@code "upward"}, or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(
@@ -378,7 +397,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String firstEdge,
         String secondEdge,
         String strandOrientation,
-        String saengerClassification
+        String saengerClassification,
+        String stackingTopology
     ) {
         String[] parts = pos.split("-");
         if (parts.length < 2) {
@@ -425,6 +445,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setSecondEdge(secondEdge)
             .setStrandOrientation(strandOrientation)
             .setSaengerClassification(saengerClassification)
+            .setStackingTopology(stackingTopology)
             .setResidue1(
                 new ResidueId.Builder()
                     .setAuthAsymId(parseChain(parts[0]))
