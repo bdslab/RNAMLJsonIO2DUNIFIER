@@ -49,6 +49,7 @@ public final class Pair {
     private String secondEdge;
     private String strandOrientation;
     private String saengerClassification;
+    private String stackingTopology;
 
     /**
      * Constructs a Pair with the specified positions and bond type.
@@ -236,6 +237,22 @@ public final class Pair {
     }
 
     /**
+     * Returns the topology of this stacking interaction, verbatim as reported by the source
+     * tool — e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or {@code "inward"}
+     * (RNAPDBee terminology; WP4 task #13) — describing the relative orientation of the two
+     * stacked bases' rings, not to be confused with coaxial stacking between helices (out of
+     * scope, determinable downstream from individual stacking interactions). Only meaningful
+     * when {@link #getType()} is {@link BondType#STACKING}; {@code null} for base‑pair lines,
+     * which have no stacking‑topology concept.
+     *
+     * @return the raw stacking topology, or {@code null} if the source tool does not report
+     *         one for this stacking interaction
+     */
+    public String getStackingTopology() {
+        return stackingTopology;
+    }
+
+    /**
      * Returns a human‑readable string representation of the pair.
      *
      * @return string in the format "(type pos1:nuc1 pos2:nuc2)"
@@ -319,6 +336,7 @@ public final class Pair {
         private String secondEdge;
         private String strandOrientation;
         private String saengerClassification;
+        private String stackingTopology;
 
         /**
          * Sets the position of the first nucleotide.
@@ -457,6 +475,19 @@ public final class Pair {
         }
 
         /**
+         * Sets the topology of this stacking interaction, verbatim as reported by the source
+         * tool (WP4 task #13).
+         *
+         * @param stackingTopology e.g. {@code "upward"}, {@code "downward"}, {@code "outward"},
+         *                         or {@code "inward"}
+         * @return this builder
+         */
+        public Builder setStackingTopology(String stackingTopology) {
+            this.stackingTopology = stackingTopology;
+            return this;
+        }
+
+        /**
          * Builds the {@link Pair} instance.
          *
          * @return a new immutable {@code Pair}
@@ -470,6 +501,7 @@ public final class Pair {
             pair.secondEdge = this.secondEdge;
             pair.strandOrientation = this.strandOrientation;
             pair.saengerClassification = this.saengerClassification;
+            pair.stackingTopology = this.stackingTopology;
             return pair;
         }
     }

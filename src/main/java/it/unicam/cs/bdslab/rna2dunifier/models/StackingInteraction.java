@@ -35,11 +35,13 @@ public final class StackingInteraction extends Interaction {
 
     private final ResidueId firstResidue;
     private final ResidueId secondResidue;
+    private final String topology;
 
     private StackingInteraction(Builder builder) {
         super(builder.provenance);
         this.firstResidue = builder.firstResidue;
         this.secondResidue = builder.secondResidue;
+        this.topology = builder.topology;
     }
 
     /**
@@ -58,6 +60,23 @@ public final class StackingInteraction extends Interaction {
      */
     public ResidueId getSecondResidue() {
         return secondResidue;
+    }
+
+    /**
+     * Returns the topology of this stacking interaction, verbatim as reported by the source
+     * tool — e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or {@code "inward"}
+     * (RNAPDBee terminology; WP4 task #13). mc‑annotate only today: it is the only one of the
+     * seven tools that reports a per‑stack topology; confirmed by direct inspection of every
+     * other tool's real sample data. Describes the relative orientation of the two stacked
+     * bases' rings — <strong>not</strong> coaxial stacking between helices, which the relator
+     * has explicitly excluded from this model as determinable downstream from individual
+     * stacking interactions like this one.
+     *
+     * @return the raw stacking topology, or {@code null} if the source tool does not report
+     *         one for this stacking interaction
+     */
+    public String getTopology() {
+        return topology;
     }
 
     /**
@@ -81,6 +100,7 @@ public final class StackingInteraction extends Interaction {
         private AnalysisProvenance provenance;
         private ResidueId firstResidue;
         private ResidueId secondResidue;
+        private String topology;
 
         /**
          * Sets the provenance of this interaction.
@@ -112,6 +132,19 @@ public final class StackingInteraction extends Interaction {
          */
         public Builder setSecondResidue(ResidueId secondResidue) {
             this.secondResidue = secondResidue;
+            return this;
+        }
+
+        /**
+         * Sets the topology of this stacking interaction, verbatim as reported by the source
+         * tool (WP4 task #13).
+         *
+         * @param topology e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or
+         *                 {@code "inward"}
+         * @return this builder
+         */
+        public Builder setTopology(String topology) {
+            this.topology = topology;
             return this;
         }
 
