@@ -48,6 +48,7 @@ public final class Pair {
     private String firstEdge;
     private String secondEdge;
     private String strandOrientation;
+    private String saengerClassification;
 
     /**
      * Constructs a Pair with the specified positions and bond type.
@@ -220,6 +221,21 @@ public final class Pair {
     }
 
     /**
+     * Returns the pair's Saenger classification, verbatim as reported by the source tool (WP4
+     * task #12) — e.g. {@code "XIX"} (RNAview/mc‑annotate) or {@code "19-XIX"} (x3dna‑DSSR).
+     * Each tool's own raw format is preserved as‑is, with no reformatting or cross‑tool
+     * harmonisation. A tool's own "not applicable" marker (RNAview's {@code "n/a"},
+     * x3dna‑DSSR's {@code "--"}) is treated as absent, i.e. mapped to {@code null} here rather
+     * than stored as that literal string.
+     *
+     * @return the raw Saenger classification, or {@code null} if the source tool does not
+     *         report one for this pair
+     */
+    public String getSaengerClassification() {
+        return saengerClassification;
+    }
+
+    /**
      * Returns a human‑readable string representation of the pair.
      *
      * @return string in the format "(type pos1:nuc1 pos2:nuc2)"
@@ -302,6 +318,7 @@ public final class Pair {
         private String firstEdge;
         private String secondEdge;
         private String strandOrientation;
+        private String saengerClassification;
 
         /**
          * Sets the position of the first nucleotide.
@@ -428,6 +445,18 @@ public final class Pair {
         }
 
         /**
+         * Sets the pair's Saenger classification, verbatim as reported by the source tool
+         * (WP4 task #12).
+         *
+         * @param saengerClassification e.g. {@code "XIX"} or {@code "19-XIX"}
+         * @return this builder
+         */
+        public Builder setSaengerClassification(String saengerClassification) {
+            this.saengerClassification = saengerClassification;
+            return this;
+        }
+
+        /**
          * Builds the {@link Pair} instance.
          *
          * @return a new immutable {@code Pair}
@@ -440,6 +469,7 @@ public final class Pair {
             pair.firstEdge = this.firstEdge;
             pair.secondEdge = this.secondEdge;
             pair.strandOrientation = this.strandOrientation;
+            pair.saengerClassification = this.saengerClassification;
             return pair;
         }
     }

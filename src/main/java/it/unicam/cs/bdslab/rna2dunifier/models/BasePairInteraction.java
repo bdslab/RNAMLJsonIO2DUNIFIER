@@ -48,6 +48,7 @@ public final class BasePairInteraction extends Interaction {
     private final String firstEdge;
     private final String secondEdge;
     private final String strandOrientation;
+    private final String saengerClassification;
 
     private BasePairInteraction(Builder builder) {
         super(builder.provenance);
@@ -59,6 +60,7 @@ public final class BasePairInteraction extends Interaction {
         this.firstEdge = builder.firstEdge;
         this.secondEdge = builder.secondEdge;
         this.strandOrientation = builder.strandOrientation;
+        this.saengerClassification = builder.saengerClassification;
     }
 
     /**
@@ -145,6 +147,20 @@ public final class BasePairInteraction extends Interaction {
     }
 
     /**
+     * Returns the pair's Saenger classification, verbatim as reported by the source tool (WP4
+     * task #12; only RNAview, mc‑annotate, and x3dna‑DSSR report one) — e.g. {@code "XIX"}
+     * (RNAview/mc‑annotate) or {@code "19-XIX"} (x3dna‑DSSR). Each tool's own raw format is
+     * preserved as‑is, with no reformatting or cross‑tool harmonisation, and no Saenger value
+     * is ever derived from {@link #getNormalizedFamily()} — the two are distinct taxonomies.
+     *
+     * @return the raw Saenger classification, or {@code null} if the source tool does not
+     *         report one for this pair
+     */
+    public String getSaengerClassification() {
+        return saengerClassification;
+    }
+
+    /**
      * Returns whether the two residues belong to different chains.
      * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
      * to avoid the two ever falling out of sync.
@@ -178,6 +194,7 @@ public final class BasePairInteraction extends Interaction {
         private String firstEdge;
         private String secondEdge;
         private String strandOrientation;
+        private String saengerClassification;
 
         /**
          * Sets the provenance of this interaction.
@@ -278,6 +295,18 @@ public final class BasePairInteraction extends Interaction {
          */
         public Builder setStrandOrientation(String strandOrientation) {
             this.strandOrientation = strandOrientation;
+            return this;
+        }
+
+        /**
+         * Sets the pair's Saenger classification, verbatim as reported by the source tool
+         * (WP4 task #12).
+         *
+         * @param saengerClassification e.g. {@code "XIX"} or {@code "19-XIX"}
+         * @return this builder
+         */
+        public Builder setSaengerClassification(String saengerClassification) {
+            this.saengerClassification = saengerClassification;
             return this;
         }
 

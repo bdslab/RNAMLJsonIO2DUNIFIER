@@ -152,6 +152,7 @@ public final class RnaModelEnricher {
                         .setFirstEdge(pair.getFirstEdge())
                         .setSecondEdge(pair.getSecondEdge())
                         .setStrandOrientation(pair.getStrandOrientation())
+                        .setSaengerClassification(pair.getSaengerClassification())
                         .build()
                 );
                 if (pair.getType() != BondType.UNKNOWN) {
