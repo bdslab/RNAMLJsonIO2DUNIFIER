@@ -42,6 +42,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Preserving which raw edge belongs to which residue in {@link Pair#getFirstEdge()}/
  *       {@link Pair#getSecondEdge()}, since {@link BondType}'s canonicalisation alone cannot
  *       (WP4 task #10)</li>
+ *   <li>Reading the pair's Saenger classification from the optional trailing {@code SAENGER}
+ *       token, previously never read (WP4 task #12)</li>
  * </ul>
  *
  * <p>The actual edge‑pair to bond‑type mapping is delegated to a static inner helper class
@@ -179,6 +181,16 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
                 );
         } else {
             logger.warn("Unexpected number of CHAIN/NUMBER tokens in basePairLine: {}", ctx.getText());
+        }
+
+        // WP4 task #12: Saenger classification, e.g. "XIX", or the bifurcated/other notation
+        // "!(b_s)" - kept exactly as reported, no reformatting. RNAview's own "n/a" marker
+        // means "not applicable", so it is treated the same as the field being absent (null),
+        // not stored as the literal string "n/a". Not present on "stacked" lines (no Saenger
+        // concept for stacking) and sometimes absent even for a classified pair.
+        if (ctx.SAENGER() != null) {
+            String rawSaenger = ctx.SAENGER().getText();
+            pairBuilder.setSaengerClassification("n/a".equals(rawSaenger) ? null : rawSaenger);
         }
 
         if (logger.isDebugEnabled()) {

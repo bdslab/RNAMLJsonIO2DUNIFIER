@@ -40,6 +40,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Base‑pair lines – reads the pair's strand orientation ({@code "antiparallel"}/
  *       {@code "parallel"}) from the same {@code ORIENTATION} token already used for
  *       cis/trans, previously discarded (WP4 task #11)</li>
+ *   <li>Base‑pair lines – reads the pair's Saenger classification from the optional
+ *       trailing {@code SAENGER} token, previously never read (WP4 task #12)</li>
  * </ul>
  * The listener maps original residue numbers to zero‑based indices and
  * reconstructs the sequence from the residue lines.
@@ -269,8 +271,22 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
                 }
             }
         }
+        // WP4 task #12: Saenger classification, e.g. "XIX" - not every base-pair line has one
+        // (absent for non-standard/atom-contact interactions, and sometimes for classified
+        // pairs too), so this stays null rather than guessed when the token is missing.
+        String saengerClassification = (ctx.SAENGER() != null && !ctx.SAENGER().isEmpty())
+            ? ctx.SAENGER().getFirst().getText()
+            : null;
+
         BondEdges bondEdges = getBondType(orientation, bondText);
-        Pair p = buildPair(ctx.PAIR_ID().getText(), bondEdges.type(), bondEdges.firstEdge(), bondEdges.secondEdge(), strandOrientation);
+        Pair p = buildPair(
+            ctx.PAIR_ID().getText(),
+            bondEdges.type(),
+            bondEdges.firstEdge(),
+            bondEdges.secondEdge(),
+            strandOrientation,
+            saengerClassification
+        );
         structureBuilder.addPair(p);
     }
 
@@ -338,23 +354,32 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(String pos, BondType bondType) {
-        return buildPair(pos, bondType, null, null, null);
+        return buildPair(pos, bondType, null, null, null, null);
     }
 
     /**
      * Builds a {@link Pair} object from a pair identifier string, a bond type, the raw
      * per‑residue edges (WP4 task #10; {@code null}/{@code null} for stacking lines, which
-     * have no edge concept), and the pair's strand orientation (WP4 task #11; {@code null} for
-     * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one).
+     * have no edge concept), the pair's strand orientation (WP4 task #11; {@code null} for
+     * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one),
+     * and its Saenger classification (WP4 task #12; same null‑when‑absent rule).
      *
-     * @param pos               the pair identifier (e.g., "A1-U2")
-     * @param bondType          the type of interaction
-     * @param firstEdge         the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
-     * @param secondEdge        the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
-     * @param strandOrientation {@code "antiparallel"}/{@code "parallel"}, or {@code null}
+     * @param pos                    the pair identifier (e.g., "A1-U2")
+     * @param bondType               the type of interaction
+     * @param firstEdge              the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+     * @param secondEdge             the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     * @param strandOrientation      {@code "antiparallel"}/{@code "parallel"}, or {@code null}
+     * @param saengerClassification  e.g. {@code "XIX"}, or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
-    private Pair buildPair(String pos, BondType bondType, String firstEdge, String secondEdge, String strandOrientation) {
+    private Pair buildPair(
+        String pos,
+        BondType bondType,
+        String firstEdge,
+        String secondEdge,
+        String strandOrientation,
+        String saengerClassification
+    ) {
         String[] parts = pos.split("-");
         if (parts.length < 2) {
             logger.warn("Invalid pair identifier '{}' – cannot build pair", pos);
@@ -399,6 +424,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setFirstEdge(firstEdge)
             .setSecondEdge(secondEdge)
             .setStrandOrientation(strandOrientation)
+            .setSaengerClassification(saengerClassification)
             .setResidue1(
                 new ResidueId.Builder()
                     .setAuthAsymId(parseChain(parts[0]))

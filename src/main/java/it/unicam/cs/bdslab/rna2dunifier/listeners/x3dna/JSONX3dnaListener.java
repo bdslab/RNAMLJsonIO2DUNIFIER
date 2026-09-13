@@ -51,6 +51,8 @@ import org.slf4j.LoggerFactory;
  *       structure's header info under the key {@code "PDB ID"} (WP5 task #6).</li>
  *   <li>Reading each pair's {@code "name"} field (the tool's own interaction label, e.g.
  *       {@code "WC"}) into {@link Pair#getOriginalLabel()}.</li>
+ *   <li>Reading each pair's {@code "Saenger"} field (e.g. {@code "19-XIX"}), previously
+ *       never read (WP4 task #12).</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -212,6 +214,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     break;
                 case "name":
                     currentPairBuilder.setOriginalLabel(val);
+                    break;
+                case "Saenger":
+                    // WP4 task #12: DSSR's own "not applicable" marker is "--"; treated as
+                    // absent (null) rather than stored as that literal string, same rule
+                    // applied to RNAview's "n/a". Kept exactly as reported otherwise (e.g.
+                    // "19-XIX"), no reformatting.
+                    currentPairBuilder.setSaengerClassification("--".equals(val) ? null : val);
                     break;
             }
         }

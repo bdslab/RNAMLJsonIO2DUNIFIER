@@ -98,4 +98,19 @@ class BasePairInteractionTest {
             .build();
         assertEquals("antiparallel", withOrientation.getStrandOrientation());
     }
+
+    @Test
+    @DisplayName("saengerClassification (WP4 task #12) defaults to null and is set from the builder")
+    void saengerClassificationSetFromBuilder() {
+        BasePairInteraction withoutSaenger = new BasePairInteraction.Builder()
+            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
+            .build();
+        assertNull(withoutSaenger.getSaengerClassification(), "never invent a value the tool did not report");
+
+        BasePairInteraction withSaenger = new BasePairInteraction.Builder()
+            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
+            .setSaengerClassification("19-XIX")
+            .build();
+        assertEquals("19-XIX", withSaenger.getSaengerClassification());
+    }
 }
