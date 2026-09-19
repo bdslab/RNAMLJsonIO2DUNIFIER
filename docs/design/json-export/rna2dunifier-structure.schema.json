@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rna2dunifier:schema:structure:0.1.0",
+  "title": "RNA2DUnifier unified RNA structure (design proposal 0.1.0)",
+  "description": "Proposed JSON representation of an EnrichedRNASecondaryStructure. Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "structure", "residues", "basePairs", "stackings", "baseTriples"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this schema; bumped on any change to the set of keys or to their types.",
+      "const": "0.1.0"
+    },
+    "structure": { "$ref": "#/$defs/structure" },
+    "residues": {
+      "description": "Residue table: one entry per distinct residue referenced by at least one interaction, sorted by position. Interactions refer to entries of this table by 'position'.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/residue" }
+    },
+    "basePairs": {
+      "description": "Non-stacking pairwise interactions (12 Leontis-Westhof families plus 'unknown'), in the order produced by the source parser.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/basePair" }
+    },
+    "stackings": {
+      "description": "Stacking interactions. Only RNAview, mc-annotate and Barnaba can produce them; empty array for the other tools.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/stacking" }
+    },
+    "baseTriples": {
+      "description": "Base triples derived by RnaModelEnricher from the base-pair graph (no supported tool reports triples explicitly).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/baseTriple" }
+    }
+  },
+  "$defs": {
+    "position": {
+      "description": "1-based ordinal of a residue in the model's internal numbering (Pair.pos + 1, the same index used by the BPSEQ export). Not the tool-reported residue number (that is residues[].authSeqId). Sparse for tools that report no sequence.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "edge": {
+      "description": "Raw Leontis-Westhof edge used by one residue, exactly as reported by the tool (not canonically reordered).",
+      "enum": ["W", "H", "S", null]
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pdbId", "sequence", "header"],
+      "properties": {
+        "pdbId": {
+          "description": "Structure identifier verbatim from the tool header ('PDB ID'): reported by FR3D (e.g. '1YMO_A') and by the full x3dna-DSSR JSON variant (e.g. '1YMO'); null otherwise.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "sequence": {
+          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. When present, sequence[position-1] is the nucleotide at 'position'.",
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z]+$"
+        },
+        "header": {
+          "description": "Verbatim copy of ExtendedRNASecondaryStructure.headerInfo. Keys seen today: 'PDB ID' and 'Chain ID' (FR3D), 'strand_name' (RNApolis), 'File name' (Barnaba), 'PDB ID' or 'Tool Version' (x3dna-DSSR, depending on the JSON variant). Empty object when the tool reports nothing.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "residue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "modelId", "authAsymId", "authSeqId", "insertionCode", "residueName"],
+      "properties": {
+        "position": { "$ref": "#/$defs/position" },
+        "modelId": {
+          "description": "Model number. Always 1 with today's tools: the only invented default authorised in the project (relator decision 2026-09-07); no tool reports it.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "authAsymId": {
+          "description": "Chain identifier as used by the tool (auth_asym_id). null for Barnaba and RNApolis.",
+          "type": ["string", "null"]
+        },
+        "authSeqId": {
+          "description": "Residue number. Tool-reported for RNAview, mc-annotate, bpnet, x3dna-DSSR; for FR3D, Barnaba and RNApolis the current model falls back to position (see SPEC, open question Q1).",
+          "type": "integer"
+        },
+        "insertionCode": {
+          "description": "PDB insertion code. Only bpnet fills it, always with its own literal '?' (see SPEC, open question Q2).",
+          "type": ["string", "null"]
+        },
+        "residueName": {
+          "description": "Residue code exactly as reported (not normalised to 'N'), e.g. 'A', 'GTP', 'A23', lower-case 'a' for RNAview modified bases.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toolName", "toolVersion", "executionDate", "annotationType"],
+      "properties": {
+        "toolName": {
+          "description": "Name of the ToolType used to select the parser. Always known.",
+          "enum": ["FR3D", "RNAVIEW", "RNAPOLIS", "MCANNOTATE", "BARNABA", "BPNET", "X3DNA"]
+        },
+        "toolVersion": {
+          "description": "Version string verbatim from the tool. Only x3dna-DSSR reports it (top-level 'program' field), and only in the pair-only JSON variant.",
+          "type": ["string", "null"]
+        },
+        "executionDate": {
+          "description": "ISO-8601 UTC instant at which the unification pipeline processed the data (generated by RnaModelEnricher; no tool reports it).",
+          "type": "string",
+          "format": "date-time"
+        },
+        "annotationType": {
+          "description": "Kind of annotation. Redundant with the array that contains the interaction, kept because AnalysisProvenance carries it.",
+          "enum": ["base-pair", "stacking", "base-triple"]
+        }
+      }
+    },
+    "basePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstResidue",
+        "secondResidue",
+        "normalizedFamily",
+        "cisTransOrientation",
+        "firstEdge",
+        "secondEdge",
+        "strandOrientation",
+        "saengerClassification",
+        "originalLabel",
+        "interChain",
+        "provenance"
+      ],
+      "properties": {
+        "firstResidue": { "$ref": "#/$defs/position" },
+        "secondResidue": { "$ref": "#/$defs/position" },
+        "normalizedFamily": {
+          "description": "Leontis-Westhof family after BondType.fromString canonicalisation (edge order normalised, e.g. an S/W pair is reported as cWS/tWS), or 'unknown' when the tool's classification could not be mapped. Never 'stacking' (those go to 'stackings').",
+          "enum": ["cWW", "tWW", "cWH", "tWH", "cWS", "tWS", "cHH", "tHH", "cHS", "tHS", "cSS", "tSS", "unknown"]
+        },
+        "cisTransOrientation": {
+          "description": "Derived from normalizedFamily (c-prefix / t-prefix); null for 'unknown'.",
+          "enum": ["cis", "trans", null]
+        },
+        "firstEdge": { "$ref": "#/$defs/edge" },
+        "secondEdge": { "$ref": "#/$defs/edge" },
+        "strandOrientation": {
+          "description": "Strand orientation of the pair. Only mc-annotate reports it.",
+          "enum": ["parallel", "antiparallel", null]
+        },
+        "saengerClassification": {
+          "description": "Saenger class verbatim in each tool's own format (RNAview/mc-annotate 'XIX', RNAview also '!(b_s)'; x3dna-DSSR '19-XIX'); the tools' own 'not applicable' markers ('n/a', '--') are null. Never derived from the Leontis-Westhof family.",
+          "type": ["string", "null"]
+        },
+        "originalLabel": {
+          "description": "Interaction name verbatim from the tool. Only x3dna-DSSR reports it (e.g. 'WC', 'Wobble', 'Hoogsteen'); see SPEC open question Q2 about its '--' placeholder.",
+          "type": ["string", "null"]
+        },
+        "interChain": {
+          "description": "true/false when both residues report a chain, null when either chain is unknown (Barnaba, RNApolis). Derived from the two residues' authAsymId.",
+          "type": ["boolean", "null"]
+        },
+        "provenance": {
+          "allOf": [
+            { "$ref": "#/$defs/provenance" },
+            { "properties": { "annotationType": { "const": "base-pair" } } }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "normalizedFamily": { "enum": ["cWW", "cWH", "cWS", "cHH", "cHS", "cSS"] } } },
+          "then": { "properties": { "cisTransOrientation": { "const": "cis" } } }
+        },
+        {
+          "if": { "properties": { "normalizedFamily": { "enum": ["tWW", "tWH", "tWS", "tHH", "tHS", "tSS"] } } },
+          "then": { "properties": { "cisTransOrientation": { "const": "trans" } } }
+        },
+        {
+          "if": { "properties": { "normalizedFamily": { "const": "unknown" } } },
+          "then": { "properties": { "cisTransOrientation": { "type": "null" } } }
+        }
+      ]
+    },
+    "stacking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["firstResidue", "secondResidue", "topology", "interChain", "provenance"],
+      "properties": {
+        "firstResidue": { "$ref": "#/$defs/position" },
+        "secondResidue": { "$ref": "#/$defs/position" },
+        "topology": {
+          "description": "Topology of the single stacking (RNAPDBee terminology). Only mc-annotate reports it; not coaxial stacking, which is out of scope.",
+          "enum": ["upward", "downward", "outward", "inward", null]
+        },
+        "interChain": {
+          "description": "Same semantics as basePairs[].interChain.",
+          "type": ["boolean", "null"]
+        },
+        "provenance": {
+          "allOf": [
+            { "$ref": "#/$defs/provenance" },
+            { "properties": { "annotationType": { "const": "stacking" } } }
+          ]
+        }
+      }
+    },
+    "baseTriple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["residues", "confirmedByTool", "derivedFromPairs", "provenance"],
+      "properties": {
+        "residues": {
+          "description": "The three residues of the triple, ascending by position.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/position" },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "confirmedByTool": {
+          "description": "true only if the source tool explicitly reported the triple (never, with today's tools).",
+          "type": "boolean"
+        },
+        "derivedFromPairs": {
+          "description": "true if the triple was derived from the pairwise interactions (always, with today's tools).",
+          "type": "boolean"
+        },
+        "provenance": {
+          "allOf": [
+            { "$ref": "#/$defs/provenance" },
+            { "properties": { "annotationType": { "const": "base-triple" } } }
+          ]
+        }
+      }
+    }
+  }
+}
