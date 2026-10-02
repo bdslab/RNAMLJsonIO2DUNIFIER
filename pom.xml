@@ -44,6 +44,8 @@
         <jupiter.version>6.0.1</jupiter.version>
         <slf4j.version>2.0.17</slf4j.version>
         <logback-version>1.5.32</logback-version>
+        <jackson.version>2.22.3</jackson.version>
+        <json-schema-validator.version>1.5.9</json-schema-validator.version>
     </properties>
 
     <dependencies>
@@ -68,6 +70,14 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- JSON export (Task 17): ObjectNode preserves field insertion order, needed to emit
+             the documented key order of the JSON export schema. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
         <!-- Test dependencies JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -89,6 +99,15 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
             <version>${jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JSON Schema (draft 2020-12) validation of JsonExporter's output against
+             docs/design/json-export/rna2dunifier-structure.schema.json, test-only. -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

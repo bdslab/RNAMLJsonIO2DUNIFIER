@@ -16,7 +16,11 @@
 
 package it.unicam.cs.bdslab.rna2dunifier.models;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 /**
  * A richer view of an {@link ExtendedRNASecondaryStructure}, adding base‑pair, stacking,
@@ -43,12 +47,16 @@ public final class EnrichedRNASecondaryStructure {
     private final List<BasePairInteraction> basePairInteractions;
     private final List<StackingInteraction> stackingInteractions;
     private final List<BaseTripleInteraction> baseTripleInteractions;
+    private final SortedMap<Integer, ResidueId> residueByPosition;
+    private final AnalysisProvenance provenance;
 
     private EnrichedRNASecondaryStructure(Builder builder) {
         this.source = builder.source;
         this.basePairInteractions = List.copyOf(builder.basePairInteractions);
         this.stackingInteractions = List.copyOf(builder.stackingInteractions);
         this.baseTripleInteractions = List.copyOf(builder.baseTripleInteractions);
+        this.residueByPosition = Collections.unmodifiableSortedMap(new TreeMap<>(builder.residueByPosition));
+        this.provenance = builder.provenance;
     }
 
     /**
@@ -94,6 +102,51 @@ public final class EnrichedRNASecondaryStructure {
     }
 
     /**
+     * Returns the position → residue identity map built during enrichment
+     * ({@code RnaModelEnricher.enrich()}), covering every position referenced by at least one
+     * interaction — exactly the residues that also appear in {@link #getBasePairInteractions()},
+     * {@link #getStackingInteractions()}, and {@link #getBaseTripleInteractions()}.
+     *
+     * <p>Keys are the same 0‑based internal ordinal as {@link Pair#getPos1()}/
+     * {@link Pair#getPos2()} (add 1 for the 1‑based "position" used by {@code BpseqExporter}
+     * and by the JSON export schema). The map is sorted by position, ascending.
+     *
+     * <p>For every interaction built by {@code RnaModelEnricher}, the {@link ResidueId} instance
+     * stored here for a given position is the exact same object reference as the one returned by
+     * that interaction's residue getter (e.g. {@link BasePairInteraction#getFirstResidue()}) —
+     * {@code RnaModelEnricher} resolves a position's identity once and reuses that instance for
+     * every later interaction that references the same position, rather than creating an
+     * equal‑but-distinct {@link ResidueId} each time. An exporter can therefore recover a
+     * residue's position from an interaction by looking it up here with reference equality
+     * (e.g. an {@link java.util.IdentityHashMap}), with no need for {@code ResidueId} to define
+     * {@code equals()}/{@code hashCode()}.
+     *
+     * @return an unmodifiable, position‑ascending map from 0‑based position to {@link ResidueId}
+     */
+    public SortedMap<Integer, ResidueId> getResidueByPosition() {
+        return residueByPosition;
+    }
+
+    /**
+     * Returns the document‑level provenance for this enriched structure: which tool produced it,
+     * which version (if reported), and when the unification pipeline processed it.
+     *
+     * <p>Unlike {@link Interaction#getProvenance()} (one {@link AnalysisProvenance} per
+     * interaction, carrying an {@code annotationType} that distinguishes base‑pair/stacking/
+     * base‑triple), this is a single value for the whole document — a single tool run always
+     * produces the same {@code toolName}/{@code toolVersion}/{@code executionDate} for every
+     * interaction it reports, so this is the non‑redundant place to record it once. Always
+     * non‑null: {@code RnaModelEnricher} builds it from the {@code ToolType} and execution
+     * timestamp it is always given, independently of whether the structure has any interaction
+     * at all.
+     *
+     * @return the document's {@link AnalysisProvenance}
+     */
+    public AnalysisProvenance getProvenance() {
+        return provenance;
+    }
+
+    /**
      * Builder class for {@link EnrichedRNASecondaryStructure}.
      */
     public static class Builder {
@@ -102,6 +155,8 @@ public final class EnrichedRNASecondaryStructure {
         private List<BasePairInteraction> basePairInteractions = List.of();
         private List<StackingInteraction> stackingInteractions = List.of();
         private List<BaseTripleInteraction> baseTripleInteractions = List.of();
+        private Map<Integer, ResidueId> residueByPosition = Map.of();
+        private AnalysisProvenance provenance;
 
         /**
          * Sets the original structure this enriched view is built from.
@@ -144,6 +199,28 @@ public final class EnrichedRNASecondaryStructure {
          */
         public Builder setBaseTripleInteractions(List<BaseTripleInteraction> baseTripleInteractions) {
             this.baseTripleInteractions = baseTripleInteractions;
+            return this;
+        }
+
+        /**
+         * Sets the position → residue identity map (see {@link #getResidueByPosition()}).
+         *
+         * @param residueByPosition 0‑based position → resolved {@link ResidueId}
+         * @return this builder
+         */
+        public Builder setResidueByPosition(Map<Integer, ResidueId> residueByPosition) {
+            this.residueByPosition = residueByPosition;
+            return this;
+        }
+
+        /**
+         * Sets the document‑level provenance (see {@link #getProvenance()}).
+         *
+         * @param provenance the document's {@link AnalysisProvenance}
+         * @return this builder
+         */
+        public Builder setProvenance(AnalysisProvenance provenance) {
+            this.provenance = provenance;
             return this;
         }
 
