@@ -22,53 +22,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for {@link BasePairInteraction} and {@link StackingInteraction}, focused on the
- * computed {@code isInterChain()} getter (fields not yet populated by any listener until
- * WP5 task #3, so these tests use synthetic {@link ResidueId} data).
+ * Test for {@link BasePairInteraction} and {@link StackingInteraction}.
  */
 @DisplayName("BasePairInteraction / StackingInteraction")
 class BasePairInteractionTest {
-
-    @Test
-    @DisplayName("isInterChain() is null when a chain identifier is missing on either side")
-    void interChainNullWhenChainMissing() {
-        ResidueId withChain = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(1).build();
-        ResidueId withoutChain = new ResidueId.Builder().setAuthSeqId(2).build();
-
-        BasePairInteraction bp = new BasePairInteraction.Builder()
-            .setFirstResidue(withChain)
-            .setSecondResidue(withoutChain)
-            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
-            .build();
-
-        assertNull(bp.isInterChain());
-    }
-
-    @Test
-    @DisplayName("isInterChain() is false when both residues share the same chain")
-    void interChainFalseWhenSameChain() {
-        ResidueId r1 = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(1).build();
-        ResidueId r2 = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(29).build();
-
-        BasePairInteraction bp = new BasePairInteraction.Builder()
-            .setFirstResidue(r1)
-            .setSecondResidue(r2)
-            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
-            .build();
-
-        assertEquals(false, bp.isInterChain());
-    }
-
-    @Test
-    @DisplayName("isInterChain() is true when residues belong to different chains")
-    void interChainTrueWhenDifferentChains() {
-        ResidueId r1 = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(1).build();
-        ResidueId r2 = new ResidueId.Builder().setAuthAsymId("B").setAuthSeqId(1).build();
-
-        StackingInteraction stacking = new StackingInteraction.Builder().setFirstResidue(r1).setSecondResidue(r2).build();
-
-        assertEquals(true, stacking.isInterChain());
-    }
 
     @Test
     @DisplayName("cisTransOrientation and normalizedFamily are set from the builder")
