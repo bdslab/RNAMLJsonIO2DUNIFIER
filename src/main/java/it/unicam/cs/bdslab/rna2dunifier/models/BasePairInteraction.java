@@ -161,26 +161,6 @@ public final class BasePairInteraction extends Interaction {
     }
 
     /**
-     * Returns whether the two residues belong to different chains.
-     * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
-     * to avoid the two ever falling out of sync.
-     *
-     * @return {@code true}/{@code false} if both residues report a chain identifier,
-     *         or {@code null} if chain information is not available for either residue
-     *         (e.g. Barnaba, RNApolis)
-     */
-    public Boolean isInterChain() {
-        return computeInterChain(firstResidue, secondResidue);
-    }
-
-    static Boolean computeInterChain(ResidueId firstResidue, ResidueId secondResidue) {
-        String chain1 = firstResidue != null ? firstResidue.getAuthAsymId() : null;
-        String chain2 = secondResidue != null ? secondResidue.getAuthAsymId() : null;
-        if (chain1 == null || chain2 == null) return null;
-        return !chain1.equals(chain2);
-    }
-
-    /**
      * Builder class for {@link BasePairInteraction}.
      */
     public static class Builder {

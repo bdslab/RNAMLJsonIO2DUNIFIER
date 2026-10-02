@@ -80,19 +80,6 @@ public final class StackingInteraction extends Interaction {
     }
 
     /**
-     * Returns whether the two residues belong to different chains.
-     * Computed on demand from {@link ResidueId#getAuthAsymId()} rather than stored,
-     * to avoid the two ever falling out of sync.
-     *
-     * @return {@code true}/{@code false} if both residues report a chain identifier,
-     *         or {@code null} if chain information is not available for either residue
-     *         (e.g. Barnaba, RNApolis)
-     */
-    public Boolean isInterChain() {
-        return BasePairInteraction.computeInterChain(firstResidue, secondResidue);
-    }
-
-    /**
      * Builder class for {@link StackingInteraction}.
      */
     public static class Builder {
