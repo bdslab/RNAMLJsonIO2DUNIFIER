@@ -116,6 +116,11 @@ public final class RnaModelEnricher {
         AnalysisProvenance basePairProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-pair");
         AnalysisProvenance stackingProvenance = buildProvenance(toolType, toolVersion, executionDate, "stacking");
         AnalysisProvenance tripleProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-triple");
+        // Document-level provenance (JSON/RNAML export task #17): unlike the three above, this
+        // is not tied to an interaction's annotationType, so it is built and retained even when
+        // the structure has zero interactions of every kind (toolType and executionDate are
+        // always known at this point, independently of what structure.getPairs() contains).
+        AnalysisProvenance documentProvenance = buildProvenance(toolType, toolVersion, executionDate, null);
 
         List<BasePairInteraction> basePairInteractions = new ArrayList<>();
         List<StackingInteraction> stackingInteractions = new ArrayList<>();
@@ -127,10 +132,15 @@ public final class RnaModelEnricher {
         Map<Integer, Set<Integer>> pairingAdjacency = new TreeMap<>();
 
         for (Pair pair : structure.getPairs()) {
-            ResidueId first = resolveResidueId(pair, true, headerInfo);
-            ResidueId second = resolveResidueId(pair, false, headerInfo);
-            residueByPosition.putIfAbsent(pair.getPos1(), first);
-            residueByPosition.putIfAbsent(pair.getPos2(), second);
+            // computeIfAbsent (not putIfAbsent after two unconditional resolveResidueId calls):
+            // the first pair to touch a given position resolves and stores its ResidueId; every
+            // later pair referencing the same position reuses that exact instance instead of
+            // resolving an equal-but-distinct one. This makes residueByPosition a reliable
+            // reverse index (by reference) from a ResidueId held by any interaction back to its
+            // position — needed by the JSON/RNAML exporters — without requiring ResidueId to
+            // define equals()/hashCode().
+            ResidueId first = residueByPosition.computeIfAbsent(pair.getPos1(), pos -> resolveResidueId(pair, true, headerInfo));
+            ResidueId second = residueByPosition.computeIfAbsent(pair.getPos2(), pos -> resolveResidueId(pair, false, headerInfo));
 
             if (pair.getType() == BondType.STACKING) {
                 stackingInteractions.add(
@@ -174,6 +184,8 @@ public final class RnaModelEnricher {
             .setBasePairInteractions(basePairInteractions)
             .setStackingInteractions(stackingInteractions)
             .setBaseTripleInteractions(baseTripleInteractions)
+            .setResidueByPosition(residueByPosition)
+            .setProvenance(documentProvenance)
             .build();
     }
 
