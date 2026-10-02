@@ -1,57 +1,51 @@
-# Proposta di mapping RNAML per RNA2DUnifier — specifica di design
+# Mapping RNAML per RNA2DUnifier — specifica di design
 
 | | |
 |---|---|
-| **Stato** | Proposta per revisione — **nessun exporter implementato**, **nessuna validazione contro il DTD** (non disponibile) |
-| **Versione mapping** | `0.1.0` |
-| **Data** | 2026-09-19 |
-| **Base** | `dev` @ `148a01c` (include il design JSON del Task 14) |
-| **Inventario dei campi** | quello del [Task 14, §2](../json-export/json-schema-spec.md#2-inventario-completo-dei-campi-del-modello), riusato senza modifiche |
-| **File collegati** | fac-simile [mc-annotate](examples/1YMO_A.mcannotate.subset.example.rnaml.xml) e [x3dna-DSSR](examples/1YMO_A.x3dna.subset.example.rnaml.xml), stessi dati degli [esempi JSON](../json-export/examples/); punti aperti in [`../open-questions.md`](../open-questions.md) |
+| **Stato** | **Implementato** — `RnamlExporter` (Task 18), sul DTD reale (§1) e sulle decisioni dei relatori (§2) |
+| **Versione mapping** | `0.2.0` |
+| **Data** | 2026-10-02 |
+| **Base** | `dev` @ `555f02f` (include `JsonExporter` 0.2.0 del Task 17) |
+| **Inventario dei campi** | quello di [`json-schema-spec.md`, §2](../json-export/json-schema-spec.md#2-inventario-completo-dei-campi-del-modello), riusato senza modifiche |
+| **File collegati** | [`RnamlExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporter.java), fac-simile [mc-annotate](examples/1YMO_A.mcannotate.example.rnaml.xml) e [x3dna-DSSR](examples/1YMO_A.x3dna.example.rnaml.xml) (stessi dati degli [esempi JSON](../json-export/examples/)), test: [`RnamlExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterTest.java), [`RnamlExporterWellFormednessTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterWellFormednessTest.java); punti aperti storici in [`../open-questions.md`](../open-questions.md) |
 
 Formato di riferimento: RNAML (Waugh et al. 2002, *RNA* 8:707-717). Se questo documento e i fac-simile divergono, prevale questo documento.
 
-**Avvertenza principale.** Il DTD originale non è stato consultato. Ogni nome di elemento, ogni annidamento e ogni valore in questo documento ha uno **stato di verifica** dichiarato (§1). Tutto ciò che non è verificato è marcato `[H]` (ipotesi) e raccolto in [`open-questions.md`](../open-questions.md), punto R1.
+Questa versione (0.2.0) sostituisce integralmente la proposta 0.1.0 (Task 15): da allora è stato trovato il PDF col **DTD reale**, trascritto per intero in appendice (§10). Non ci sono più ipotesi non verificate sui nomi degli elementi o sul loro annidamento — solo, in pochi punti dichiarati, piccole deroghe pragmatiche al *tipo* dichiarato di un elemento (§4), dato che il DTD stesso non vincola oltre CDATA/PCDATA e non c'è comunque un validatore DTD a disposizione (§8).
 
 ---
 
-## 1. Cosa è verificato e cosa no
+## 0. Cosa cambia rispetto alla proposta 0.1.0
 
-### 1.1 Le fonti
-
-| Fonte | Cosa fornisce | Limite |
-|---|---|---|
-| **Figura 1 e testo del paper** (dal brief del Task 15) | nomi dei contenitori (`rnaml`, `molecule`, `interactions`, `str-annotation`, `base-pair`, `base-triple`, `base-stack`, `analysis`, `database-entry`…); un base-id richiede molecola + modello + posizione; `base-pair` descrive edge, orientamento del legame glicosidico e del filamento locale, geometria complessiva; esistono meccanismi generali di commento/attributo e l'elemento `analysis` | non mostra la struttura interna degli elementi |
-| **Writer RNAML di RNAView** — [`src/rnaxml-new.c`](https://github.com/rcsb/RNAView/blob/master/src/rnaxml-new.c), repo `rcsb/RNAView`, ramo `master`, scaricato il 2026-09-19 (sha256 `fcce526a…`), letto e verificato con `grep` sul file grezzo | **nuova in questa sessione.** Il codice di un'implementazione reale che *scrive* RNAML: mostra quali elementi e attributi emette e come li annida | è **un writer, non il DTD**: non dice cosa è obbligatorio, l'ordine ammesso, i valori consentiti, né nulla sugli elementi che non emette (es. `base-triple`, `base-stack`, `analysis`) |
-| DTD originale (2002) | — | **non recuperabile come testo**; ricerche web fatte in questa sessione (DTD, `base-id-5p`, `bond-orientation`) non lo trovano |
-
-Le ipotesi di partenza del brief (RNA2Dconverter e una sintesi terza) sono state confrontate col writer di RNAView: sui punti che il writer copre coincidono, tranne il vocabolario di `bond-orientation` (§1.3, V6).
-
-### 1.2 Legenda degli stati (usata in tutto il documento e nei fac-simile)
-
-| Tag | Significato |
+| Punto 0.1.0 | Ora (0.2.0) |
 |---|---|
-| **[W]** | elemento/attributo emesso dal writer reale di RNAView: esistenza e annidamento **visti**, DTD non visto |
-| **[F]** | nome preso dalla Figura 1 del paper; struttura interna **non** verificata |
-| **[H]** | ipotesi di lavoro, non verificata (nomi scelti dal redattore) |
-| **[X]** | nessuno slot nativo noto: il valore viaggia nell'attributo `comment` strutturato (§7) |
-| **[S]** | codificato dalla struttura del documento (dove sta un elemento), senza scrivere un valore |
+| DTD non reperibile; ogni elemento marcato `[W]`/`[F]`/`[H]` | **DTD reale, trascritto per intero** (§10). Tutti i nomi, l'annidamento e la cardinalità sono noti; restano ipotesi solo le scelte di *mapping* non dettate dal DTD (es. §5.4, M5) |
+| `version="1.0"` | **`version="1.1"`**: l'unico valore ammesso dall'enumerazione `(1.1)` del DTD |
+| Una `molecule` per `authAsymId` (M1) | **Una sola `molecule` per documento**: coerente con la promozione di `authAsymId`/`modelId`/`provenance` a `structure` nel JSON (Task 17) — un documento è già "un tool su una struttura", non su una catena |
+| `strandOrientation`/Saenger/topologia/`originalLabel`/catena/`insertionCode` nel `comment` strutturato (`RNA2DUnifier:{json}`) | **Meccanismo di estensione respinto dai relatori**: "nell'rnaml che generiamo ci mettiamo solo quello che può stare nell'RNAML per retrocompatibilità". `strandOrientation` risulta uno **slot nativo confermato** (`<strand-orientation>`) e viene scritto come elemento reale; Saenger, topologia, `originalLabel`, lettera di catena e `insertionCode` **non hanno alcuno slot nativo** nel DTD reale e quindi **non vengono scritti da nessuna parte**: restano solo nel JSON (§6) |
+| `base-triple` con tre `base-id` | **Le triple sono escluse dall'export RNAML** (decisione dei relatori): nessun `base-triple` viene mai scritto. Il DTD reale, comunque, le avrebbe modellate diversamente da come ipotizzato (raggruppamento di `base-pair`, non tre `base-id` diretti) — irrilevante ora che non si scrivono |
+| `database-entry` ipotizzato `(database, id)` | **`(database, entry, path?)`** per il DTD reale: il codice PDB va in `<entry>`, non in un attributo `id` (quello è l'identificatore XML dell'elemento, `#REQUIRED`) |
+| `analysis`/`database-entry` senza attributo `id` | Entrambi richiedono un **attributo `id` (XML `ID`) obbligatorio**: assegnato (`an1`, `db1`) e collegato dalla `molecule` tramite `analysis-ids`/`database-ids` (M10) |
+| `executionDate` nel `comment` di `analysis` | **Slot nativo confermato**: `analysis/date/(day,month,year)`, interi separati — non una stringa ISO-8601 libera. `executionDate` viene parsato |
+| `bond-orientation` ipotizzato `cis`/`trans` | **`c`/`t`**, confermato: il DTD lo dichiara `CDATA` (stringa libera, non enumerazione), e il writer reale di RNAView usa proprio `c`/`t` |
+| ID numerici (`id="1"`) | Tutti gli ID generati sono **Name XML validi** (`mol1`, `num1`, `num2`, `model1`, `an1`, `db1`): un `ID` XML non può iniziare con una cifra |
+| `interChain`/collocazione in `interactions` | **Non applicabile**: il concetto è stato rimosso dal modello Java a monte (Task 16); con una sola `molecule` per documento non c'è comunque una seconda molecola verso cui essere "inter-catena" |
 
-### 1.3 Cosa mostra il writer di RNAView (fatti verificati)
+---
 
-- **V1** — intestazione `<?xml version="1.0"?>`, `<!DOCTYPE rnaml SYSTEM "rnaml.dtd">`, radice `<rnaml version="1.0">`.
-- **V2** — `molecule` compare **direttamente sotto `rnaml`**, senza `molecule-class`. Ha un solo attributo `id` numerico (`"1"`, `"2"`…: uno per catena). La lettera di catena **non viene scritta da nessuna parte**.
-- **V3** — dentro `molecule`: `sequence` → `numbering-system` (`id`, `used-in-file="false"`) → `numbering-range` (`start`, `end`); poi `numbering-table` (`length`, `comment="sequence number in pdb file"`) con l'elenco dei numeri di residuo del PDB in ordine di posizione; poi `seq-data` con le lettere della sequenza. **Qui c'è già uno slot nativo per `authSeqId`.**
-- **V4** — `seq-annotation` → `modification` → (`base-id`/`position`, `modified-type` = nome grezzo del residuo) e `segment` (`seg-name`, `base-id-5p`, `base-id-3p`). **Slot nativo per `residueName` non standard.**
-- **V5** — `structure` → `model id="?"` → `model-info` (`method`, `resolution`), `base` (`position`, `base-type`, `atom`…), `str-annotation`. `model` ha quindi un attributo `id`; RNAView vi scrive il valore `?`.
-- **V6** — `base-pair comment="?"` con figli, in quest'ordine: `base-id-5p` → `base-id` → `position`; `base-id-3p` → idem; `edge-5p`; `edge-3p`; `bond-orientation`. I caratteri sono copiati dalle colonne dell'output di RNAView: `edge-5p`/`edge-3p` valgono `W`/`H`/`S` ma anche `+`, `-`, `!`; **`bond-orientation` vale `c` o `t`** (un carattere), non `cis`/`trans`.
-- **V7** — le coppie **intra-molecola** stanno in `molecule/structure/model/str-annotation`. Le coppie **fra molecole diverse** stanno in `rnaml/interactions/str-annotation`, e il loro `base-id` contiene anche `<molecule-id ref="N"/>`. Cioè RNAML codifica **strutturalmente** l'intra/inter-catena.
-- **V8** — attributo `comment` visto su `base-pair`, `seq-annotation`, `numbering-table`, `secondary-structure-display`. `helix` (`id`, `base-id-5p`, `base-id-3p`, `length`), `single-strand` e `segment` esistono.
-- **V9** — il writer **non emette mai** `base-triple`, `base-stack`, `analysis`, `program`, `database-entry`, `identity`, `taxonomy`, `molecule-class`, `reference`, `revision`, `pseudoknot` (0 occorrenze nel file), né alcun elemento per l'orientamento del filamento locale: su di essi non c'è alcuna evidenza oltre ai nomi della Figura 1.
+## 1. Il DTD reale
 
-### 1.4 Cosa resta non verificato
+### 1.1 Provenienza
 
-Elenco puntuale (12 voci) in [`open-questions.md`, R1](../open-questions.md#r1--dtd-esatto). Le più pesanti: obbligatorietà e ordine dei figli; attributi `#REQUIRED` (RNAView scrive `?` dove non sa: `model id="?"`, `comment="?"`, il che *suggerisce* che siano obbligatori); disponibilità di `comment` su `molecule`/`base-stack`/`base-triple`/`analysis`/`database-entry`; contenuto interno di `analysis`, `database-entry`, `base-stack`, `base-triple`; vocabolario di `bond-orientation`; semantica esatta di `5p`/`3p`.
+Trovato come PDF leggibile (non più necessario dedurlo da un writer reale o dalla sola Figura 1 del paper). Trascritto per intero in **§10**; questo documento vi fa riferimento direttamente, senza più la legenda di stati di verifica `[W]`/`[F]`/`[H]`/`[X]`/`[S]` della proposta 0.1.0 — non serve più: ogni affermazione su nomi, annidamento e cardinalità è ora verificabile leggendo §10.
+
+### 1.2 Cosa l'analisi precedente (writer reale di RNAView, 0.1.0) aveva già indovinato giusto
+
+Utile solo come nota storica, non più come fonte di verità (quella è il DTD stesso, §10): l'analisi del writer di RNAView (`rnaxml-new.c`) aveva correttamente anticipato `base-id-5p`/`base-id-3p` → `base-id` → `position`, `edge-5p`/`edge-3p`, l'esistenza di `bond-orientation` **e il suo vocabolario `c`/`t`** (contro l'ipotesi `cis`/`trans` del brief iniziale), `numbering-system`/`numbering-table`/`seq-data`, `modification`/`modified-type`. Aveva sbagliato un solo punto strutturale, non di vocabolario: `numbering-table` non è un fratello di `numbering-system` sotto `sequence` (il writer di RNAView non lo mostrava neppure, essendo un'inferenza della proposta 0.1.0) — il DTD reale lo vincola a stare **dentro** un `numbering-system` dedicato, dato che `numbering-system` ammette **o** `numbering-range*` **o** `numbering-table`, non un terzo contenitore a parte (§4, punto 3).
+
+### 1.3 Perché manca ancora una validazione DTD vera
+
+Abbiamo il testo del DTD ma non un validatore DTD configurato nella pipeline Java di questo progetto (richiederebbe un parser SAX/DOM con `setValidating(true)` e il file `rnaml.dtd` fisicamente presente, risolvibile anche solo come entità locale). Le verifiche di questo task (§8) si fermano quindi alla buona formazione XML più un insieme di controlli puntuali che replicano a mano i vincoli del DTD più rilevanti (cardinalità, ordine dei figli, attributi `ID`); non c'è un controllo automatico di conformità completa al DTD. Restare entro il DTD è garantito **per costruzione** nel codice di `RnamlExporter`, non da una validazione a parte.
 
 ---
 
@@ -59,211 +53,653 @@ Elenco puntuale (12 voci) in [`open-questions.md`, R1](../open-questions.md#r1--
 
 | # | Decisione | Motivo in una riga |
 |---|---|---|
-| M1 | Un documento = un'analisi di un tool su una struttura; **una `molecule` per `authAsymId`** | RNAML è centrato sulla molecola/catena (V2, V7) |
-| M2 | Un valore non riportato **non si scrive** (nessun elemento, nessuna chiave); niente segnaposto | XML non ha `null`; convenzione **diversa da quella JSON, di proposito** (§3) |
-| M3 | I campi senza slot nativo viaggiano in un attributo `comment` con sintassi strutturata `RNA2DUnifier:{json}` | un DTD non ammette elementi/attributi estranei; nessun campo viene scartato (§6, §7) |
-| M4 | **Molecola a lunghezza piena, posizioni = ordinali del modello** (le stesse del JSON e del BPSEQ); posizioni non note marcate `N` in `seq-data` e `?` in `numbering-table` | l'unica costruzione uguale per tutti i tool e coerente col JSON; costo dichiarato in §4 |
-| M5 | `base-id-5p`/`base-id-3p` = residuo con posizione minore/maggiore; le edge seguono il proprio residuo | i nomi `5p`/`3p` affermano una polarità che il modello non garantisce (§5.3) |
-| M6 | `normalizedFamily` **non viene scritta**: si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | verificato: 0 eccezioni su 4.103 coppie reali (§5.3) |
-| M7 | `interChain` non è un valore: è la **collocazione** (molecola vs `interactions`) | è ciò che RNAML fa già (V7) |
-| M8 | La provenienza sta **a livello di documento** in `analysis` | un documento = un tool; è la variante "compatta" di Q3 del JSON |
+| M1 | Un documento = un'analisi di un tool su una struttura; **una sola `molecule` per documento** (non più una per catena) | coerente con la promozione di `authAsymId` a `structure` nel JSON (Task 17); semplifica, nessun campione reale è multi-catena |
+| M2 | Un valore non riportato **non si scrive** (nessun elemento, nessun attributo); niente segnaposto | XML non ha `null`; convenzione **diversa da quella JSON**, di proposito (§3) |
+| M3 | **Nessun meccanismo di estensione**: solo gli slot nativi del DTD reale vengono popolati | decisione dei relatori (§0); i campi senza slot nativo restano solo nel JSON (§6) |
+| M4 | **Molecola a lunghezza piena**, posizioni = ordinali del modello (le stesse del JSON e del BPSEQ); posizioni non note marcate `N` in `seq-data` e `?` in `numbering-table` | confermata dai relatori; unica costruzione uguale per tutti i tool e coerente col JSON; costo dichiarato in §4 |
+| M5 | `base-id-5p`/`base-id-3p` = residuo con posizione minore/maggiore; le edge seguono il proprio residuo | i nomi `5p`/`3p` affermano una polarità che il modello non garantisce; il DTD non impone quale sia 5p (§5.3) |
+| M6 | `normalizedFamily` **non viene scritta**: si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo per la famiglia Leontis-Westhof già nominata; verificato: 0 eccezioni su 4.103 coppie reali (§5.3) |
+| M7 | `strandOrientation` **è** uno slot nativo (`<strand-orientation>`), scritta come elemento reale quando riportata | confermato dal DTD reale (non più un'ipotesi, §0) |
+| M8 | La provenienza sta **a livello di documento**, in un solo `<analysis>` | un documento è un tool; da Task 17 è già così *nel modello* (`EnrichedRNASecondaryStructure.getProvenance()`), non più solo una convenzione dell'exporter |
+| M9 | **Nessuna tripla di basi scritta** (`base-triple` mai emesso) | decisione dei relatori (§0); le triple restano solo nel JSON, dove sono comunque sempre derivate (Task 17) |
+| M10 | `molecule` è collegata ad `analysis`/`database-entry` tramite gli attributi `analysis-ids`/`database-ids` (IDREFS) | meccanismo di collegamento nativo del DTD, usato correttamente invece di lasciare le tre sezioni scollegate |
 
 ---
 
 ## 3. Assenza di valore: perché in RNAML non c'è `null`
 
-Nel JSON (Task 14, §3) le chiavi sono sempre presenti e un valore assente è `null`. In RNAML si fa **l'opposto, e non per incoerenza**:
+Nel JSON (Task 14/17) le chiavi sono sempre presenti e un valore assente è `null`. In RNAML si fa **l'opposto, e non per incoerenza**:
 
-1. XML/DTD non ha `null`: `xsi:nil` è di XML Schema, non del DTD. Un elemento vuoto significherebbe "presente e vuoto", non "non riportato", e potrebbe violare un modello di contenuto `(#PCDATA)` o `EMPTY`.
-2. In XML l'idioma per un dato opzionale assente è **non scrivere l'elemento**; è ciò che un lettore RNAML si aspetta.
-3. La policy "nessun dato inventato" è rispettata allo stesso modo: **assente = il tool non lo riporta**. Nessun segnaposto (`?`, `!`, `n/a`, `--`, `0`) viene mai scritto per rappresentare un valore mancante — a differenza di RNAView, che scrive `?` e `!`.
-4. Non si perde informazione: le chiavi possibili sono fissate da questo documento e dallo schema JSON, quindi "chiave assente" nel `comment` equivale univocamente a `null` (verificato: i fac-simile si riconvertono in JSON identico, §9).
+1. XML/DTD non ha `null`: `xsi:nil` è di XML Schema, non del DTD. Un elemento vuoto significherebbe "presente e vuoto", non "non riportato".
+2. In XML l'idioma per un dato opzionale assente è **non scrivere l'elemento**; è ciò che un lettore RNAML si aspetta, ed è ciò che il DTD reale rende possibile ovunque (quasi tutti gli elementi di `base-pair`/`base-stack`/`analysis` sono opzionali, `?` o `*`).
+3. La policy "nessun dato inventato" è rispettata allo stesso modo: **assente = il tool non lo riporta**. Nessun segnaposto (`?`, `!`, `n/a`, `--`, `0`) viene mai scritto per rappresentare un valore mancante.
 
-**Rischio dichiarato.** Se il DTD dichiara alcuni elementi/attributi `#REQUIRED` (indizio: `model id="?"`, `comment="?"`), "omettere" non sarà lecito e servirà un valore: punto R5.
-
-**Le due uniche eccezioni ai segnaposto** sono imposte dal formato, non scelte, e sono descritte nel §4: `N` in `seq-data` e `?` in `numbering-table` per le posizioni della molecola che il modello non conosce.
+**Le due uniche eccezioni ai segnaposto**, imposte dal formato e non scelte, sono descritte nel §4: `N` in `seq-data` e `?` in `numbering-table`, per le posizioni della molecola che il modello non conosce.
 
 ---
 
-## 4. Costruzione della molecola (M4) — il punto strutturale
+## 4. Costruzione della molecola (M4)
 
-**Il problema.** RNAML è centrato sulla molecola: una `sequence` completa con la sua numerazione. Il nostro modello è centrato sulle interazioni: ha una tabella di residui **sparsa** (solo i residui che compaiono in almeno un'interazione) e, per 4 tool su 7, anche la sequenza completa.
+**Il problema.** RNAML è centrato sulla molecola: una `sequence` completa con la sua numerazione. Il nostro modello è centrato sulle interazioni: ha una tabella di residui **sparsa** (`EnrichedRNASecondaryStructure.getResidueByPosition()`, solo i residui che compaiono in almeno un'interazione — esposta dal Task 17) e, per 4 tool su 7, anche la sequenza completa (`ExtendedRNASecondaryStructure.getSequence()`).
 
-**La regola proposta.** Per ogni `authAsymId` distinto (una sola molecola senza catena se è `null`, come per Barnaba e RNApolis):
+**La regola, confermata dai relatori.**
 
-1. **Lunghezza** `L` = lunghezza di `structure.sequence` se il tool la riporta, altrimenti la massima `position` della molecola. È la stessa regola che il `BpseqExporter` usa per la sua sequenza.
-2. **Posizioni**: la posizione RNAML è la `position` del modello, **senza rinumerare**. Le coppie del fac-simile hanno così gli stessi numeri del JSON e del BPSEQ. `numbering-range` va da 1 a `L`.
-3. **`numbering-table`** ([W], V3): `authSeqId` per ogni posizione presente nella tabella dei residui, `?` per le altre.
-4. **`seq-data`** ([W], V3): la `structure.sequence` del tool se c'è; altrimenti, per ogni posizione, la lettera di `residueName` se è `A`/`C`/`G`/`U`, `N` in tutti gli altri casi (residuo non standard o posizione non nota). In quest'ultimo caso la molecola porta `"sequenceReported":false` nel `comment` (§7), così un lettore sa che `N` significa "non noto" e non "nucleotide riportato dal tool".
-5. **`modification`** ([W], V4): per ogni residuo con `residueName` diverso da `A`/`C`/`G`/`U` (confronto esatto, maiuscole incluse), un elemento `modification` con `base-id/position` e `modified-type` = `residueName` **verbatim**.
+1. **Lunghezza** `L` = lunghezza di `structure.sequence` se il tool la riporta, altrimenti la massima posizione referenziata da un'interazione (`residueByPosition.lastKey() + 1`). È la stessa regola che `BpseqExporter` usa per la sua sequenza.
+2. **Posizioni**: la posizione RNAML è la `position` del modello (1-based, la stessa del JSON e del BPSEQ), **senza rinumerare**. `numbering-range` va da 1 a `L`.
+3. **Due `<numbering-system>` separati, non uno** — correzione rispetto alla proposta 0.1.0 (§1.2): il DTD vincola il contenuto di un singolo `numbering-system` a **o** `numbering-range*` **o** `numbering-table`, mai entrambi. Il primo porta `numbering-range` (l'estensione 1..`L`); il secondo porta `numbering-table` (il numero di residuo per posizione). Nessuno dei due dichiara `used-in-file="true"`: la numerazione usata ovunque nel documento (`base-id/position`) è l'ordinale di default 1..`L` che il DTD assume quando nessun `numbering-system` lo rivendica.
+4. **`numbering-table`**: `authSeqId` per ogni posizione presente in `residueByPosition`, **`?`** per le altre. **Deroga dichiarata**: il DTD descrive il tipo come "space delimited integers", e `?` non è un intero. È una scelta pragmatica, non un errore: il DTD vincola comunque solo `(#PCDATA)` (CDATA), quindi non c'è nulla che la rifiuti formalmente, e non esiste un'alternativa che eviti sia il segnaposto sia l'invenzione di un numero. I token restano separati da spazi/a-capo in gruppi di 10 per leggibilità: è sicuro perché la tokenizzazione per spazi bianchi non cambia il valore (nessun accoppiamento di significato fra una riga e la successiva).
+5. **`seq-data`**: la `structure.sequence` del tool se c'è, verbatim, **senza interruzioni di riga o spazi aggiunti** (a differenza di `numbering-table`, qui *ogni* carattere di `#PCDATA` è dato: uno spazio o un a-capo cosmetico corromperebbe la sequenza per un lettore che non sappia impliciamente di doverli rimuovere — un difetto reale della proposta 0.1.0, corretto qui). Altrimenti, per ogni posizione, la lettera di `residueName` se è esattamente `A`/`C`/`G`/`U`, altrimenti **`N`** (residuo non standard o posizione non referenziata da alcuna interazione). **`N` non è un'invenzione**: il DTD elenca esplicitamente i codici IUPAC ammessi in `seq-data`, e `N` vi compare come "`G|A|U|C`" — cioè "base non specificata", esattamente la semantica che serve qui. (La proposta 0.1.0 portava comunque questo stesso caso con un flag `"sequenceReported":false` nel `comment`, ora impossibile per M3; non serve più: `N` da solo è già un valore IUPAC legittimo, non un segnaposto fuori vocabolario.)
+6. **`modification`**: per ogni residuo con `residueName` diverso da `A`/`C`/`G`/`U` (confronto esatto, maiuscole incluse), un `<seq-annotation><modification>` con `base-id/position` e `modified-type` = `residueName` verbatim. Invariata rispetto alla 0.1.0.
 
-**Verificato sui 54 file reali.** La lettera di `seq-data` coincide con `residueName` per tutti i residui standard (0 conflitti); i 7 residui non standard dei campioni (bpnet `A23`, FR3D `A23`, RNAView `a`, x3dna `GTP`) hanno tutti lettera `N` nella sequenza del tool dove questa esiste (3 su 3 per bpnet), coerentemente con la regola. Esempio reale (RNAView, 4PLX_A, posizione 76, `residueName` = `a`):
-```xml
-<seq-annotation>
-  <modification>
-    <base-id><position>76</position></base-id>
-    <modified-type>a</modified-type>
-  </modification>
-</seq-annotation>
-```
+**Verificato sui 54 file reali** (stesse cifre della proposta 0.1.0, dato che derivano dagli stessi parser/enricher, non dal mapping XML): la lettera di `seq-data` coincide con `residueName` per tutti i residui standard (0 conflitti); i residui non standard dei campioni (bpnet `A23`, FR3D `A23`, RNAView `a`, x3dna `GTP`) ricevono tutti lettera `N` dove la sequenza del tool esiste, coerentemente con la regola.
 
-**Il costo, misurato.** Le posizioni che nessuna interazione tocca ricevono `N`/`?`. Nei documenti completi sono poche (mc-annotate 1YMO_A: 3 su 47; x3dna: 0 su tutti i campioni), ma con file molto sparsi diventano molte: il file Barnaba di solo stacking di `3J6B` referenzia 866 residui su 2.712, quindi 1.846 `?` nella `numbering-table`. Nei due fac-simile il rumore è amplificato perché sono **sottoinsiemi** del documento.
+**Il costo, misurato** (invariato: dipende dai dati, non dal formato di export). Le posizioni che nessuna interazione tocca ricevono `N`/`?`. Nei documenti completi sono poche (mc-annotate 1YMO_A: 3 su 47; x3dna: 0 su tutti i campioni), ma con file molto sparsi diventano molte: il file Barnaba di solo stacking di `3J6B` referenzia 866 residui su 2.712, quindi 1.846 `?` nella `numbering-table`.
 
-**Alternativa "S" (molecola sparsa)**: solo i residui della tabella, `position` = rango 1..k, niente marcatori. Costo: la `position` non è più quella del JSON/BPSEQ (servirebbe una lista di corrispondenza nel `comment`) e la sequenza completa del tool (quando c'è) non troverebbe posto in `seq-data` — sarebbe un campo relegato al `comment`. Scelta M4 perché non richiede né rinumerazioni né di spostare `sequence`; la decisione è del relatore: punto R2.
+**Dipendenza da Q1 del JSON** (ancora aperta, non toccata da questo task). Per FR3D, Barnaba e RNApolis `authSeqId` è oggi il fallback posizione+1, e finirebbe in `numbering-table`. Il difetto è più visibile qui perché lo slot è nativo e confermato.
 
-**Dipendenza da Q1 del JSON.** Per FR3D, Barnaba e RNApolis `authSeqId` è oggi il fallback posizione+1, e finirebbe nella `numbering-table` come numero di residuo PDB. Con RNAML il difetto è più visibile perché lo slot è nativo e si chiama "sequence number in pdb file" (V3). Da risolvere prima dell'exporter (open-questions Q1).
-
-**Limite dichiarato: multi-catena.** Nessuno dei 54 campioni è multi-catena. La regola sopra vale per una catena; per più catene serve definire come si numerano le posizioni per molecola (RNAML riparte da 1 per molecola, V3): punto R8.
+**Limite dichiarato: multi-catena.** Nessuno dei 54 campioni è multi-catena. Con una sola `molecule` per documento (M1), un documento multi-catena richiederebbe una revisione di questa intera sezione (più catene nella stessa molecola, o più molecole collegate da `<interactions>`): non implementato, perché non necessario oggi e perché il modello Java stesso promuove un solo `authAsymId` per documento dal Task 17.
 
 ---
 
 ## 5. Mapping campo per campo
 
-Le righe seguono l'inventario del Task 14 §2, senza aggiungerne né toglierne. **Ogni campo ha una collocazione.** Il tag indica quanto è solido lo slot (§1.2).
+Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/json-schema-spec.md#2-inventario-completo-dei-campi-del-modello), senza aggiungerne né toglierne.
 
 ### 5.1 Livello struttura e residuo
 
-| Campo del modello | Posizione in RNAML | Stato | Note e compromessi |
-|---|---|---|---|
-| `ExtendedRNASecondaryStructure.sequence` | `molecule/sequence/seq-data` | [W] | vedi §4, punto 4. `""` nel modello (F, V, X) → `seq-data` ricostruita con `N` e `sequenceReported:false` |
-| `pairs` | `str-annotation/base-pair`, `base-stack` | [W]/[F] | vedi 5.3, 5.4 |
-| `canonical` | — (derivabile: coppie `cWW`) | — | non scritta; nessun dato perso, si ricostruisce da edge + orientamento |
-| `headerInfo` (`Map`) | `analysis` → `comment` chiave `header` | [X] | copia verbatim. Le chiavi già promosse (`PDB ID`, `Tool Version`) sono duplicate di proposito, come nel JSON (Q4) |
-| `ResidueId.pdbId` | `database-entry` (`database`=`PDB`, `id`=valore) | [F]+[H] | `database-entry` è nella Figura 1; il contenuto è ipotesi. Valore verbatim: FR3D dà `"1YMO_A"`, che **non** è un PDB ID (R9) |
-| `ResidueId.modelId` | attributo `model/@id` | [W] | sempre `1` (default autorizzato). Una `model` per valore distinto |
-| `ResidueId.authAsymId` | una `molecule` per valore + `comment` chiave `authAsymId` | [W]+[X] | la molecola è nativa (V2), la lettera di catena no: RNAView non la scrive. Alternativa: `identity/name` (R3) |
-| `ResidueId.authSeqId` | `molecule/sequence/numbering-table` | [W] | slot nativo (V3). `?` per posizioni non note. Fallback F/P/B: Q1 |
-| `ResidueId.insertionCode` | `molecule` → `comment` chiave `insertionCodes` (mappa posizione→codice) | [X] | nessuno slot noto; omessa se tutti nulli. bpnet la valorizza sempre con `"?"` (Q2) |
-| `ResidueId.residueName` | lettera in `seq-data`; se non standard anche `modification/modified-type` | [W] | vedi §4 |
-| posizione interna (`Pair.pos + 1`, JSON `position`) | `base-id/position` | [W] | uguale al JSON/BPSEQ (M4) |
+| Campo del modello | Posizione in RNAML | Note |
+|---|---|---|
+| `ExtendedRNASecondaryStructure.sequence` | `molecule/sequence/seq-data` | vedi §4, punto 5 |
+| `pairs` (non-stacking) | `molecule/structure/model/str-annotation/base-pair` | vedi 5.3 |
+| `pairs` (stacking) | `molecule/structure/model/str-annotation/base-stack` | vedi 5.4 |
+| `canonical` | — (derivabile: coppie `cWW`) | non scritta; si ricostruisce da edge + orientamento |
+| `headerInfo` (`Map`) | **non scritta** | nessuno slot nativo per una mappa chiave-valore arbitraria; niente più `comment` (M3). Resta solo nel JSON (`structure.header`) |
+| `ResidueId.pdbId` | `database-entry` (`<database>PDB</database>`, `<entry>{valore}</entry>`) | solo se non `null`; valore verbatim (FR3D dà `"1YMO_A"`, non un vero PDB ID — R9, ancora aperto) |
+| `ResidueId.modelId` | attributo `model/@id` (valore fisso `"model1"`, un solo `model`) | sempre `1` nel modello; qui è la presenza di un solo `<model>`, non un numero scritto in chiaro |
+| `ResidueId.authAsymId` | **non scritta** | nessuno slot nativo per la lettera di catena (il writer reale di RNAView non la scrive neppure lui); niente più `comment` (M3). Resta solo nel JSON (`structure.authAsymId`) |
+| `ResidueId.authSeqId` | `molecule/sequence/numbering-system[2]/numbering-table` | slot nativo confermato. `?` per posizioni non note. Fallback F/P/B: Q1, ancora aperta |
+| `ResidueId.insertionCode` | **non scritta** | nessuno slot nativo appropriato (il `<base>/<insertion>` del DTD è per codici di inserzione in strutture 3D con coordinate, fuori scopo qui, §5.6); niente più `comment` (M3). Resta solo nel JSON. Raro (solo bpnet, sempre `"?"`) |
+| `ResidueId.residueName` | lettera in `seq-data`; se non standard anche `seq-annotation/modification/modified-type` | vedi §4 |
+| posizione interna (`Pair.pos + 1`, JSON `position`) | `base-id/position` | uguale al JSON/BPSEQ (M4) |
 
-### 5.2 Provenienza (`AnalysisProvenance`)
+### 5.2 Provenienza (`EnrichedRNASecondaryStructure.getProvenance()`, unica per documento dal Task 17)
 
-| Campo | Posizione in RNAML | Stato | Note e compromessi |
-|---|---|---|---|
-| `toolName` | `analysis/program/prog-name` | [F]+[H] | `analysis` è nella Figura 1 e il brief lo indica per "metodi/programmi/versioni"; `program`/`prog-name` sono nomi ipotizzati dal redattore |
-| `toolVersion` | `analysis/program/prog-version` | [F]+[H] | solo x3dna (variante *pair-only*); assente altrimenti |
-| `executionDate` | `analysis` → `comment` chiave `executionDate` | [X] | si evita `prog-date` perché potrebbe significare la data di rilascio del programma, non l'esecuzione (R7) |
-| `annotationType` | non scritto: è il tipo di elemento (`base-pair`/`base-stack`/`base-triple`) | [S] | ridondante nel JSON, qui è implicito |
-| provenienza per-interazione | un solo `analysis` per documento | [F] | **precondizione**: tutte le interazioni hanno la stessa provenienza; l'exporter deve fallire altrimenti (M8, R7) |
-| versione del mapping (nuovo, non è un campo del modello) | `analysis` → `comment` chiave `mappingVersion` | [X] | equivalente di `schemaVersion` del JSON |
+| Campo | Posizione in RNAML | Note |
+|---|---|---|
+| `toolName` | `analysis/program/prog-name` | verbatim, es. `MCANNOTATE` |
+| `toolVersion` | `analysis/program/prog-version` | solo se non `null` (solo x3dna, variante *pair-only*) |
+| `executionDate` | `analysis/date/(day,month,year)` | slot nativo confermato: tre interi, non una stringa ISO-8601. Parsato da `Instant` |
+| provenienza unica per documento | un solo `<analysis>`, collegato a `molecule` via `analysis-ids="an1"` | garantita dal modello stesso dal Task 17 (`EnrichedRNASecondaryStructure.getProvenance()` è un campo unico, non più una per interazione): non serve più una precondizione né un controllo a parte nell'exporter |
 
 ### 5.3 Coppie di basi (`BasePairInteraction`)
 
-| Campo | Posizione in RNAML | Stato | Note e compromessi |
-|---|---|---|---|
-| `firstResidue`, `secondResidue` | `base-id-5p` / `base-id-3p` → `base-id` → `position` | [W] | **riordinate per posizione** (M5): 5p = posizione minore. Si perde *quale dei due era "primo"* nel modello. Succede su 6 coppie su 176 di bpnet (nessuna negli altri 6 tool); non ha semantica nel modello oltre all'associazione con le edge, che segue il residuo (R6) |
-| `firstEdge`, `secondEdge` | `edge-5p`, `edge-3p` (`W`/`H`/`S`) | [W] | edge **grezze non riordinate** (WP4 #10), seguono il proprio residuo. `null` → elemento assente |
-| `cisTransOrientation` | `bond-orientation` | [W]+[H] | l'elemento è visto; il **vocabolario è il punto incerto**: RNAView scrive `c`/`t`, il brief dà `cis`/`trans`. I fac-simile usano `cis`/`trans` (come JSON e modello) con l'avvertenza in linea (R4). `null` → assente |
-| `normalizedFamily` | **non scritta**; si ricostruisce | [S] | famiglia = prefisso `c`/`t` di `bond-orientation` + le due edge in ordine canonico W<H<S; se mancano edge o orientamento → `unknown`. **Verificato su 4.103 coppie reali: 3.746 ricostruibili esattamente, 357 senza edge/orientamento e tutte `unknown`, 0 eccezioni.** È una proprietà osservata, non garantita dal modello: se un giorno una coppia la violasse, l'exporter deve scrivere `normalizedFamily` nel `comment` invece di perderla |
-| `strandOrientation` | `comment` chiave `strandOrientation` | [X] — **probabile slot nativo** | il testo del paper dice che `base-pair` descrive "the orientation of the glycosidic bond **and local strand**": è quasi certamente lo stesso concetto (parallelo/antiparallelo). Il nome dell'elemento non è noto → R4 |
-| `saengerClassification` | `comment` chiave `saengerClassification` | [X] | nessuno slot noto. Verbatim nel formato del tool (`"XIX"`, `"19-XIX"`, `"!(b_s)"`). Il testo del paper cita anche "overall base pair geometry": potrebbe essere lo slot, non verificato (R4) |
-| `originalLabel` | `comment` chiave `originalLabel` | [X] | nessuno slot noto. x3dna: `"WC"`, `"Wobble"`…; `"--"` verbatim (Q2) |
-| `interChain` | **collocazione** dell'elemento | [S] | `false` → dentro `molecule/structure/model/str-annotation`; `true` → in `rnaml/interactions/str-annotation` con `<molecule-id ref="N"/>` nei `base-id` (V7). `null` (catena ignota: Barnaba, RNApolis) → come `false`, ma la molecola non porta `authAsymId` e da ciò si risale a "ignoto". Perde la distinzione `null`/`false` *per la singola coppia*; la conserva a livello di molecola |
+| Campo | Posizione in RNAML | Note |
+|---|---|---|
+| `firstResidue`, `secondResidue` | `base-id-5p`/`base-id-3p` → `base-id` → `position` | **riordinate per posizione** (M5): 5p = posizione minore, 3p = posizione maggiore. Si perde *quale dei due era "primo"* nel modello — succede su 6 coppie su 176 di bpnet, 0 negli altri 6 tool; non ha semantica nel modello oltre all'associazione con le edge, che segue il residuo |
+| `firstEdge`, `secondEdge` | `edge-5p`, `edge-3p` | edge grezze (WP4 #10), **seguono il proprio residuo** attraverso il riordino di cui sopra. Omesse (non `<edge-5p>`/`<edge-3p>`) se `null` |
+| `cisTransOrientation` | `bond-orientation` | **`c`/`t`** (confermato dal DTD reale, CDATA libero — non `cis`/`trans`). Omesso se `null` (famiglia `unknown`) |
+| `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.103 coppie reali: 3.746 ricostruibili esattamente, 357 senza edge/orientamento e tutte `unknown`, 0 eccezioni |
+| `strandOrientation` | `strand-orientation` | **slot nativo confermato** (§0, M7): scritto verbatim quando riportato (solo mc-annotate), omesso altrimenti |
+| `saengerClassification` | **non scritta** | nessuno slot nativo nel DTD reale (il testo del paper citava "overall base pair geometry", ma nessun elemento del DTD lo rappresenta); niente più `comment` (M3). Resta solo nel JSON |
+| `originalLabel` | **non scritta** | nessuno slot nativo; niente più `comment` (M3). Resta solo nel JSON (solo x3dna) |
+
+`interChain` non compare in questa tabella: è stato rimosso dal modello Java nel Task 16, prima ancora di arrivare a questo exporter.
 
 ### 5.4 Stacking (`StackingInteraction`)
 
-| Campo | Posizione in RNAML | Stato | Note e compromessi |
-|---|---|---|---|
-| `firstResidue`, `secondResidue` | due `base-id` dentro `base-stack` | [F]+[H] | `base-stack` è nella Figura 1; i figli sono ipotesi. **Non riordinati** (nessuna polarità 5'/3' affermata) |
-| `topology` | `comment` chiave `topology` | [X] | **nessuno slot nativo**: concetto RNAPDBee posteriore al DTD del 2002 (`upward`/`downward`/`outward`/`inward`) |
-| `interChain` | collocazione, come 5.3 | [S] | |
+| Campo | Posizione in RNAML | Note |
+|---|---|---|
+| `firstResidue`, `secondResidue` | due `base-id` dentro `base-stack` | **non riordinati** (nessuna polarità 5'/3' nel DTD per `base-stack`: è semplicemente `(base-id, base-id)`) |
+| `topology` | **non scritta** | nessuno slot nativo: concetto RNAPDBee posteriore al DTD del 2002; niente più `comment` (M3). Resta solo nel JSON (solo mc-annotate) |
 
 ### 5.5 Triple di basi (`BaseTripleInteraction`)
 
-| Campo | Posizione in RNAML | Stato | Note e compromessi |
-|---|---|---|---|
-| `residues` (3) | tre `base-id` dentro `base-triple` | [F]+[H] | `base-triple` è nella Figura 1; i figli sono ipotesi. Ordine crescente per posizione |
-| `confirmedByTool`, `derivedFromPairs` | `comment` chiavi omonime | [X] | **compromesso serio**: le triple oggi sono *sempre derivate* (`false`/`true`). Un lettore che ignora i `comment` le vedrebbe come triple riportate dal tool. Alternativa in R3 |
-| collocazione | intra-molecola se i tre residui stanno nella stessa molecola, altrimenti `interactions` | [S] | regola dello stesso tipo di 5.3; nessun campione inter-catena |
+**Non esportate affatto** (M9, decisione dei relatori): `RnamlExporter` non legge nemmeno `EnrichedRNASecondaryStructure.getBaseTripleInteractions()`. Restano solo nel JSON, dove sono comunque sempre derivate (nessun flag, Task 17).
 
-### 5.6 Contenitore e tipi ausiliari
+### 5.6 Elementi RNAML volutamente non popolati
 
-| Campo | Posizione in RNAML | Stato |
-|---|---|---|
-| `EnrichedRNASecondaryStructure.source` | non è un campo: sono `sequence` e `headerInfo` di 5.1 | — |
-| `basePairInteractions`, `stackingInteractions`, `baseTripleInteractions` | i tre tipi di elemento dentro `str-annotation` | [W]/[F] |
-| `BondType` (14 valori) | 12 famiglie → `edge-*` + `bond-orientation`; `UNKNOWN` → `base-pair` senza edge né orientamento; `STACKING` → `base-stack` | [W]/[S]/[F] |
-
-### 5.7 Elementi RNAML volutamente non popolati
-
-Non sono dimenticanze ma scelte già prese: `helix`, `pseudoknot`, `single-strand`, `segment` (eliche numerate, ordine di pseudoknot, loop: **esclusi dal relatore**, WP4), `distance-constraints`, `surface-constraints`, `model-info` (metodo/risoluzione: territorio mmCIF/WP3), `identity/taxonomy` (organismo: idem), `base`/`atom`/coordinate (non abbiamo coordinate), `secondary-structure-display`, `reference`, `revision`, `molecule-class`.
+Non sono dimenticanze ma scelte già prese (dai relatori, o conseguenza diretta delle decisioni sopra): `helix`, `pseudoknot`, `single-strand`, `segment` (eliche numerate, ordine di pseudoknot, loop: esclusi dal relatore, WP4), `distance-constraint`, `surface-constraint`, `model-info` (metodo/risoluzione: territorio mmCIF/WP3), `identity`/`taxonomy` (organismo: idem), `base`/`atom`/`coordinates` (struttura 3D: non abbiamo coordinate), `base-conformation` (angoli torsionali: idem), `secondary-structure-display`, `reference`, `revision`, `molecule-class`, `interactions` (nessuna seconda molecola, M1), `base-triple` (M9).
 
 ---
 
-## 6. Campi che hanno richiesto una soluzione di estensione
+## 6. Campi che restano solo nel JSON
 
-Richiesta del Task 15 (punto 4). Nessun campo è stato scartato: quelli senza slot nativo noto viaggiano nel `comment` strutturato; quelli con slot probabile ma non verificato hanno la soluzione di ripiego indicata.
+Conseguenza diretta di M3 (nessun meccanismo di estensione): questi campi del modello **non hanno alcuna rappresentazione in RNAML**, in nessuna forma. Non sono persi dal progetto — restano nello schema JSON (Task 17) — ma un consumatore che legga solo il file RNAML non li vedrà mai.
 
-| Campo | Soluzione | Perché | Compromesso |
-|---|---|---|---|
-| `stackingTopology` | `comment` di `base-stack` | concetto RNAPDBee, non previsto dal DTD 2002 | un lettore RNAML standard non lo vede |
-| `saengerClassification` | `comment` di `base-pair` | slot non noto ("overall base pair geometry" forse) | idem |
-| `originalLabel` | `comment` di `base-pair` | nessuno slot noto | idem |
-| `strandOrientation` | `comment` di `base-pair` | slot **probabile** ("local strand" nel paper), nome ignoto | se lo slot esiste, va usato e il `comment` tolto |
-| `confirmedByTool`, `derivedFromPairs` | `comment` di `base-triple` | nessuno slot noto | **rischio semantico**: triple derivate lette come tool-riportate |
-| `authAsymId` (lettera di catena) | `comment` di `molecule` | RNAView non la scrive; slot `identity/name` incerto | dipende da `comment` su `molecule` (non verificato) |
-| `insertionCode` | `comment` di `molecule` (mappa) | nessuno slot noto | rara (solo bpnet, sempre `"?"`) |
-| `executionDate` | `comment` di `analysis` | `prog-date` di semantica dubbia | dipende da `comment` su `analysis` (non verificato) |
-| `headerInfo` (chiavi non promosse: `strand_name`, `File name`, `Chain ID`) | `comment` di `analysis` | nessuno slot | duplica le chiavi promosse |
-| `mappingVersion`, `sequenceReported` | `comment` di `analysis` / `molecule` | non sono campi del modello: servono a rendere il documento leggibile senza ambiguità | — |
-| `pdbId`, `toolName`, `toolVersion` | elementi ipotizzati (`database-entry`, `program`) | slot probabili nella Figura 1, contenuto ignoto | nomi interni da confermare (R1) |
-| `interChain` | collocazione | nativo per struttura (V7) | distingue `null`/`false` solo a livello molecola |
-| `normalizedFamily` | ricostruzione da edge + orientamento | nessuno slot per la famiglia già nominata | proprietà osservata su 4.103 coppie, non garantita (fallback nel `comment`) |
-| `firstResidue`/`secondResidue` (ordine) | riordino per posizione | i nomi `5p`/`3p` impongono una polarità | si perde l'ordine originale su 6/176 coppie bpnet |
+| Campo | Perché non c'è slot nativo |
+|---|---|
+| `saengerClassification` | nessun elemento del DTD lo rappresenta (§5.3) |
+| `topology` (stacking) | concetto RNAPDBee, posteriore al DTD 2002 (§5.4) |
+| `originalLabel` | nessun elemento del DTD lo rappresenta (§5.3) |
+| `authAsymId` (lettera di catena) | il DTD non ha un elemento/attributo per la lettera di catena distinto dall'`id` numerico/simbolico di `molecule`; confermato anche dal writer reale di RNAView, che non la scrive (§1.2) |
+| `insertionCode` | lo slot apparentemente più vicino (`base/insertion`) appartiene alla sezione di struttura 3D con coordinate, fuori scopo qui (§5.6) |
+| `headerInfo` (mappa verbatim) | nessuno slot per una mappa chiave-valore arbitraria |
+| `confirmedByTool`, `derivedFromPairs`, e le triple stesse | **esclusione decisa dai relatori** (M9), non solo mancanza di slot |
 
 ---
 
-## 7. Sintassi del commento strutturato (M3)
+## 7. I fac-simile
 
-- Un attributo `comment` il cui valore **inizia con `RNA2DUnifier:`** contiene, subito dopo, **un oggetto JSON compatto**: `comment='RNA2DUnifier:{"saengerClassification":"XIX"}'`. Ogni altro `comment` è una nota umana e va ignorato dai lettori automatici.
-- Le chiavi sono **gli stessi nomi dello schema JSON** (`saengerClassification`, `strandOrientation`, `originalLabel`, `topology`, `confirmedByTool`, `derivedFromPairs`, `authAsymId`, `insertionCodes`, `executionDate`, `header`) più `mappingVersion` e `sequenceReported`. Un valore `null` **non si scrive** (M2).
-- Ordine delle chiavi: quello della tabella 5.x. Codifica: UTF-8; l'attributo si scrive tra apici singoli così le virgolette del JSON non richiedono escape; un `'` nei valori si scrive `&apos;`.
-- **Perché JSON dentro un attributo**: i valori reali contengono `;`, `=`, spazi, parentesi e trattini (`!(b_s)`, `19-XIX`, `~rHoogsteen`, `--`). Un formato `chiave=valore` richiederebbe una sintassi di escape propria; JSON ne ha già una, standard e con parser disponibili in ogni linguaggio.
-- **Perché non elementi o attributi nuovi**: un documento con `<!DOCTYPE rnaml SYSTEM "rnaml.dtd">` non è valido se contiene nomi non dichiarati nel DTD, e i namespace non sono nel modello DTD.
-- **Limite**: un lettore RNAML che ignora i `comment` conserva ogni dato nativo e perde solo le estensioni. È il compromesso di fondo di questa proposta (R3).
+Stessi dati degli esempi JSON (Task 17), così i due formati si confrontano a fianco a fianco — ora il **documento completo** di `1YMO_A`, non un sottoinsieme a mano.
 
----
+| Fac-simile | Cosa mostra |
+|---|---|
+| [`1YMO_A.mcannotate.example.rnaml.xml`](examples/1YMO_A.mcannotate.example.rnaml.xml) | sequenza riportata dal tool (`seq-data` piena); coppie con `strand-orientation` nativo valorizzato; `base-stack` per ogni stacking di mc-annotate; nessun `database-entry` (mc-annotate non riporta il PDB ID) |
+| [`1YMO_A.x3dna.example.rnaml.xml`](examples/1YMO_A.x3dna.example.rnaml.xml) | sequenza non riportata (`seq-data` ricostruita, con `N` dove non nota); `numbering-table` con alcuni `?`; `database-entry` con `1YMO`; nessuno stacking; nessuna `strand-orientation` (x3dna non la riporta) |
 
-## 8. I fac-simile
+Entrambi generati con l'exporter vero (non a mano), con uno script temporaneo non versionato poi eliminato (stessa convenzione del Task 17).
 
-Stessi dati degli esempi JSON, così i due formati si confrontano a fianco a fianco. Sono **sottoinsiemi** di 1YMO_A, come nel JSON.
-
-| Fac-simile | Righe | Cosa mostra |
-|---|---|---|
-| [`1YMO_A.mcannotate.subset.example.rnaml.xml`](examples/1YMO_A.mcannotate.subset.example.rnaml.xml) | 121 | sequenza riportata dal tool; 6 coppie (una `unknown` senza figli, una con edge `S`/`W` in ordine non canonico), 3 stacking con topologia, 2 triple derivate; nessun `database-entry` (mc-annotate non riporta il PDB ID) |
-| [`1YMO_A.x3dna.subset.example.rnaml.xml`](examples/1YMO_A.x3dna.subset.example.rnaml.xml) | 93 | sequenza non riportata (`N` + `sequenceReported:false`); `position` ≠ `authSeqId` (posizione 21 = residuo 25); `originalLabel` e Saenger nel formato x3dna; `database-entry` con `1YMO`; nessuno stacking |
-
-Come leggerli accanto al JSON — la stessa coppia **(6,36)** dell'esempio mc-annotate:
+Come leggerli accanto al JSON — la stessa coppia (1,25) dell'esempio x3dna:
 
 | JSON | RNAML |
 |---|---|
-| `firstResidue: 6`, `secondResidue: 36` | `base-id-5p/…/position` = `6`, `base-id-3p/…/position` = `36` |
-| `firstEdge: "S"`, `secondEdge: "W"` | `edge-5p` = `S`, `edge-3p` = `W` |
-| `cisTransOrientation: "trans"` | `bond-orientation` = `trans` |
-| `normalizedFamily: "tWS"` | *(non scritta: da `trans` + `S`,`W` → `tWS`)* |
-| `strandOrientation: "parallel"`, `saengerClassification: "X"`, `originalLabel: null` | `comment='RNA2DUnifier:{"strandOrientation":"parallel","saengerClassification":"X"}'` |
-| `interChain: false`, `provenance{…}` | dentro `molecule/…/str-annotation`; `analysis` di documento |
+| `firstResidue: 1`, `secondResidue: 25` | `base-id-5p/…/position` = `1`, `base-id-3p/…/position` = `25` |
+| `firstEdge: "W"`, `secondEdge: "W"` | `edge-5p` = `W`, `edge-3p` = `W` |
+| `cisTransOrientation: "cis"` | `bond-orientation` = `c` |
+| `normalizedFamily: "cWW"` | *(non scritta: da `c` + `W`,`W` → `cWW`)* |
+| `saengerClassification: "19-XIX"`, `originalLabel: "WC"` | *(non scritte: nessuno slot nativo — §6)* |
+| provenienza del documento | `<analysis>` unico, collegato a `molecule` via `analysis-ids` |
 
 ---
 
-## 9. Verifiche eseguite
+## 8. Verifiche eseguite
 
-Fuori dal repository (script temporanei non versionati); tutte le cifre vengono dai 54 file campione con i parser e l'enricher reali.
+A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal repository), queste sono ora test JUnit permanenti nel repository:
 
-| Verifica | Esito |
+| Verifica | Dove | Esito |
+|---|---|---|
+| XML ben formato, radice `<rnaml version="1.1">`, DOCTYPE presente | `RnamlExporterTest#wellFormedWithCorrectRootAndDoctype` | passa |
+| `saengerClassification`/`topology`/`originalLabel`/lettera di catena/`insertionCode` non compaiono mai nell'output (verificato con valori sentinella distintivi) | `RnamlExporterTest#fieldsWithoutNativeSlotNeverAppear` | passa |
+| Nessun `base-triple` mai scritto | `RnamlExporterTest#noBaseTripleEverWritten` | passa |
+| Ogni attributo `id` è un Name XML valido | `RnamlExporterTest#everyIdAttributeIsAValidXmlName` | passa |
+| `base-pair`: riordino 5p/3p, edge che seguono il proprio residuo, `bond-orientation` c/t, `strand-orientation` solo se riportata | `RnamlExporterTest#basePairFieldsMapCorrectly` | passa |
+| `base-stack`: due posizioni non riordinate | `RnamlExporterTest#baseStackFieldsMapCorrectly` | passa |
+| `database-entry`/`analysis` a livello di documento, conversione `executionDate` → day/month/year | `RnamlExporterTest#databaseEntryAndAnalysis` | passa |
+| `molecule` collegata via `analysis-ids`/`database-ids` | `RnamlExporterTest#moleculeLinksAnalysisAndDatabaseEntry` | passa |
+| Nessun `pdbId` → nessun `database-entry`, nessun attributo `database-ids` | `RnamlExporterTest#noDatabaseEntryWhenPdbIdAbsent` | passa |
+| Residuo non standard → `<modification>`; `seq-data` con fallback `N` | `RnamlExporterTest#modificationAndSeqDataFallback` | passa |
+| Posizione non referenziata → `?` in `numbering-table`, `N` in `seq-data` | `RnamlExporterTest#gapPositionBecomesQuestionMarkAndN` | passa |
+| XML ben formato per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `RnamlExporterWellFormednessTest` (parametrizzato) | **54/54 ben formati** |
+
+**Non verificato** (invariato dalla 0.1.0, §1.3): la validità contro il DTD. Abbiamo il testo del DTD ma nessun validatore DTD configurato in questo progetto; la conformità è garantita per costruzione nel codice, non da una validazione a parte. Nessun campione multi-catena.
+
+Esecuzione dell'intera suite: `mvn test` → tutti i test passano (vedi commit).
+
+---
+
+## 9. Punti aperti
+
+La maggior parte dei punti aperti della proposta 0.1.0 è stata chiusa da questo task (DTD reale trovato, decisioni dei relatori raccolte). Stato aggiornato (testo completo dei punti originali in [`../open-questions.md`](../open-questions.md)):
+
+| Punto | Stato |
 |---|---|
-| Fac-simile ben formati (parser XML) | 2/2 (un errore vero trovato e corretto: un commento XML conteneva due trattini consecutivi) |
-| **Round-trip**: un lettore indipendente XML→JSON ricostruisce da ciascun fac-simile un documento nella forma dello schema JSON; confronto con l'[esempio JSON](../json-export/examples/) corrispondente | **identici** per entrambi; il JSON ricostruito **valida** contro `rna2dunifier-structure.schema.json` |
-| `normalizedFamily` ricostruibile da edge + orientamento | 3.746 coppie esatte, 357 senza edge/orientamento tutte `unknown`, **0 eccezioni** |
-| Regola `residueName` ↔ `seq-data`/`modification` | 0 conflitti; 7 residui non standard (`A23` ×2 bpnet/FR3D, `a` RNAView, `GTP` x3dna) |
-| Ordine `firstResidue > secondResidue` | 6 coppie su 176 in bpnet; 0 negli altri 6 tool e in tutti gli stacking |
-| Posizioni non toccate da interazioni (richiedono `N`/`?`) | 0 x3dna; 3 FR3D; 27 mc-annotate; 61 RNAView; 62 RNApolis; 78 bpnet; 2.600 Barnaba (2.247 nei due file di `3J6B`) |
+| **R1** — DTD esatto | **Chiuso**: trascritto per intero in §10 |
+| **R2** — molecola piena vs sparsa | **Chiuso**: confermata piena dai relatori (§4) |
+| **R3** — meccanismo di estensione | **Chiuso**: respinto dai relatori (M3); i campi senza slot restano solo nel JSON (§6) |
+| **R4** — vocabolario `bond-orientation`; slot nativi probabili | **Chiuso**: `c`/`t` confermato dal DTD; `strand-orientation` confermato nativo (M7); Saenger confermato **senza** slot nativo |
+| **R5** — attributi obbligatori nel DTD | **Chiuso**: il DTD reale dichiara esattamente quali (`rnaml/@version`, `molecule/@id`, `numbering-system/@id`, `numbering-table/@length`, `analysis/@id`, `database-entry/@id`, gli `@ref` di `molecule-id`/`base-pair-id`/`helix-id`); tutti popolati da `RnamlExporter` |
+| **R6** — ordine 5p/3p | **Resta una scelta di mapping** (M5), non dettata dal DTD: il DTD non dice quale dei due residui di una coppia sia "5p". Implementata e testata, non più "aperta" in attesa di decisione |
+| **R7** — provenienza per-documento; `executionDate` | **Chiuso**: la provenienza è già unica per documento nel modello (Task 17); `executionDate` ha uno slot nativo confermato (`analysis/date`) |
+| **R8** — multi-catena | **Non affrontato** (invariato): con una sola `molecule` per documento (M1), un caso multi-catena richiederebbe rivedere l'intera costruzione della molecola; nessun campione reale lo esercita |
+| **R9** — `pdbId` di FR3D non è un vero PDB ID | **Ancora aperto, invariato**: tenuto verbatim, come nel JSON |
 
-**Non verificato**: la validità contro il DTD (non disponibile). I fac-simile usano il `DOCTYPE` come RNAView ma **nessun validatore li ha confrontati con `rnaml.dtd`**. Nessun campione multi-catena, quindi la collocazione `interactions` e il caso `interChain = true` non sono coperti da dati reali.
+Più i punti del design JSON non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis — il più importante, incide anche qui su `numbering-table`), **Q4** (duplicazione `header`/formato `pdbId`, non applicabile qui dato che `header` non si esporta in RNAML), **Q5** (confermato).
 
 ---
 
-## 10. Punti aperti
+## 10. Appendice — il DTD RNAML reale (trascrizione integrale)
 
-Raccolti, con decisione richiesta e default, in [`../open-questions.md`](../open-questions.md): **R1** DTD esatto (il più importante), **R2** molecola piena vs sparsa, **R3** meccanismo di estensione, **R4** vocabolario e slot nativi probabili, **R5** attributi obbligatori, **R6** ordine 5p/3p, **R7** provenienza a livello documento, **R8** multi-catena, **R9** `pdbId` di FR3D. Più i punti **Q1-Q5** già emersi nel design JSON, tra cui il difetto di `authSeqId`.
+Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile per questo task. Trascritto senza modifiche.
+
+```dtd
+<!-- FORMAT ************************************************************ -->
+
+<!-- RNAML: The root of any rnaml document. ************************** -->
+<!ELEMENT rnaml (molecule | molecule-class | interactions | reference |
+                 database-entry | analysis | revision)*>
+<!ATTLIST rnaml
+        version (1.1)   #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- MOLECULE: A given RNA molecule. ********************************** -->
+<!ELEMENT molecule (identity?, sequence*, structure?)>
+<!ATTLIST molecule
+        id              ID              #REQUIRED
+        type            (rna | dna)     "rna"
+        comment         CDATA           #IMPLIED
+        reference-ids   IDREFS          #IMPLIED
+        analysis-ids    IDREFS          #IMPLIED
+        database-ids    IDREFS          #IMPLIED>
+
+<!-- IDENTITY: The symbolic description of the RNA molecule. --------- -->
+<!ELEMENT identity (name, taxonomy?)>
+<!ATTLIST identity
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT name (#PCDATA)>                              <!-- type: string -->
+
+<!-- SEQUENCE: A description of the rna sequence. --------------------- -->
+<!ELEMENT sequence (numbering-system*, seq-data?, seq-annotation?)>
+<!ATTLIST sequence
+        strand          CDATA           #IMPLIED
+        length          CDATA           #IMPLIED
+        circular        (true | false)  #IMPLIED
+        comment         CDATA           #IMPLIED
+        reference-ids   IDREFS          #IMPLIED
+        analysis-ids    IDREFS          #IMPLIED
+        database-ids    IDREFS          #IMPLIED>
+
+<!-- NUMBERING SYSTEM: A numbering-system provides how the bases are
+     numbered. used-in-file indicates if the numbering-system is the
+     one used throughout the file. If no numbering-system is provided
+     or used-in-file, the numbering from 1 to N is used. -->
+<!ELEMENT numbering-system ((numbering-range)* | numbering-table)>
+<!ATTLIST numbering-system
+        id              ID      #REQUIRED
+        used-in-file    (true | false) "false"
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT numbering-range (start, (end | length))>
+<!ATTLIST numbering-range
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT numbering-table (#PCDATA)> <!-- type: space delimited integers -->
+<!ATTLIST numbering-table
+        length          CDATA   #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- SEQ-DATA: The actual data for a sequence. The IUPAC (1984)
+     symbols should be used:
+       G=G, A=A, U=U, C=C, R=G|A, Y=U|C, M=A|C, K=G|U,
+       S=G|C, W=A|U, H=A|C|U, B=G|U|C,
+       V=G|C|A, D=G|A|U, N=G|A|U|C -->
+<!ELEMENT seq-data (#PCDATA)>                          <!-- type: string -->
+<!ATTLIST seq-data
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- SEQ-ANNOTATION -->
+<!ELEMENT seq-annotation (modification | segment)*>
+<!ATTLIST seq-annotation
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT modification (base-id, modified-type)>
+<!ATTLIST modification
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT modified-type (#PCDATA)>                     <!-- type: string -->
+
+<!ELEMENT segment (seg-name?, base-id-5p, (base-id-3p | length))>
+<!ATTLIST segment
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT seg-name (#PCDATA)>                          <!-- type: string -->
+
+<!-- STRUCTURE: A description of the structure of the rna. ----------- -->
+<!ELEMENT structure (model)*>
+<!ATTLIST structure
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- MODEL: A model for the RNA structure. ---------------------------- -->
+<!ELEMENT model (model-info?, base*, str-annotation?, secondary-structure-display?)>
+<!ATTLIST model
+        id              ID      #IMPLIED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT model-info (method?, resolution?, free-energy*)>
+<!ATTLIST model-info
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT method (#PCDATA)>                            <!-- type: string -->
+<!ATTLIST method
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT resolution (#PCDATA)>        <!-- type: float, unit: angstroms -->
+<!ATTLIST resolution
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT free-energy (#PCDATA)>       <!-- type: float, unit: kcal/mole -->
+<!ATTLIST free-energy
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- BASE: A base is a residue in secondary or tertiary structure. --- -->
+<!ELEMENT base (strand?, position, base-type?, alt-loc?, insertion?, atom*)>
+<!ATTLIST base
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT base-type (#PCDATA)>                         <!-- type: string -->
+<!ELEMENT alt-loc (#PCDATA)>                           <!-- type: char   -->
+<!ELEMENT insertion (#PCDATA)>                         <!-- type: char   -->
+
+<!-- ATOM: An atom with support for PDB fields. ----------------------- -->
+<!ELEMENT atom (atom-type, coordinates?, occupancy?,
+                temp-factor?, seg-id?, element?, charge?)>
+<!ATTLIST atom
+        serial          CDATA   #IMPLIED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT atom-type (#PCDATA)>                         <!-- type: string -->
+<!ELEMENT coordinates (#PCDATA)>       <!-- three space delimited floats -->
+<!ELEMENT occupancy (#PCDATA)>                         <!-- type: float  -->
+<!ELEMENT temp-factor (#PCDATA)>                       <!-- type: float  -->
+<!ELEMENT seg-id (#PCDATA)>                            <!-- type: string -->
+<!ELEMENT element (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT charge (#PCDATA)>                            <!-- type: string -->
+
+<!-- STR-ANNOTATION: ---------------------------------------------------- -->
+<!ELEMENT str-annotation ((base-conformation | base-pair |
+                           base-triple | base-stack | helix |
+                           pseudoknot |
+                           single-strand | distance-constraint |
+                           surface-constraint)*)>
+<!ATTLIST str-annotation
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- BASE-CONFORMATION: ------------------------------------------------- -->
+<!ELEMENT base-conformation (base-id, pucker?, glycosyl?, base-torsion-angles?)>
+<!ATTLIST base-conformation
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT pucker (#PCDATA)>                            <!-- type: string -->
+<!ELEMENT glycosyl (#PCDATA)>                          <!-- type: string -->
+
+<!ELEMENT base-torsion-angles (alpha?, beta?, gamma?, delta?, epsilon?,
+                                zeta?, chi?, nu0?, nu1?, nu2?, nu3?, nu4?)>
+<!ATTLIST base-torsion-angles
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT alpha   (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT beta    (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT gamma   (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT delta   (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT epsilon (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT zeta    (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT chi     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT nu0     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT nu1     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT nu2     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT nu3     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+<!ELEMENT nu4     (#PCDATA)>                   <!-- type: float, unit: degrees -->
+
+<!-- BASE-PAIR: A base pair requires two bases from the same molecule
+     (molecule id unnecessary) or from two molecules. -->
+<!ELEMENT base-pair (base-id-5p, base-id-3p, edge-5p?, edge-3p?,
+                      bond-orientation?, strand-orientation?)>
+<!ATTLIST base-pair
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!ELEMENT base-id-5p          (base-id)>               <!-- type: string -->
+<!ELEMENT base-id-3p          (base-id)>               <!-- type: string -->
+<!ELEMENT edge-5p             (#PCDATA)>               <!-- type: string -->
+<!ELEMENT edge-3p             (#PCDATA)>               <!-- type: string -->
+<!ELEMENT bond-orientation    (#PCDATA)>               <!-- type: string -->
+<!ELEMENT strand-orientation  (#PCDATA)>               <!-- type: string -->
+
+<!-- BASE-TRIPLE: A base triple is formed of two or three base-pairs. -->
+<!ELEMENT base-triple ((base-pair | base-pair-id),
+                        (base-pair | base-pair-id),
+                        (base-pair | base-pair-id))>
+<!ATTLIST base-triple
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- BASE-STACK: -->
+<!ELEMENT base-stack (base-id, base-id)>
+<!ATTLIST base-stack
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- HELIX: -->
+<!ELEMENT helix (base-id-5p, base-id-3p, length)>
+<!ATTLIST helix
+        id              ID      #IMPLIED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- PSEUDOKNOT: -->
+<!ELEMENT pseudoknot (helix-id, helix-id)>
+<!ATTLIST pseudoknot
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!ELEMENT helix-id EMPTY>
+<!ATTLIST helix-id
+        ref             IDREF   #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- SINGLE-STRAND: A single strand is a segment! -->
+<!ELEMENT single-strand (segment)>
+<!ATTLIST single-strand
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- DISTANCE-CONSTRAINT: -->
+<!ELEMENT distance-constraint (base-id, atom-type,
+                                base-id, atom-type,
+                                mean, range?, weight?)>
+<!ATTLIST distance-constraint
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!ELEMENT mean   (#PCDATA)>                    <!-- type: float, unit: angstroms -->
+<!ELEMENT range  (#PCDATA)>                    <!-- type: float, unit: angstroms -->
+<!ELEMENT weight (#PCDATA)>                    <!-- type: float -->
+
+<!-- SURFACE-CONSTRAINT: -->
+<!ELEMENT surface-constraint (base-id, atom-type, surface-value?)>
+<!ATTLIST surface-constraint
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!ELEMENT surface-value (#PCDATA)>                     <!-- type: float -->
+
+<!-- SECONDARY-STRUCTURE-DISPLAY: X,Y coordinates can be defined for the
+     sequence and then used to display the secondary structure. -->
+<!ELEMENT secondary-structure-display (ss-base-coord)*>
+<!ATTLIST secondary-structure-display
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!-- This provides an x,y position for a base. -->
+<!ELEMENT ss-base-coord (base-id, coordinates)>
+<!ATTLIST ss-base-coord
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- MOLECULE-CLASS: used to group molecules representing the same RNA
+     in various organisms. (Not used in this project.) -->
+<!ELEMENT molecule-class (identity?, (molecule | molecule-id |
+                           numbering-system | consensus-molecule | alignment)*)>
+<!ATTLIST molecule-class
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- INTERACTIONS represent chemical interactions between two molecules
+     and is implemented as structural annotation of the corresponding
+     structures. -->
+<!ELEMENT interactions (str-annotation)*>
+<!ATTLIST interactions
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- TAXONOMY: The identification of the molecule. (Not populated: no
+     tool among the 7 supported reports this.) -->
+<!ELEMENT taxonomy (domain?, kingdom?, phylum?, class?,
+                     order?, family?, genus?, species?, strain?)>
+<!ATTLIST taxonomy
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!ELEMENT domain  (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT kingdom (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT phylum  (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT class   (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT order   (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT family  (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT genus   (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT species (#PCDATA)>                           <!-- type: string -->
+<!ELEMENT strain  (#PCDATA)>                           <!-- type: string -->
+
+<!-- REFERENCE: (Not used in this project.) -->
+<!ELEMENT reference (author | title | journal | date | pubmed-id |
+                      book-title | editor | volume | issue | pages | path)*>
+<!ATTLIST reference
+        id      ID      #REQUIRED
+        comment CDATA   #IMPLIED>
+<!ELEMENT author     (person)>
+<!ELEMENT title      (#PCDATA)>                        <!-- type: string -->
+<!ELEMENT journal    (#PCDATA)>                        <!-- type: string -->
+<!ELEMENT pubmed-id  (#PCDATA)>                        <!-- type: string -->
+<!ELEMENT book-title (#PCDATA)>                        <!-- type: string -->
+<!ELEMENT editor     (#PCDATA)>                        <!-- type: string -->
+<!ELEMENT volume     (#PCDATA)>                        <!-- type: integer -->
+<!ELEMENT issue      (#PCDATA)>                        <!-- type: integer -->
+<!ELEMENT pages      (#PCDATA)>              <!-- type: comma delimited integers -->
+
+<!-- DATABASE-ENTRY: -->
+<!ELEMENT database-entry (database, entry, path?)>
+<!ATTLIST database-entry
+        id              ID      #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+<!ELEMENT database (#PCDATA)>                          <!-- type: string -->
+<!ELEMENT entry    (#PCDATA)>                          <!-- type: string -->
+
+<!-- ANALYSIS: -->
+<!ELEMENT analysis (program | date | author | reference)*>
+<!ATTLIST analysis
+        id              ID      #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- REVISION: (Not used in this project.) -->
+<!ELEMENT revision (#PCDATA | date)*>
+<!ATTLIST revision
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- GENERAL ELEMENTS **************************************************** -->
+<!ELEMENT url  (#PCDATA)>                              <!-- type: string -->
+<!ELEMENT file (#PCDATA)>                              <!-- type: string -->
+<!ELEMENT path (url | file)>
+
+<!ELEMENT person (first-name, last-name, affiliation*)>
+<!ELEMENT first-name   (#PCDATA)>                      <!-- type: string -->
+<!ELEMENT last-name    (#PCDATA)>                      <!-- type: string -->
+<!ELEMENT affiliation  (#PCDATA)>                      <!-- type: string -->
+
+<!ELEMENT program (prog-name | prog-version | reference)*>
+<!ELEMENT prog-name    (#PCDATA)>                      <!-- type: string -->
+<!ELEMENT prog-version (#PCDATA)>                      <!-- type: string -->
+
+<!ELEMENT date (day?, month?, year?)>
+<!ELEMENT day   (#PCDATA)>                             <!-- type: integer -->
+<!ELEMENT month (#PCDATA)>                             <!-- type: integer -->
+<!ELEMENT year  (#PCDATA)>                             <!-- type: integer -->
+
+<!ELEMENT position (#PCDATA)>                          <!-- type: integer -->
+<!ELEMENT start  (#PCDATA)>                            <!-- type: integer -->
+<!ELEMENT end    (#PCDATA)>                            <!-- type: integer -->
+<!ELEMENT length (#PCDATA)>                            <!-- type: integer -->
+
+<!ELEMENT base-id (molecule-id?, model-id?, strand?, position)>
+<!ELEMENT molecule-id EMPTY>
+<!ATTLIST molecule-id ref IDREF #REQUIRED>
+<!ELEMENT model-id EMPTY>
+<!ATTLIST model-id ref IDREF #IMPLIED>
+<!ELEMENT strand (#PCDATA)>                            <!-- type: string -->
+<!ELEMENT base-pair-id EMPTY>
+<!ATTLIST base-pair-id ref IDREF #REQUIRED>
+<!ELEMENT alignment-id EMPTY>
+<!ATTLIST alignment-id ref IDREF #REQUIRED>
+```
