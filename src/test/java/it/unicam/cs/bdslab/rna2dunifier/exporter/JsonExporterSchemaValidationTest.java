@@ -44,7 +44,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Validates {@link JsonExporter}'s output against
- * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.2.0), on
+ * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.3.0), on
  * every one of the 54 real sample files used throughout the design doc for all 7 supported
  * tools (json-schema-spec.md §7: "Costruito un documento nella forma dello schema per ognuno
  * dei 54 file campione ... e validato con JSON Schema 2020-12").

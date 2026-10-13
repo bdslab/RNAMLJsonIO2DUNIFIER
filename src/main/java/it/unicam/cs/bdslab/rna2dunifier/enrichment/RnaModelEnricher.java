@@ -44,7 +44,7 @@ import java.util.TreeSet;
  * <p>The enrichment relies on two sources of data:
  * <ul>
  *   <li>the WP5 fields some listeners now populate directly on {@link Pair}
- *       ({@link Pair#getResidue1()}, {@link Pair#getResidue2()}, {@link Pair#getOriginalLabel()});</li>
+ *       ({@link Pair#getResidue1()}, {@link Pair#getResidue2()});</li>
  *   <li>structure‑level {@code headerInfo} entries (e.g. FR3D's {@code "PDB ID"} and
  *       {@code "Chain ID"}), used to fill in any {@link ResidueId} fields the listener could
  *       not set per‑residue.</li>
@@ -159,7 +159,6 @@ public final class RnaModelEnricher {
                         .setSecondResidue(second)
                         .setCisTransOrientation(cisTransOf(pair.getType()))
                         .setNormalizedFamily(pair.getType())
-                        .setOriginalLabel(pair.getOriginalLabel())
                         .setFirstEdge(pair.getFirstEdge())
                         .setSecondEdge(pair.getSecondEdge())
                         .setStrandOrientation(pair.getStrandOrientation())

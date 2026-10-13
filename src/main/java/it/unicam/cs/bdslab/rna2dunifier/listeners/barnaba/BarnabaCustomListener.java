@@ -194,8 +194,10 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         // WP5 task #3 does not populate ResidueId.authAsymId for Barnaba, since this second
         // integer's semantics are unverified (always "_0" in the current samples) and it would
         // be a guess to treat it as a chain identifier.
-        // TODO WP4 (07/09): verificare semantica esatta del 2° intero di Barnaba prima di usarlo
-        // come possibile chain ID.
+        // The second integer (suffix "_0" in "A_1_0") is the Barnaba chain index: confirmed
+        // by the speaker (meeting on 07/09/2026), but not required for the current BeEM-based
+        // workflow. It is left unpopulated in ResidueId.authAsymId for this reason, not because
+        // of unknown semantics.
         Integer index = nucleotidePositionMap.get(pdbNumber);
         if (index == null) {
             logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);

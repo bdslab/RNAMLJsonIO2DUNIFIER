@@ -19,7 +19,7 @@ package it.unicam.cs.bdslab.rna2dunifier.models;
 /**
  * A base‑pair interaction between two residues, enriched with the metadata that
  * {@link Pair} cannot carry without breaking backward compatibility (residue identity,
- * cis/trans orientation as an explicit string, the tool's original interaction label).
+ * cis/trans orientation as an explicit string).
  *
  * <p><strong>WP4 task #10:</strong> {@link #getFirstEdge()}/{@link #getSecondEdge()} record
  * which Leontis‑Westhof edge each residue actually uses, preserving the association that
@@ -44,7 +44,6 @@ public final class BasePairInteraction extends Interaction {
     private final ResidueId secondResidue;
     private final String cisTransOrientation;
     private final BondType normalizedFamily;
-    private final String originalLabel;
     private final String firstEdge;
     private final String secondEdge;
     private final String strandOrientation;
@@ -56,7 +55,6 @@ public final class BasePairInteraction extends Interaction {
         this.secondResidue = builder.secondResidue;
         this.cisTransOrientation = builder.cisTransOrientation;
         this.normalizedFamily = builder.normalizedFamily;
-        this.originalLabel = builder.originalLabel;
         this.firstEdge = builder.firstEdge;
         this.secondEdge = builder.secondEdge;
         this.strandOrientation = builder.strandOrientation;
@@ -99,16 +97,6 @@ public final class BasePairInteraction extends Interaction {
      */
     public BondType getNormalizedFamily() {
         return normalizedFamily;
-    }
-
-    /**
-     * Returns the interaction label as reported verbatim by the source tool
-     * (e.g. x3dna‑DSSR's {@code "name"} field, such as {@code "WC"} or {@code "Wobble"}).
-     *
-     * @return the original label, or {@code null} if the source tool does not report one
-     */
-    public String getOriginalLabel() {
-        return originalLabel;
     }
 
     /**
@@ -170,7 +158,6 @@ public final class BasePairInteraction extends Interaction {
         private ResidueId secondResidue;
         private String cisTransOrientation;
         private BondType normalizedFamily;
-        private String originalLabel;
         private String firstEdge;
         private String secondEdge;
         private String strandOrientation;
@@ -228,17 +215,6 @@ public final class BasePairInteraction extends Interaction {
          */
         public Builder setNormalizedFamily(BondType normalizedFamily) {
             this.normalizedFamily = normalizedFamily;
-            return this;
-        }
-
-        /**
-         * Sets the tool's original interaction label.
-         *
-         * @param originalLabel the raw label reported by the source tool
-         * @return this builder
-         */
-        public Builder setOriginalLabel(String originalLabel) {
-            this.originalLabel = originalLabel;
             return this;
         }
 

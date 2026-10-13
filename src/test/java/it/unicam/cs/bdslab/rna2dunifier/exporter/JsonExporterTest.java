@@ -32,8 +32,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link JsonExporter} (Task 17), against the schema in
- * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.2.0).
+ * Tests for {@link JsonExporter} (Task 17, revised Task 19), against the schema in
+ * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.3.0).
  *
  * <p>{@link #threePairsSharingAResidue()} builds a small synthetic structure with two base
  * pairs and one stacking interaction sharing residues, specifically to exercise position
@@ -96,7 +96,7 @@ class JsonExporterTest {
     void threePairsSharingAResidue() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
-        assertEquals("0.2.0", root.get("schemaVersion").asText());
+        assertEquals("0.3.0", root.get("schemaVersion").asText());
 
         JsonNode structure = root.get("structure");
         assertEquals("1ABC", structure.get("pdbId").asText());
@@ -153,7 +153,7 @@ class JsonExporterTest {
 
         for (String key : new String[] {
             "firstResidue", "secondResidue", "normalizedFamily", "cisTransOrientation",
-            "firstEdge", "secondEdge", "strandOrientation", "saengerClassification", "originalLabel",
+            "firstEdge", "secondEdge", "strandOrientation", "saengerClassification",
         }) {
             assertTrue(bp.has(key), "missing key: " + key);
         }
@@ -163,7 +163,6 @@ class JsonExporterTest {
         assertTrue(bp.get("secondEdge").isNull());
         assertTrue(bp.get("strandOrientation").isNull());
         assertTrue(bp.get("saengerClassification").isNull());
-        assertTrue(bp.get("originalLabel").isNull());
     }
 
     @Test
@@ -220,6 +219,16 @@ class JsonExporterTest {
         }
         for (JsonNode st : root.get("stackings")) {
             assertFalse(st.has("interChain"));
+        }
+    }
+
+    @Test
+    @DisplayName("originalLabel is never written on basePairs[] (Task 19: the field was removed from the model)")
+    void originalLabelNeverPresent() throws Exception {
+        JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
+
+        for (JsonNode bp : root.get("basePairs")) {
+            assertFalse(bp.has("originalLabel"));
         }
     }
 

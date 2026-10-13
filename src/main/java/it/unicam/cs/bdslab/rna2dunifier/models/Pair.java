@@ -44,7 +44,6 @@ public final class Pair {
     // and existing behavior (e.g. bpnet's Set<Pair> deduplication) are unaffected.
     private ResidueId residue1;
     private ResidueId residue2;
-    private String originalLabel;
     private String firstEdge;
     private String secondEdge;
     private String strandOrientation;
@@ -172,16 +171,6 @@ public final class Pair {
      */
     public ResidueId getResidue2() {
         return residue2;
-    }
-
-    /**
-     * Returns the interaction label as reported verbatim by the source tool
-     * (e.g. x3dna‑DSSR's {@code "name"} field, such as {@code "WC"}).
-     *
-     * @return the original label, or {@code null} if the source tool does not report one
-     */
-    public String getOriginalLabel() {
-        return originalLabel;
     }
 
     /**
@@ -331,7 +320,6 @@ public final class Pair {
         private String nucleotide2;
         private ResidueId residue1;
         private ResidueId residue2;
-        private String originalLabel;
         private String firstEdge;
         private String secondEdge;
         private String strandOrientation;
@@ -416,17 +404,6 @@ public final class Pair {
         }
 
         /**
-         * Sets the tool's original interaction label (WP5 enrichment data).
-         *
-         * @param originalLabel the raw label reported by the source tool
-         * @return this builder
-         */
-        public Builder setOriginalLabel(String originalLabel) {
-            this.originalLabel = originalLabel;
-            return this;
-        }
-
-        /**
          * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the residue at
          * {@code pos1} (WP4 task #10).
          *
@@ -496,7 +473,6 @@ public final class Pair {
             Pair pair = new Pair(pos1, pos2, nucleotide1, nucleotide2, type);
             pair.residue1 = this.residue1;
             pair.residue2 = this.residue2;
-            pair.originalLabel = this.originalLabel;
             pair.firstEdge = this.firstEdge;
             pair.secondEdge = this.secondEdge;
             pair.strandOrientation = this.strandOrientation;

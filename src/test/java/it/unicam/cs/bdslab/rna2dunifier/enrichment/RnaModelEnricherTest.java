@@ -129,22 +129,6 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("x3dna originalLabel is propagated from the pair's raw 'name' field")
-    void x3dnaOriginalLabelPropagated() throws Exception {
-        ExtendedRNASecondaryStructure structure = parseX3dnaSample();
-
-        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
-
-        List<BasePairInteraction> wc = enriched
-            .getBasePairInteractions()
-            .stream()
-            .filter(bp -> bp.getNormalizedFamily() == BondType.LEONTIS_WESTHOF_cWW)
-            .toList();
-        assertFalse(wc.isEmpty());
-        assertTrue(wc.stream().allMatch(bp -> "WC".equals(bp.getOriginalLabel())));
-    }
-
-    @Test
     @DisplayName("cisTransOrientation is derived from the normalized Leontis-Westhof family")
     void cisTransOrientationDerived() throws Exception {
         ExtendedRNASecondaryStructure structure = parseX3dnaSample();

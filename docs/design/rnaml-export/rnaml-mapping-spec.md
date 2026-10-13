@@ -22,7 +22,7 @@ Questa versione (0.2.0) sostituisce integralmente la proposta 0.1.0 (Task 15): d
 | DTD non reperibile; ogni elemento marcato `[W]`/`[F]`/`[H]` | **DTD reale, trascritto per intero** (§10). Tutti i nomi, l'annidamento e la cardinalità sono noti; restano ipotesi solo le scelte di *mapping* non dettate dal DTD (es. §5.4, M5) |
 | `version="1.0"` | **`version="1.1"`**: l'unico valore ammesso dall'enumerazione `(1.1)` del DTD |
 | Una `molecule` per `authAsymId` (M1) | **Una sola `molecule` per documento**: coerente con la promozione di `authAsymId`/`modelId`/`provenance` a `structure` nel JSON (Task 17) — un documento è già "un tool su una struttura", non su una catena |
-| `strandOrientation`/Saenger/topologia/`originalLabel`/catena/`insertionCode` nel `comment` strutturato (`RNA2DUnifier:{json}`) | **Meccanismo di estensione respinto dai relatori**: "nell'rnaml che generiamo ci mettiamo solo quello che può stare nell'RNAML per retrocompatibilità". `strandOrientation` risulta uno **slot nativo confermato** (`<strand-orientation>`) e viene scritto come elemento reale; Saenger, topologia, `originalLabel`, lettera di catena e `insertionCode` **non hanno alcuno slot nativo** nel DTD reale e quindi **non vengono scritti da nessuna parte**: restano solo nel JSON (§6) |
+| `strandOrientation`/Saenger/topologia/`originalLabel`/catena/`insertionCode` nel `comment` strutturato (`RNA2DUnifier:{json}`) | **Meccanismo di estensione respinto dai relatori**: "nell'rnaml che generiamo ci mettiamo solo quello che può stare nell'RNAML per retrocompatibilità". `strandOrientation` risulta uno **slot nativo confermato** (`<strand-orientation>`) e viene scritto come elemento reale; Saenger, topologia, lettera di catena e `insertionCode` **non hanno alcuno slot nativo** nel DTD reale e quindi **non vengono scritti da nessuna parte**: restano solo nel JSON (§6). `originalLabel` era nella stessa situazione a questa data; dal Task #19 è stato rimosso dal modello e non esiste più nemmeno lì (§6) |
 | `base-triple` con tre `base-id` | **Le triple sono escluse dall'export RNAML** (decisione dei relatori): nessun `base-triple` viene mai scritto. Il DTD reale, comunque, le avrebbe modellate diversamente da come ipotizzato (raggruppamento di `base-pair`, non tre `base-id` diretti) — irrilevante ora che non si scrivono |
 | `database-entry` ipotizzato `(database, id)` | **`(database, entry, path?)`** per il DTD reale: il codice PDB va in `<entry>`, non in un attributo `id` (quello è l'identificatore XML dell'elemento, `#REQUIRED`) |
 | `analysis`/`database-entry` senza attributo `id` | Entrambi richiedono un **attributo `id` (XML `ID`) obbligatorio**: assegnato (`an1`, `db1`) e collegato dalla `molecule` tramite `analysis-ids`/`database-ids` (M10) |
@@ -141,7 +141,8 @@ Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/jso
 | `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.103 coppie reali: 3.746 ricostruibili esattamente, 357 senza edge/orientamento e tutte `unknown`, 0 eccezioni |
 | `strandOrientation` | `strand-orientation` | **slot nativo confermato** (§0, M7): scritto verbatim quando riportato (solo mc-annotate), omesso altrimenti |
 | `saengerClassification` | **non scritta** | nessuno slot nativo nel DTD reale (il testo del paper citava "overall base pair geometry", ma nessun elemento del DTD lo rappresenta); niente più `comment` (M3). Resta solo nel JSON |
-| `originalLabel` | **non scritta** | nessuno slot nativo; niente più `comment` (M3). Resta solo nel JSON (solo x3dna) |
+
+`originalLabel` non compare più in questa tabella: rimosso dal modello Java nel Task #19, prima ancora di arrivare a questo exporter (non era mai stato scritto qui: nessuno slot nativo). Vedi [`json-schema-spec.md`](../json-export/json-schema-spec.md), D11.
 
 `interChain` non compare in questa tabella: è stato rimosso dal modello Java nel Task 16, prima ancora di arrivare a questo exporter.
 
@@ -170,11 +171,12 @@ Conseguenza diretta di M3 (nessun meccanismo di estensione): questi campi del mo
 |---|---|
 | `saengerClassification` | nessun elemento del DTD lo rappresenta (§5.3) |
 | `topology` (stacking) | concetto RNAPDBee, posteriore al DTD 2002 (§5.4) |
-| `originalLabel` | nessun elemento del DTD lo rappresenta (§5.3) |
 | `authAsymId` (lettera di catena) | il DTD non ha un elemento/attributo per la lettera di catena distinto dall'`id` numerico/simbolico di `molecule`; confermato anche dal writer reale di RNAView, che non la scrive (§1.2) |
 | `insertionCode` | lo slot apparentemente più vicino (`base/insertion`) appartiene alla sezione di struttura 3D con coordinate, fuori scopo qui (§5.6) |
 | `headerInfo` (mappa verbatim) | nessuno slot per una mappa chiave-valore arbitraria |
 | `confirmedByTool`, `derivedFromPairs`, e le triple stesse | **esclusione decisa dai relatori** (M9), non solo mancanza di slot |
+
+`originalLabel` non compare più in questa tabella: non è un campo "solo JSON", è stato **rimosso del tutto** dal modello (Task #19, decisione del relatore 07/10/2026) — non esiste più nemmeno nel JSON.
 
 ---
 
@@ -197,7 +199,7 @@ Come leggerli accanto al JSON — la stessa coppia (1,25) dell'esempio x3dna:
 | `firstEdge: "W"`, `secondEdge: "W"` | `edge-5p` = `W`, `edge-3p` = `W` |
 | `cisTransOrientation: "cis"` | `bond-orientation` = `c` |
 | `normalizedFamily: "cWW"` | *(non scritta: da `c` + `W`,`W` → `cWW`)* |
-| `saengerClassification: "19-XIX"`, `originalLabel: "WC"` | *(non scritte: nessuno slot nativo — §6)* |
+| `saengerClassification: "19-XIX"` | *(non scritta: nessuno slot nativo — §6)* |
 | provenienza del documento | `<analysis>` unico, collegato a `molecule` via `analysis-ids` |
 
 ---
@@ -209,7 +211,7 @@ A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal re
 | Verifica | Dove | Esito |
 |---|---|---|
 | XML ben formato, radice `<rnaml version="1.1">`, DOCTYPE presente | `RnamlExporterTest#wellFormedWithCorrectRootAndDoctype` | passa |
-| `saengerClassification`/`topology`/`originalLabel`/lettera di catena/`insertionCode` non compaiono mai nell'output (verificato con valori sentinella distintivi) | `RnamlExporterTest#fieldsWithoutNativeSlotNeverAppear` | passa |
+| `saengerClassification`/`topology`/lettera di catena/`insertionCode` non compaiono mai nell'output (verificato con valori sentinella distintivi) | `RnamlExporterTest#fieldsWithoutNativeSlotNeverAppear` | passa |
 | Nessun `base-triple` mai scritto | `RnamlExporterTest#noBaseTripleEverWritten` | passa |
 | Ogni attributo `id` è un Name XML valido | `RnamlExporterTest#everyIdAttributeIsAValidXmlName` | passa |
 | `base-pair`: riordino 5p/3p, edge che seguono il proprio residuo, `bond-orientation` c/t, `strand-orientation` solo se riportata | `RnamlExporterTest#basePairFieldsMapCorrectly` | passa |
