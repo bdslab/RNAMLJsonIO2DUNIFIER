@@ -54,7 +54,7 @@ import java.util.SortedMap;
 public class JsonExporter {
 
     /** Version of the JSON export schema this exporter produces (design doc §9 versioning). */
-    public static final String SCHEMA_VERSION = "0.2.0";
+    public static final String SCHEMA_VERSION = "0.3.0";
 
     private final ObjectMapper mapper;
     private final DefaultPrettyPrinter prettyPrinter;
@@ -190,7 +190,6 @@ public class JsonExporter {
             node.put("secondEdge", bp.getSecondEdge());
             node.put("strandOrientation", bp.getStrandOrientation());
             node.put("saengerClassification", bp.getSaengerClassification());
-            node.put("originalLabel", bp.getOriginalLabel());
             array.add(node);
         }
         return array;

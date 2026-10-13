@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:rna2dunifier:schema:structure:0.2.0",
-  "title": "RNA2DUnifier unified RNA structure (0.2.0)",
-  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter (Task 17). Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
+  "$id": "urn:rna2dunifier:schema:structure:0.3.0",
+  "title": "RNA2DUnifier unified RNA structure (0.3.0)",
+  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter (Task 17, revised Task 19). Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "structure", "residues", "basePairs", "stackings", "baseTriples"],
   "properties": {
     "schemaVersion": {
       "description": "Version of this schema; bumped on any change to the set of keys or to their types.",
-      "const": "0.2.0"
+      "const": "0.3.0"
     },
     "structure": { "$ref": "#/$defs/structure" },
     "residues": {
@@ -127,8 +127,7 @@
         "firstEdge",
         "secondEdge",
         "strandOrientation",
-        "saengerClassification",
-        "originalLabel"
+        "saengerClassification"
       ],
       "properties": {
         "firstResidue": { "$ref": "#/$defs/position" },
@@ -149,10 +148,6 @@
         },
         "saengerClassification": {
           "description": "Saenger class verbatim in each tool's own format (RNAview/mc-annotate 'XIX', RNAview also '!(b_s)'; x3dna-DSSR '19-XIX'); the tools' own 'not applicable' markers ('n/a', '--') are null. Never derived from the Leontis-Westhof family.",
-          "type": ["string", "null"]
-        },
-        "originalLabel": {
-          "description": "Interaction name verbatim from the tool. Only x3dna-DSSR reports it (e.g. 'WC', 'Wobble', 'Hoogsteen'); see SPEC open question Q2 about its '--' placeholder.",
           "type": ["string", "null"]
         }
       },

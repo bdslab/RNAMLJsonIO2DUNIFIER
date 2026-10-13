@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.2.0",
+  "schemaVersion": "0.3.0",
   "structure": {
     "pdbId": null,
     "sequence": "GGGCUGUUUUUCUCGCUGACUUUCAGCCCCAAACAAAAAAGUCAGCA",
@@ -287,8 +287,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 2,
@@ -298,8 +297,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 2,
@@ -309,8 +307,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 3,
@@ -320,8 +317,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 4,
@@ -331,8 +327,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 5,
@@ -342,8 +337,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 5,
@@ -353,8 +347,7 @@
       "firstEdge": "W",
       "secondEdge": "H",
       "strandOrientation": "parallel",
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 6,
@@ -364,8 +357,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 6,
@@ -375,8 +367,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 6,
@@ -386,8 +377,7 @@
       "firstEdge": "S",
       "secondEdge": "W",
       "strandOrientation": "parallel",
-      "saengerClassification": "X",
-      "originalLabel": null
+      "saengerClassification": "X"
     },
     {
       "firstResidue": 7,
@@ -397,8 +387,7 @@
       "firstEdge": "W",
       "secondEdge": "H",
       "strandOrientation": "parallel",
-      "saengerClassification": "XXIII",
-      "originalLabel": null
+      "saengerClassification": "XXIII"
     },
     {
       "firstResidue": 8,
@@ -408,8 +397,7 @@
       "firstEdge": "W",
       "secondEdge": "H",
       "strandOrientation": "parallel",
-      "saengerClassification": "XXIII",
-      "originalLabel": null
+      "saengerClassification": "XXIII"
     },
     {
       "firstResidue": 9,
@@ -419,8 +407,7 @@
       "firstEdge": "W",
       "secondEdge": "H",
       "strandOrientation": "parallel",
-      "saengerClassification": "XXIII",
-      "originalLabel": null
+      "saengerClassification": "XXIII"
     },
     {
       "firstResidue": 10,
@@ -430,8 +417,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "parallel",
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 10,
@@ -441,8 +427,7 @@
       "firstEdge": "W",
       "secondEdge": "H",
       "strandOrientation": "parallel",
-      "saengerClassification": "XXIII",
-      "originalLabel": null
+      "saengerClassification": "XXIII"
     },
     {
       "firstResidue": 11,
@@ -452,8 +437,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 12,
@@ -463,8 +447,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 12,
@@ -474,8 +457,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 13,
@@ -485,8 +467,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 15,
@@ -496,8 +477,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 16,
@@ -507,8 +487,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 17,
@@ -518,8 +497,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 18,
@@ -529,8 +507,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 19,
@@ -540,8 +517,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 20,
@@ -551,8 +527,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XIX",
-      "originalLabel": null
+      "saengerClassification": "XIX"
     },
     {
       "firstResidue": 21,
@@ -562,8 +537,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 22,
@@ -573,8 +547,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 23,
@@ -584,8 +557,7 @@
       "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": "antiparallel",
-      "saengerClassification": "XX",
-      "originalLabel": null
+      "saengerClassification": "XX"
     },
     {
       "firstResidue": 31,
@@ -595,8 +567,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     },
     {
       "firstResidue": 35,
@@ -606,8 +577,7 @@
       "firstEdge": null,
       "secondEdge": null,
       "strandOrientation": null,
-      "saengerClassification": null,
-      "originalLabel": null
+      "saengerClassification": null
     }
   ],
   "stackings": [

@@ -50,9 +50,9 @@ import org.w3c.dom.Element;
  * itself was removed from the model in Task 16). The exporter only writes to element/attribute
  * slots that exist in the real DTD: there is no extension mechanism (the relators rejected the
  * structured-{@code comment} proposal from the 0.1.0 design), so {@code saengerClassification},
- * stacking {@code topology}, {@code originalLabel}, the chain letter ({@code authAsymId}), and
- * {@code insertionCode} have no RNAML representation and are simply not written — they remain
- * JSON-only (see the mapping spec, §5.7, for the full list and rationale). Base triples are
+ * stacking {@code topology}, the chain letter ({@code authAsymId}), and {@code insertionCode}
+ * have no RNAML representation and are simply not written — they remain JSON-only (see the
+ * mapping spec, §5.7, for the full list and rationale). Base triples are
  * excluded entirely (relator decision), so {@link EnrichedRNASecondaryStructure#getBaseTripleInteractions()}
  * is not read by this class at all.
  *

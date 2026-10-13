@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| **Stato** | **Implementato** — `JsonExporter` (Task 17), su schema approvato dal relatore dopo revisione della proposta 0.1.0 |
-| **Versione schema** | `0.2.0` |
-| **Data** | 2026-10-02 |
-| **Base** | `dev` @ `e68a603` (WP5 #1-#8, WP4 #9-#13, Task #16 rimozione `interChain` tutti integrati) |
+| **Stato** | **Implementato** — `JsonExporter` (Task 17), su schema approvato dal relatore dopo revisione della proposta 0.1.0; rimozione di `originalLabel` (Task 19) |
+| **Versione schema** | `0.3.0` |
+| **Data** | 2026-10-13 |
+| **Base** | `dev` @ `5aad7cd` (WP5 #1-#8, WP4 #9-#13, Task #16 rimozione `interChain`, Task #17 `JsonExporter`, Task #18 `RnamlExporter` tutti integrati) |
 | **File collegati** | [`rna2dunifier-structure.schema.json`](rna2dunifier-structure.schema.json) (JSON Schema 2020-12), [`JsonExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporter.java), [esempio mc-annotate](examples/1YMO_A.mcannotate.example.json), [esempio x3dna-DSSR](examples/1YMO_A.x3dna.example.json), test: [`JsonExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterTest.java), [`JsonExporterSchemaValidationTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterSchemaValidationTest.java) |
 
 Questo documento è il riferimento principale; lo JSON Schema ne è la trascrizione formale, `JsonExporter` ne è l'implementazione e gli esempi ne sono l'illustrazione. Se divergono, prevale questo documento.
 
-Questa versione (0.2.0) recepisce le decisioni prese dal relatore dopo la revisione della proposta 0.1.0 (§1) e descrive l'exporter realmente implementato, non più una proposta.
+Questa versione (0.3.0) recepisce le decisioni prese dal relatore dopo la revisione della proposta 0.1.0 (§1), più la rimozione di `originalLabel` decisa in riunione il 07/10/2026 (Task #19, D11), e descrive l'exporter realmente implementato, non più una proposta.
 
 ---
 
@@ -28,8 +28,9 @@ Questa versione (0.2.0) recepisce le decisioni prese dal relatore dopo la revisi
 | D8 | L'exporter è una **proiezione pura**: nessun valore viene calcolato, mappato o normalizzato in fase di export | le regole di fedeltà stanno nei listener/enricher, non in un terzo posto (§3.4) |
 | D9 | Unica eccezione D8: `sequence` vuota (`""`) nel modello → `null` in JSON | `""` nel modello significa "non disponibile"; non va mai ricostruita (a differenza del BPSEQ, che riempie con `N`) |
 | D10 | Risoluzione di `position` per riferimento (`IdentityHashMap`), non per uguaglianza di valore | `ResidueId` non definisce `equals()`/`hashCode()`; `RnaModelEnricher` ora riusa la stessa istanza per ogni posizione invece di ricalcolarla ad ogni occorrenza (vedi §6.1) — scelto al posto di aggiungere `equals()`/`hashCode()` al modello |
+| D11 | `originalLabel` **rimosso del tutto** dal modello Java e da entrambi i formati di export | **decisione del relatore (07/10/2026, Task #19)**: valorizzato solo da x3dna-DSSR (`"WC"`, `"Wobble"`, `"Hoogsteen"`…, spesso comunque `null`), sempre `null` per gli altri 6 tool su 7: non giustifica la complessità di mantenerlo. Non era mai stato scritto in RNAML (nessuno slot nativo, §6 del design RNAML); qui sparisce anche dal JSON e dal modello a monte |
 
-Le decisioni D4-D7 chiudono i punti **Q3** e l'assetto di `baseTriples[]`/`interChain` già discussi in [`../open-questions.md`](../open-questions.md). Restano aperti, non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis), **Q2** (segnaposto dei tool tenuti verbatim), **Q4** (duplicazione `header`/formato `pdbId`), **Q5** (confermato, invariato) — vedi quel documento.
+Le decisioni D4-D7 chiudono i punti **Q3** e l'assetto di `baseTriples[]`/`interChain` già discussi in [`../open-questions.md`](../open-questions.md); D11 chiude la parte di **Q2** relativa a `originalLabel` (l'altra parte, l'`insertionCode` di bpnet, resta aperta — non toccata da questo task). Restano aperti, non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis), **Q2** (per la parte residua: `insertionCode = "?"` di bpnet), **Q4** (duplicazione `header`/formato `pdbId`), **Q5** (confermato, invariato) — vedi quel documento.
 
 ---
 
@@ -57,13 +58,14 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 | `type` | `BondType` | effettivamente non null | originale | `normalizedFamily` (o `stackings[]` se `STACKING`) |
 | `nucleotide1`, `nucleotide2` | `String` | null | originale | **non esportati**: assorbiti da `residues[].residueName` (grezzo) e `structure.sequence` (normalizzata) |
 | `residue1`, `residue2` | `ResidueId` | null | WP5 #3/#5 | tabella `residues` |
-| `originalLabel` | `String` | null | WP5 #1 | `basePairs[].originalLabel` |
 | `firstEdge`, `secondEdge` | `String` | null | WP4 #10 | `basePairs[].firstEdge/secondEdge` |
 | `strandOrientation` | `String` | null | WP4 #11 | `basePairs[].strandOrientation` |
 | `saengerClassification` | `String` | null | WP4 #12 | `basePairs[].saengerClassification` |
 | `stackingTopology` | `String` | null | WP4 #13 | `stackings[].topology` |
 
 `BondType` — 14 valori: `UNKNOWN` (`"unknown"`), `STACKING` (`"stacking"`) e le 12 famiglie Leontis-Westhof `cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS`. In JSON si usa `getInfo()`; `STACKING` non compare mai in `basePairs` (quelle interazioni vanno in `stackings`).
+
+`originalLabel` (valorizzato solo da x3dna-DSSR, dal campo grezzo `"name"`) è stato **rimosso del tutto** dal Task #19 (D11): non esiste più né su `Pair` né altrove nel modello.
 
 ### 2.3 `ResidueId` (tutti i campi nullable nel tipo)
 
@@ -90,7 +92,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 | `BasePairInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null | WP5 #1 |
 | | `cisTransOrientation` | `String` | null se `unknown` (derivato da `normalizedFamily`) | WP5 #1 |
 | | `normalizedFamily` | `BondType` | effettivamente non null | WP5 #1 |
-| | `originalLabel`, `firstEdge`, `secondEdge`, `strandOrientation`, `saengerClassification` | `String` | null | WP5 #1, WP4 #10-#12 |
+| | `firstEdge`, `secondEdge`, `strandOrientation`, `saengerClassification` | `String` | null | WP5 #1, WP4 #10-#12 |
 | `StackingInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null | WP5 #2 |
 | | `topology` | `String` | null | WP4 #13 |
 | `BaseTripleInteraction` | `residues` | `List<ResidueId>` | esattamente 3 | WP5 #8 |
@@ -125,7 +127,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 |---|---|
 | Documenti più lunghi | Costo reale ma modesto in assoluto (atteso minore ora che `modelId`/`authAsymId`/`provenance` non sono più ripetuti su ogni residuo/interazione, D4); lo si paga per i vantaggi 1-3. |
 | RNAML/XML omette gli elementi opzionali | Vero, ma è un altro formato con altra semantica di "assente"; l'exporter RNAML ha la sua convenzione (vedi [`rnaml-mapping-spec.md`](../rnaml-export/rnaml-mapping-spec.md) §3). Non è un motivo per imporla a JSON. |
-| `null` e `false`/`0` si confondono | Non in questo schema: i due booleani di `baseTriples` non sono più esportati (D6); non resta alcun campo booleano tri-stato nello schema 0.2.0 (`interChain` è stato rimosso, D7). |
+| `null` e `false`/`0` si confondono | Non in questo schema: i due booleani di `baseTriples` non sono più esportati (D6); non resta alcun campo booleano tri-stato (`interChain` è stato rimosso, D7). |
 
 ### 3.4 Regole che ne discendono
 
@@ -144,12 +146,11 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ```
 {
-  "schemaVersion": "0.2.0",
+  "schemaVersion": "0.3.0",
   "structure":   { pdbId, sequence, header{}, modelId, authAsymId, provenance{} },
   "residues":    [ { position, authSeqId, insertionCode, residueName } ],
   "basePairs":   [ { firstResidue, secondResidue, normalizedFamily, cisTransOrientation,
-                     firstEdge, secondEdge, strandOrientation, saengerClassification,
-                     originalLabel } ],
+                     firstEdge, secondEdge, strandOrientation, saengerClassification } ],
   "stackings":   [ { firstResidue, secondResidue, topology } ],
   "baseTriples": [ { residues[3] } ]
 }
@@ -171,7 +172,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 
 | Campo | Tipo | Null? | Descrizione |
 |---|---|---|---|
-| `schemaVersion` | string (const `"0.2.0"`) | no | versione dello schema |
+| `schemaVersion` | string (const `"0.3.0"`) | no | versione dello schema |
 | `structure` | object | no | vedi 5.2 |
 | `residues` | array | no (può essere `[]`) | tabella residui, ordinata per `position` crescente, `position` unici |
 | `basePairs` | array | no | interazioni non-stacking, nell'ordine prodotto dal parser |
@@ -210,9 +211,8 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | `firstEdge`, `secondEdge` | enum `W`/`H`/`S` | sì | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | edge grezzo per residuo, **non** riordinato (WP4 #10). `null` se il token del tool non è W/H/S (es. mc-annotate `Bs/Bh`) |
 | `strandOrientation` | enum `parallel`/`antiparallel` | sì | — | — | — | ✓ | — | — | — | solo mc-annotate |
 | `saengerClassification` | string | sì | — | ✓ | — | ✓ | — | — | ✓ | verbatim nel formato del tool: V/M `"XIX"` (V anche `"!(b_s)"`, `"!1H(b_b)"`); X `"19-XIX"`. `n/a` (V) e `--` (X) → `null`. Mai derivato da Leontis-Westhof |
-| `originalLabel` | string | sì | — | — | — | — | — | — | ✓ | solo x3dna (`"WC"`, `"Wobble"`, `"Hoogsteen"`…); vedi `"--"` in Q2 |
 
-`interChain` (D7) e `provenance` (D4) **non** compaiono più qui: il primo è stato rimosso dal modello (Task #16), il secondo è in `structure` (5.2).
+`interChain` (D7) e `provenance` (D4) **non** compaiono più qui: il primo è stato rimosso dal modello (Task #16), il secondo è in `structure` (5.2). `originalLabel` **non esiste più da nessuna parte** (D11, Task #19): non è stato spostato, è stato eliminato dal modello.
 
 ### 5.5 `stackings[]`
 
@@ -298,6 +298,7 @@ A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal re
 | Risoluzione di `position` per residui condivisi fra più interazioni | `JsonExporterTest#threePairsSharingAResidue` | passa |
 | `""` → `null` per `structure.sequence` | `JsonExporterTest#emptySequenceBecomesNull` | passa |
 | `structure.provenance` presente anche a zero interazioni | `JsonExporterTest#documentProvenancePresentEvenWithoutAnyInteraction` | passa |
+| `originalLabel` assente ovunque (Task #19) | `JsonExporterTest#originalLabelNeverPresent` | passa |
 | Documento esportato valido contro lo schema 2020-12, per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `JsonExporterSchemaValidationTest` (parametrizzato, `networknt/json-schema-validator` 1.5.9) | **54/54 validi** |
 
 Esecuzione dell'intera suite: `mvn test` → tutti i test passano (vedi commit).
@@ -310,12 +311,12 @@ I due esempi (`examples/1YMO_A.mcannotate.example.json`, `examples/1YMO_A.x3dna.
 
 ## 8. Punti aperti per la revisione
 
-I punti **Q3** (provenienza) e l'assetto di `baseTriples[]`/`interChain` sono stati decisi dal relatore e sono ora implementati (D4-D7, §1): non sono più aperti.
+I punti **Q3** (provenienza) e l'assetto di `baseTriples[]`/`interChain` sono stati decisi dal relatore e sono ora implementati (D4-D7, §1): non sono più aperti. La parte di **Q2** relativa a `originalLabel` è stata chiusa dal Task #19 (D11): il campo non esiste più, quindi non c'è più un segnaposto da uniformare.
 
 Restano aperti, non toccati da questo task — vedi [`../open-questions.md`](../open-questions.md) per il testo completo:
 
 - **Q1** — `authSeqId` non è il numero reale per FR3D, Barnaba, RNApolis (il più importante: riguarda la correttezza di un valore, non la forma del formato).
-- **Q2** — segnaposto dei tool (`insertionCode = "?"` per bpnet, `originalLabel = "--"` per x3dna) conservati verbatim, in modo incoerente con la regola già applicata a Saenger.
+- **Q2** — per la parte residua: `insertionCode = "?"` per bpnet, conservato verbatim in modo incoerente con la regola già applicata a Saenger (la parte relativa a `originalLabel = "--"` di x3dna è chiusa, D11: il campo non esiste più).
 - **Q4** — duplicazione fra `header` e i campi promossi; formato di `pdbId` non omogeneo fra tool.
 - **Q5** — `position` 1-based e tabella dei soli residui referenziati: confermato, invariato da questa revisione.
 
@@ -329,6 +330,6 @@ Restano aperti, non toccati da questo task — vedi [`../open-questions.md`](../
 
 ## 9. Evoluzione e collocazione dei file
 
-- **Versionamento**: `0.1.0` → `0.2.0` con questa revisione (chiavi rimosse/spostate: `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure` — cambio incompatibile, da qui il bump a `0.2.0` invece che a una `0.1.x`). Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
+- **Versionamento**: `0.1.0` → `0.2.0` (Task #17: chiavi rimosse/spostate — `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure`) → `0.3.0` (Task #19: `basePairs[].originalLabel` rimossa). Entrambi cambi incompatibili (rimozione/spostamento di chiavi), da qui i bump di minore anziché patch. Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
 - **Chiusura del vocabolario**: `strandOrientation` e `topology` sono enum chiusi perché la sorgente (grammatica mc-annotate) è chiusa. Se un altro tool ne riportasse uno con vocabolario diverso servirebbe un bump di versione, non un valore libero.
 - **Collocazione**: questi file stanno in `docs/design/json-export/` (cartella `docs/` alla radice, fuori da `src/` e quindi non impacchettata nel jar). Lo schema resta qui come storico della decisione; `src/main/resources/schema/` (impacchettamento nel jar, uso nei test di validazione a runtime) non è stato creato in questo task — `JsonExporterSchemaValidationTest` legge lo schema direttamente da `docs/` — e resta da valutare se farlo in un task successivo.

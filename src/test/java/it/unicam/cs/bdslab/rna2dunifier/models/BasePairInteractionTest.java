@@ -33,12 +33,10 @@ class BasePairInteractionTest {
         BasePairInteraction bp = new BasePairInteraction.Builder()
             .setNormalizedFamily(BondType.LEONTIS_WESTHOF_tWH)
             .setCisTransOrientation("trans")
-            .setOriginalLabel("Wobble")
             .build();
 
         assertEquals(BondType.LEONTIS_WESTHOF_tWH, bp.getNormalizedFamily());
         assertEquals("trans", bp.getCisTransOrientation());
-        assertEquals("Wobble", bp.getOriginalLabel());
     }
 
     @Test

@@ -47,17 +47,16 @@ import org.xml.sax.InputSource;
  *
  * <p>{@link #threePairsSharingAResidue()} mirrors {@code JsonExporterTest}'s fixture: two base
  * pairs and one stacking interaction sharing residues, to exercise position resolution in one
- * place; it also sets {@code saengerClassification}/{@code topology}/{@code originalLabel}/
- * {@code authAsymId}/{@code insertionCode} to distinctive sentinel values specifically to prove
- * none of them leak anywhere into the RNAML output (no native slot exists for any of them: the
- * relators rejected the structured-{@code comment} extension mechanism from the 0.1.0 design).
+ * place; it also sets {@code saengerClassification}/{@code topology}/{@code authAsymId}/
+ * {@code insertionCode} to distinctive sentinel values specifically to prove none of them leak
+ * anywhere into the RNAML output (no native slot exists for any of them: the relators rejected
+ * the structured-{@code comment} extension mechanism from the 0.1.0 design).
  */
 @DisplayName("RnamlExporter")
 class RnamlExporterTest {
 
     private static final String SAENGER_SENTINEL = "SAENGER-SENTINEL-XIX";
     private static final String TOPOLOGY_SENTINEL = "TOPOLOGY-SENTINEL-UPWARD";
-    private static final String ORIGINAL_LABEL_SENTINEL = "ORIGINAL-LABEL-SENTINEL-WC";
     private static final String CHAIN_SENTINEL = "CHAIN-SENTINEL-Z9";
     private static final String INSERTION_SENTINEL = "INSERTION-SENTINEL-IC";
 
@@ -111,7 +110,6 @@ class RnamlExporterTest {
             .setResidue2(c)
             .setFirstEdge("W")
             .setSecondEdge("H")
-            .setOriginalLabel(ORIGINAL_LABEL_SENTINEL)
             .build();
         Pair ac = new Pair.Builder()
             .setPos1(0)
@@ -166,13 +164,12 @@ class RnamlExporterTest {
     }
 
     @Test
-    @DisplayName("saengerClassification, topology, originalLabel, the chain letter, and insertionCode have no native slot: never written")
+    @DisplayName("saengerClassification, topology, the chain letter, and insertionCode have no native slot: never written")
     void fieldsWithoutNativeSlotNeverAppear() throws Exception {
         String xml = exporter.export(threeResidueStructure());
 
         assertFalse(xml.contains(SAENGER_SENTINEL), "saengerClassification must not appear anywhere");
         assertFalse(xml.contains(TOPOLOGY_SENTINEL), "stacking topology must not appear anywhere");
-        assertFalse(xml.contains(ORIGINAL_LABEL_SENTINEL), "originalLabel must not appear anywhere");
         assertFalse(xml.contains(CHAIN_SENTINEL), "the chain letter (authAsymId) must not appear anywhere");
         assertFalse(xml.contains(INSERTION_SENTINEL), "insertionCode must not appear anywhere");
     }

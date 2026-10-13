@@ -49,8 +49,6 @@ import org.slf4j.LoggerFactory;
  *       structure's header info under the key {@code "Tool Version"}.</li>
  *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
  *       structure's header info under the key {@code "PDB ID"} (WP5 task #6).</li>
- *   <li>Reading each pair's {@code "name"} field (the tool's own interaction label, e.g.
- *       {@code "WC"}) into {@link Pair#getOriginalLabel()}.</li>
  *   <li>Reading each pair's {@code "Saenger"} field (e.g. {@code "19-XIX"}), previously
  *       never read (WP4 task #12).</li>
  * </ul>
@@ -211,9 +209,6 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     // which BondType.fromString's canonicalisation alone would collapse.
                     String[] edges = BondType.extractRawEdges(val);
                     currentPairBuilder.setFirstEdge(edges[0]).setSecondEdge(edges[1]);
-                    break;
-                case "name":
-                    currentPairBuilder.setOriginalLabel(val);
                     break;
                 case "Saenger":
                     // WP4 task #12: DSSR's own "not applicable" marker is "--"; treated as
