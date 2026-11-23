@@ -93,7 +93,9 @@ public final class ResidueId {
      * in mmCIF terms, not {@code label_asym_id}).
      *
      * @return the chain identifier, or {@code null} if the tool's output format has no
-     *         dedicated chain token (Barnaba, RNApolis) or the value could not be parsed
+     *         dedicated chain token (RNApolis), if the token is not read (Barnaba: the second
+     *         integer of each residue is not read, see {@code BarnabaCustomListener}), or if
+     *         the value could not be parsed
      */
     public String getAuthAsymId() {
         return authAsymId;
