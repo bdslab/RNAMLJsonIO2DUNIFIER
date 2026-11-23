@@ -251,7 +251,7 @@ Più i punti del design JSON non toccati da questo task: **Q1** (`authSeqId` non
 
 ## 10. Appendice — il DTD RNAML reale (trascrizione integrale)
 
-Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile per questo task. Trascritto senza modifiche.
+Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile per questo task. Le dichiarazioni `<!ELEMENT>` e `<!ATTLIST>` sono trascritte per intero e confrontate con il PDF; i commenti sono in parte abbreviati o annotati per questo progetto (ad es. «Not used in this project»).
 
 ```dtd
 <!-- FORMAT ************************************************************ -->
@@ -597,6 +597,32 @@ Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile per ques
         analysis-ids    IDREFS  #IMPLIED
         database-ids    IDREFS  #IMPLIED>
 
+<!-- CONSENSUS MOLECULE: -->
+<!ELEMENT consensus-molecule (alignment-id, molecule)>
+<!ATTLIST consensus-molecule
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- ALIGNMENT: An alignment is defined explicitly by using a
+     numbering table. -->
+<!ELEMENT alignment (ali-sequence*)>
+<!ATTLIST alignment
+        id              ID      #REQUIRED
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
+<!-- ALI-SEQUENCE: A sequence description in the alignment -->
+<!ELEMENT ali-sequence (molecule-id, seq-data)>
+<!ATTLIST ali-sequence
+        comment         CDATA   #IMPLIED
+        reference-ids   IDREFS  #IMPLIED
+        analysis-ids    IDREFS  #IMPLIED
+        database-ids    IDREFS  #IMPLIED>
+
 <!-- INTERACTIONS represent chemical interactions between two molecules
      and is implemented as structural annotation of the corresponding
      structures. -->
@@ -684,7 +710,7 @@ Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile per ques
 <!ELEMENT prog-name    (#PCDATA)>                      <!-- type: string -->
 <!ELEMENT prog-version (#PCDATA)>                      <!-- type: string -->
 
-<!ELEMENT date (day?, month?, year?)>
+<!ELEMENT date (day?, month?, year)>
 <!ELEMENT day   (#PCDATA)>                             <!-- type: integer -->
 <!ELEMENT month (#PCDATA)>                             <!-- type: integer -->
 <!ELEMENT year  (#PCDATA)>                             <!-- type: integer -->
