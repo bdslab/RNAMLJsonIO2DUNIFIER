@@ -163,7 +163,7 @@ class EdgeTraceabilityTest {
     }
 
     @Test
-    @DisplayName("bpnet 2K95_A – real non-canonical 'S:WC' (authSeqId 24,37) preserves S->first, W->second")
+    @DisplayName("bpnet 2K95_A – real non-canonical 'S:WC' (authSeqId 116,173) preserves S->first, W->second")
     void bpnetNonCanonicalOrder() throws Exception {
         // Line "24 116 C ? A 37 173 A ? A S:WC BP 1.56".
         EnrichedRNASecondaryStructure enriched = parseAndEnrich(new BpnetParser(), ToolType.BPNET, "rna-output/bpnet/2K95_A.2K95_A.out");
@@ -173,12 +173,12 @@ class EdgeTraceabilityTest {
             .stream()
             .filter(
                 b ->
-                    Integer.valueOf(24).equals(b.getFirstResidue().getAuthSeqId()) &&
-                    Integer.valueOf(37).equals(b.getSecondResidue().getAuthSeqId())
+                    Integer.valueOf(116).equals(b.getFirstResidue().getAuthSeqId()) &&
+                    Integer.valueOf(173).equals(b.getSecondResidue().getAuthSeqId())
             )
             .findFirst()
             .orElse(null);
-        assertNotNull(bp, "Expected the authSeqId 24-37 pair");
+        assertNotNull(bp, "Expected the authSeqId 116-173 pair");
         assertEquals(BondType.LEONTIS_WESTHOF_cWS, bp.getNormalizedFamily(), "family should still canonicalise to cWS");
         assertEquals("S", bp.getFirstEdge(), "raw firstEdge should stay 'S', not reordered to 'W'");
         assertEquals("W", bp.getSecondEdge());

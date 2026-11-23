@@ -498,4 +498,69 @@ class BpnetParserTest {
         assertEquals(pair.getNucleotide1(), pair.getResidue1().getResidueName());
         assertEquals(pair.getNucleotide2(), pair.getResidue2().getResidueName());
     }
+
+    // -------------------------------------------------------------------------
+    // task #20: authSeqId = PDB residue number (2nd integer), not the serial number
+    // -------------------------------------------------------------------------
+
+    /** Returns the pair between the two zero-based positions, regardless of orientation. */
+    private Pair findPair(ExtendedRNASecondaryStructure s, int posA, int posB) {
+        return s
+            .getPairs()
+            .stream()
+            .filter(
+                p -> (p.getPos1() == posA && p.getPos2() == posB) || (p.getPos1() == posB && p.getPos2() == posA)
+            )
+            .findFirst()
+            .orElse(null);
+    }
+
+    /** authSeqId of the residue sitting at the given zero-based position within the pair. */
+    private int authSeqIdAt(Pair pair, int pos) {
+        return (pair.getPos1() == pos ? pair.getResidue1() : pair.getResidue2()).getAuthSeqId();
+    }
+
+    @Test
+    @DisplayName("2K95_A – pair (23,36): authSeqId are the PDB numbers 116 and 173, not serials 24 and 37")
+    void test2K95_A_authSeqIdDiffersFromSerial_23_36() throws Exception {
+        // Line: "24 116 C ? A 37 173 A ? A S:WC BP 1.56"
+        ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A.2K95_A.out"));
+        Pair pair = findPair(s, 23, 36);
+        assertNotNull(pair, "Expected pair (23,36)");
+        assertEquals(116, authSeqIdAt(pair, 23));
+        assertEquals(173, authSeqIdAt(pair, 36));
+    }
+
+    @Test
+    @DisplayName("2K95_A – pair (0,28): authSeqId are the PDB numbers 93 and 121, not serials 1 and 29")
+    void test2K95_A_authSeqIdDiffersFromSerial_0_28() throws Exception {
+        // Line: "1 93 G ? A 29 121 C ? A W:WC BP 0.21"
+        ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A.2K95_A.out"));
+        Pair pair = findPair(s, 0, 28);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertEquals(93, authSeqIdAt(pair, 0));
+        assertEquals(121, authSeqIdAt(pair, 28));
+    }
+
+    @Test
+    @DisplayName("4PLX_B – pair (60,50): authSeqId 64 and 51 (serial 61 -> PDB 64, serial 51 -> PDB 51)")
+    void test4PLX_B_authSeqIdDiffersFromSerial() throws Exception {
+        // Line: "61 64 A ? B 51 51 C ? B s:sC BP 1.10"
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B.4PLX_B.out"));
+        Pair pair = findPair(s, 60, 50);
+        assertNotNull(pair, "Expected pair (60,50)");
+        assertEquals(64, authSeqIdAt(pair, 60));
+        assertEquals(51, authSeqIdAt(pair, 50));
+    }
+
+    @Test
+    @DisplayName("1YMO_A – regression: serial == PDB number, so authSeqId == pos + 1 for every residue")
+    void test1YMO_A_authSeqIdEqualsPositionPlusOne() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.1YMO_A.out"));
+        assertFalse(s.getPairs().isEmpty());
+        for (Pair p : s.getPairs()) {
+            assertEquals(p.getPos1() + 1, p.getResidue1().getAuthSeqId(), "residue1 of " + p);
+            assertEquals(p.getPos2() + 1, p.getResidue2().getAuthSeqId(), "residue2 of " + p);
+        }
+    }
 }
