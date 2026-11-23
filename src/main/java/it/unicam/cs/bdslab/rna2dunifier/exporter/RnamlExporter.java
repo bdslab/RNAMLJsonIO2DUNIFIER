@@ -179,7 +179,12 @@ public class RnamlExporter {
         for (int position = 1; position <= length; position++) {
             if (position > 1) sb.append(' ');
             ResidueId residue = byPosition.get(position - 1);
-            sb.append(residue != null ? residue.getAuthSeqId() : "?");
+            Integer authSeqId = residue != null ? residue.getAuthSeqId() : null;
+            if (authSeqId == null) {
+                sb.append('?');
+            } else {
+                sb.append(authSeqId);
+            }
         }
         return sb.toString();
     }
