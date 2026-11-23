@@ -69,6 +69,9 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     /** Flag indicating whether the first nucleotide of the current pair has been set. */
     private boolean nt1Viewed = false;
 
+    /** Set when a residue of the current interaction line is missing from the sequence mapping: the pair is discarded. */
+    private boolean skipCurrentPair = false;
+
     /**
      * Returns the parsed RNA secondary structure.
      *
@@ -165,6 +168,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         AnnotationMapper.EdgeConversion conversion = AnnotationMapper.convert(ctx.ANNOTATION().getText());
         this.pairBuilder.setType(conversion.type()).setFirstEdge(conversion.firstEdge()).setSecondEdge(conversion.secondEdge());
         this.nt1Viewed = false;
+        this.skipCurrentPair = false;
     }
 
     /**
@@ -175,6 +179,9 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
      */
     @Override
     public void exitInteractionLine(BarnabaGrammarParser.InteractionLineContext ctx) {
+        if (skipCurrentPair) {
+            return;
+        }
         Pair pair = pairBuilder.build();
         if (!shouldSkipPair(pair)) {
             structureBuilder.addPair(pair);
@@ -201,6 +208,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         Integer index = nucleotidePositionMap.get(pdbNumber);
         if (index == null) {
             logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);
+            skipCurrentPair = true;
             return;
         }
         if (!nt1Viewed) {

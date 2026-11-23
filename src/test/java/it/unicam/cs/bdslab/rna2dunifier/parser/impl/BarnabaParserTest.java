@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -269,5 +271,56 @@ class BarnabaParserTest {
         assertEquals(5, s.getPairs().size());
         // The stacking file for 4PLX_A has 74 residues (uncommon skipped) – just check not empty.
         assertNotNull(s.getSequence());
+    }
+
+    // -------------------------------------------------------------------------
+    // task #21: a pair is discarded if one of its residues is not in the sequence
+    // -------------------------------------------------------------------------
+    private static final String SYNTHETIC_HEADER = "# sequence G_1_0-G_2_0-C_3_0-C_4_0-A_5_0-U_6_0\n";
+    private static final String SYNTHETIC_VALID_LINE = "A_5_0   U_6_0   WCc\n";
+
+    /** Parses an in-memory Barnaba file: the sequence comment, then the given interaction lines. */
+    private ExtendedRNASecondaryStructure parseSynthetic(String interactionLines) throws Exception {
+        String text = SYNTHETIC_HEADER + interactionLines;
+        return parser.parse(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private void assertOnlyValidPair(ExtendedRNASecondaryStructure s) {
+        assertEquals(1, s.getPairs().size(), "Only the valid pair must survive");
+        assertTrue(containsPair(s.getPairs(), 4, 5));
+        assertEquals(BondType.LEONTIS_WESTHOF_cWW, s.getPairs().getFirst().getType());
+        assertTrue(
+            s.getPairs().stream().noneMatch(p -> p.getPos1() == 0 || p.getPos2() == 0),
+            "No spurious pair involving position 0 is allowed"
+        );
+    }
+
+    @Test
+    @DisplayName("synthetic – all residues present: single pair (4,5) cWW")
+    void testSynthetic_allResiduesPresent() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSynthetic(SYNTHETIC_VALID_LINE);
+        assertEquals("GGCCAU", s.getSequence());
+        assertOnlyValidPair(s);
+    }
+
+    @Test
+    @DisplayName("synthetic – second residue missing from sequence: pair discarded")
+    void testSynthetic_secondResidueMissing() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSynthetic("G_2_0   A_9_0   WCc\n" + SYNTHETIC_VALID_LINE);
+        assertOnlyValidPair(s);
+    }
+
+    @Test
+    @DisplayName("synthetic – first residue missing from sequence: pair discarded")
+    void testSynthetic_firstResidueMissing() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSynthetic("A_9_0   C_3_0   WCc\n" + SYNTHETIC_VALID_LINE);
+        assertOnlyValidPair(s);
+    }
+
+    @Test
+    @DisplayName("synthetic – both residues missing from sequence: pair discarded")
+    void testSynthetic_bothResiduesMissing() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSynthetic("A_9_0   U_10_0   WCc\n" + SYNTHETIC_VALID_LINE);
+        assertOnlyValidPair(s);
     }
 }
