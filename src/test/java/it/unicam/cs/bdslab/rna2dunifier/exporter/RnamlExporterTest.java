@@ -19,6 +19,8 @@ package it.unicam.cs.bdslab.rna2dunifier.exporter;
 import static org.junit.jupiter.api.Assertions.*;
 
 import it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher;
+import it.unicam.cs.bdslab.rna2dunifier.models.AnalysisProvenance;
+import it.unicam.cs.bdslab.rna2dunifier.models.BasePairInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
@@ -28,6 +30,8 @@ import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -314,6 +318,40 @@ class RnamlExporterTest {
         assertEquals("1 2 ? 4 5", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
         assertEquals("GCNAU", text(doc, "//seq-data"));
         assertEquals("5", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
+    }
+
+    @Test
+    @DisplayName("a residue with a null authSeqId gets '?' in numbering-table, never the string 'null'")
+    void nullAuthSeqIdBecomesQuestionMark() throws Exception {
+        // Built by hand: RnaModelEnricher always fills authSeqId (fallback pos + 1), so it can
+        // never produce this input.
+        ResidueId a = new ResidueId.Builder().setAuthAsymId("A").setResidueName("G").build();
+        ResidueId b = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(2).setResidueName("C").build();
+        assertNull(a.getAuthSeqId());
+
+        AnalysisProvenance provenance = new AnalysisProvenance.Builder()
+            .setToolName("test-tool")
+            .setExecutionDate("2026-01-01T00:00:00Z")
+            .build();
+        BasePairInteraction bp = new BasePairInteraction.Builder()
+            .setProvenance(provenance)
+            .setFirstResidue(a)
+            .setSecondResidue(b)
+            .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
+            .setCisTransOrientation("cis")
+            .build();
+        EnrichedRNASecondaryStructure enriched = new EnrichedRNASecondaryStructure.Builder()
+            .setSource(new ExtendedRNASecondaryStructure.Builder().setSequence("GC").build())
+            .setBasePairInteractions(List.of(bp))
+            .setResidueByPosition(Map.of(0, a, 1, b))
+            .setProvenance(provenance)
+            .build();
+
+        String xml = exporter.export(enriched);
+        Document doc = parse(xml);
+        assertEquals("? 2", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
+        assertEquals("2", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
+        assertFalse(xml.contains("null"), "the string 'null' must never be written");
     }
 
     private String text(Document doc, String relativeXpath, Node context) throws Exception {
