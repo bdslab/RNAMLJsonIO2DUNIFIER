@@ -319,7 +319,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
      * <ul>
      *   <li>Standard: {@code "G2"} → base = {@code "G"}, position = {@code 2}</li>
      *   <li>Uncommon residue (long name): {@code "GTP1"} → base = {@code "N"} (normalised), position = {@code 1}</li>
-     *   <li>Slash format: {@code "A23/76"} → base = {@code "N"} (normalised), position = {@code 76}</li>
+     *   <li>Slash format: {@code "A23/76"} → base = {@code "A"} (alphabetic prefix of the part before the slash; normalised to {@code "N"} only if that prefix has more than one letter), position = {@code 76} (the part after the slash)</li>
      * </ul>
      * All identifiers are expected to be prefixed by a chain identifier and a dot,
      * e.g., {@code "A.G2"}. The dot and chain part are stripped before parsing.

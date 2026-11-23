@@ -36,8 +36,9 @@ import org.slf4j.LoggerFactory;
  *   <li>Comment lines containing sequence information, PDB file names,
  *       and skipping directives for uncommon residues</li>
  * </ul>
- * The listener reconstructs the complete RNA sequence (inserting 'N' for
- * skipped residues) and builds a list of base‑pair interactions with
+ * The listener rebuilds the RNA sequence from the "# sequence" comment (only the residues
+ * listed there are appended: residues that Barnaba skipped get no placeholder, so positions
+ * are ordinal over the listed residues) and builds a list of base‑pair interactions with
  * appropriate bond types.
  *
  * @author Francesco Palozzi
@@ -111,7 +112,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
      * Processes three types of comments:
      * <ul>
      *   <li>"Skipping" – increments the counter of uncommon residues</li>
-     *   <li>"sequence" – reconstructs the full RNA sequence, filling gaps with 'N'</li>
+     *   <li>"sequence" – rebuilds the RNA sequence from the listed residues (no placeholder is inserted for skipped residues)</li>
      *   <li>"PDB" – stores the PDB file name as header information</li>
      * </ul>
      *
@@ -197,14 +198,10 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     @Override
     public void enterResidueSpec(BarnabaGrammarParser.ResidueSpecContext ctx) {
         int pdbNumber = Integer.parseInt(ctx.INT().getFirst().getText());
-        // ctx.INT().get(1) (the "_0" suffix in e.g. "A_1_0") is intentionally left unread here:
-        // WP5 task #3 does not populate ResidueId.authAsymId for Barnaba, since this second
-        // integer's semantics are unverified (always "_0" in the current samples) and it would
-        // be a guess to treat it as a chain identifier.
-        // The second integer (suffix "_0" in "A_1_0") is the Barnaba chain index: confirmed
-        // by the speaker (meeting on 07/09/2026), but not required for the current BeEM-based
-        // workflow. It is left unpopulated in ResidueId.authAsymId for this reason, not because
-        // of unknown semantics.
+        // The second integer of a residue specification (the "_0" suffix in e.g. "A_1_0", ctx.INT(1))
+        // is intentionally not read. It is the Barnaba chain index (confirmed by the speaker in the
+        // meeting of 07/09/2026) and is not required by the current workflow; it is always "_0" in
+        // the current samples. ResidueId.authAsymId is therefore left unset for Barnaba.
         Integer index = nucleotidePositionMap.get(pdbNumber);
         if (index == null) {
             logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);
