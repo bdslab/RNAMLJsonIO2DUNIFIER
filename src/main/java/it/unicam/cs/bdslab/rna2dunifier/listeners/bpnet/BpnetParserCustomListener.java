@@ -129,7 +129,11 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
      */
     @Override
     public void enterPairs(BpnetGrammarParser.PairsContext ctx) {
+        // bpnet lines start with TWO integers: the progressive serial number of the residue in the
+        // file (INT(0), the dense index that drives the 0-based positions) and the residue number
+        // as in the PDB, i.e. the author sequence number (INT(1), used as authSeqId).
         currentPosition = Integer.parseInt(ctx.INT().getFirst().getText());
+        int currentAuthSeqId = Integer.parseInt(ctx.INT(1).getText());
         String currentNucleotideRaw = ctx.TEXT().getFirst().getText();
         currentNucleotide = currentNucleotideRaw.length() > 1 ? "N" : currentNucleotideRaw;
 
@@ -140,7 +144,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         String currentChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
         currentResidue = new ResidueId.Builder()
             .setAuthAsymId(currentChain)
-            .setAuthSeqId(currentPosition)
+            .setAuthSeqId(currentAuthSeqId)
             .setInsertionCode("?")
             .setResidueName(currentNucleotideRaw)
             .build();
@@ -162,7 +166,10 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     public void enterPair(BpnetGrammarParser.PairContext ctx) {
         String bond = ctx.BOND().getText();
         BondType type = getType(bond);
+        // Same two-integer layout as the header: serial number (INT(0), drives pos2) and
+        // PDB residue number (INT(1), the partner's authSeqId).
         int partnerPosition = Integer.parseInt(ctx.INT().getFirst().getText());
+        int partnerAuthSeqId = Integer.parseInt(ctx.INT(1).getText());
         if (type == null) {
             logger.warn("Bond type is null for pair {}‑{} (bond={})", currentPosition, partnerPosition, bond);
         }
@@ -180,7 +187,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         // WP5 task #5: same raw TEXT token already used, unmodified, as nucleotide2 below.
         ResidueId partnerResidue = new ResidueId.Builder()
             .setAuthAsymId(partnerChain)
-            .setAuthSeqId(partnerPosition)
+            .setAuthSeqId(partnerAuthSeqId)
             .setInsertionCode("?")
             .setResidueName(ctx.TEXT().getFirst().getText())
             .build();
