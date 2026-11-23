@@ -1,0 +1,12 @@
+# Fine riga: nel repository i file di testo sono sempre LF.
+# Nella copia di lavoro si applica la configurazione locale
+# (ad es. core.autocrlf=true su Windows).
+* text=auto
+
+# File binari: nessuna conversione.
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.jar binary
