@@ -160,6 +160,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     /**
      * Called when entering an {@code interactionLine} rule.
      * Creates a new {@link Pair.Builder} and sets its bond type from the annotation.
+     * Also resets the flag that marks the line's pair as to be discarded.
      *
      * @param ctx the parse tree context
      */
@@ -174,7 +175,9 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
 
     /**
      * Called when exiting an {@code interactionLine} rule.
-     * Adds the completed pair to the structure builder.
+     * Adds the completed pair to the structure builder, unless a residue of the line was not
+     * found in the sequence mapping (the pair is then discarded) or the pair is an adjacent
+     * stacking interaction (see {@code shouldSkipPair}).
      *
      * @param ctx the parse tree context
      */
