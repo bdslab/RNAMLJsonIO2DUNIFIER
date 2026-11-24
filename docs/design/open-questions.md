@@ -191,7 +191,7 @@ FR3D riporta `"1YMO_A"` nel campo `pdb_id`: è l'identificativo del file (con su
 ## D. Rilievi minori (nessuna decisione richiesta)
 
 - Il Javadoc di `ResidueId.getPdbId()` dice che solo FR3D lo riporta; dal WP5 #6 lo riporta anche x3dna (variante *full*). Da aggiornare in un commit a parte (questi task non toccano `src/main`).
-- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sugli exporter.
+- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sugli exporter. Risolto nel task #27 (Javadoc corretto: solo cWW).
 - Nessun campione contiene insieme `pdbId` e `toolVersion` per x3dna (sono in due varianti JSON diverse).
 - `interChain = true` non compare in nessun campione (vedi R8).
 

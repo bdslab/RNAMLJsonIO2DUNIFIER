@@ -323,7 +323,7 @@ Restano aperti, non toccati da questo task — vedi [`../open-questions.md`](../
 ### Altri rilievi (nessuna azione richiesta ora)
 
 - Il Javadoc di `ResidueId.getPdbId()` dice che solo FR3D lo riporta; dal WP5 #6 lo riporta anche x3dna (variante *full*). Da aggiornare in un commit a parte.
-- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sull'export (`canonical` non è esportato).
+- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sull'export (`canonical` non è esportato). Risolto nel task #27 (Javadoc corretto: solo cWW).
 - **Nessun campione multi-catena**: nessuno dei 54 file è multi-catena, quindi l'assunzione "`structure.modelId`/`authAsymId` uniformi" (§6.3, regola 5) non è esercitata da dati reali, solo dalla sua logica.
 
 ---

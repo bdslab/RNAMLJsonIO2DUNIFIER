@@ -39,7 +39,7 @@ public class ExtendedRNASecondaryStructure {
     /** List of all base pairs (including stacking and non‑canonical). */
     private List<Pair> pairs;
 
-    /** Subset of {@link #pairs} that are canonical (cWW or tWW). */
+    /** Subset of {@link #pairs} that are canonical (cWW only; see {@link BondType#isCanonical()}). */
     private List<Pair> canonical;
 
     /** Optional metadata (e.g., "PDB ID", "Chain ID", "strand_name"). */
@@ -98,7 +98,7 @@ public class ExtendedRNASecondaryStructure {
     }
 
     /**
-     * Returns the list of canonical base pairs (cWW or tWW).
+     * Returns the list of canonical base pairs (cWW only).
      *
      * @return the canonical pairs list
      */
@@ -190,7 +190,7 @@ public class ExtendedRNASecondaryStructure {
 
         /**
          * Adds a single pair to the structure. If the pair's type is canonical
-         * (cWW or tWW), it is also added to the canonical list.
+         * (cWW only, see {@link BondType#isCanonical()}), it is also added to the canonical list.
          *
          * @param pair the pair to add
          * @return this builder
