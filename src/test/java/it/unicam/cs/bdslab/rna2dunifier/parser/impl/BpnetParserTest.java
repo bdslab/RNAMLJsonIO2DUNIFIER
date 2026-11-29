@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.io.InputStream;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -453,7 +454,7 @@ class BpnetParserTest {
     // WP5 task #3: chain identifier, tool-reported residue number, insertion code
     // -------------------------------------------------------------------------
     @Test
-    @DisplayName("1YMO_A – first pair carries authAsymId, authSeqId and the fixed insertionCode '?'")
+    @DisplayName("1YMO_A – first pair carries authAsymId and authSeqId, insertionCode is null")
     void test1YMO_A_residueIdPopulated() throws Exception {
         // Line: "1 1 G ? A 29 29 C ? A W:WC BP 0.37" -> zero-based pair (0,28)
         ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.1YMO_A.out"));
@@ -470,8 +471,9 @@ class BpnetParserTest {
         assertEquals("A", pair.getResidue2().getAuthAsymId());
         assertEquals(1, pair.getResidue1().getAuthSeqId());
         assertEquals(29, pair.getResidue2().getAuthSeqId());
-        assertEquals("?", pair.getResidue1().getInsertionCode());
-        assertEquals("?", pair.getResidue2().getInsertionCode());
+        // The file has "?" in the insertion code column ("no insertion code"): not stored
+        assertNull(pair.getResidue1().getInsertionCode());
+        assertNull(pair.getResidue2().getInsertionCode());
     }
 
     // -------------------------------------------------------------------------
@@ -561,6 +563,56 @@ class BpnetParserTest {
         for (Pair p : s.getPairs()) {
             assertEquals(p.getPos1() + 1, p.getResidue1().getAuthSeqId(), "residue1 of " + p);
             assertEquals(p.getPos2() + 1, p.getResidue2().getAuthSeqId(), "residue2 of " + p);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // task #32: the "?" in the insertion code column is not stored (insertionCode == null)
+    // -------------------------------------------------------------------------
+
+    /** Every residue of every pair: insertionCode null, chain and number still set. */
+    private void assertNoInsertionCode(String resourceName, String expectedChain) throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource(resourceName));
+        assertFalse(s.getPairs().isEmpty(), resourceName);
+        for (Pair p : s.getPairs()) {
+            for (ResidueId r : new ResidueId[] { p.getResidue1(), p.getResidue2() }) {
+                assertNotNull(r, "residue of " + p);
+                assertNull(r.getInsertionCode(), "insertionCode of " + r);
+                assertNotNull(r.getAuthAsymId(), "authAsymId of " + r);
+                assertNotNull(r.getAuthSeqId(), "authSeqId of " + r);
+                if (expectedChain != null) {
+                    assertEquals(expectedChain, r.getAuthAsymId());
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("4PLX_B – no pair residue has an insertionCode; authAsymId 'B' and authSeqId still set")
+    void test4PLX_B_insertionCodeIsNull() throws Exception {
+        // In the file the chain column is "B" on every data line and the insertion column is "?"
+        assertNoInsertionCode("4PLX_B.4PLX_B.out", "B");
+    }
+
+    @Test
+    @DisplayName("4PLX_C – no pair residue has an insertionCode; authAsymId 'C' and authSeqId still set")
+    void test4PLX_C_insertionCodeIsNull() throws Exception {
+        assertNoInsertionCode("4PLX_C.4PLX_C.out", "C");
+    }
+
+    @Test
+    @DisplayName("all bpnet fixtures (1YMO_A, 2K95_A, 2M8K_A, 4PLX_A, 4PLX_B, 4PLX_C) – no residue of any pair has an insertionCode")
+    void allBpnetFixtures_noInsertionCode() throws Exception {
+        String[][] fixtures = {
+            { "1YMO_A.1YMO_A.out", "A" },
+            { "2K95_A.2K95_A.out", "A" },
+            { "2M8K_A.2M8K_A.out", "A" },
+            { "4PLX_A.4PLX_A.out", "A" },
+            { "4PLX_B.4PLX_B.out", "B" },
+            { "4PLX_C.4PLX_C.out", "C" },
+        };
+        for (String[] f : fixtures) {
+            assertNoInsertionCode(f[0], f[1]);
         }
     }
 }
