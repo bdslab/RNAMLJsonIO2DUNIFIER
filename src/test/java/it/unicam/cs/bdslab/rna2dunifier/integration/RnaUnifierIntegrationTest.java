@@ -18,7 +18,16 @@ package it.unicam.cs.bdslab.rna2dunifier.integration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import it.unicam.cs.bdslab.rna2dunifier.OutputFormat;
 import it.unicam.cs.bdslab.rna2dunifier.RnaUnifier;
+import it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher;
+import it.unicam.cs.bdslab.rna2dunifier.exporter.BpseqExporter;
+import it.unicam.cs.bdslab.rna2dunifier.exporter.JsonExporter;
+import it.unicam.cs.bdslab.rna2dunifier.exporter.RnamlExporter;
+import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
+import it.unicam.cs.bdslab.rna2dunifier.parser.ParserFactory;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.io.*;
 import java.net.URISyntaxException;
@@ -27,10 +36,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.text.ParseException;
 import java.util.List;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.w3c.dom.Document;
+import org.xml.sax.InputSource;
 
 /**
  * End-to-End integration test for {@link RnaUnifier}.
@@ -95,14 +108,14 @@ class RnaUnifierIntegrationTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  process(File, ToolType, boolean) – extended                       //
+    //  process(File, ToolType, OutputFormat) – BPSEQE                    //
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(File, BARNABA, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, BARNABA, BPSEQE) produce BPSEQ extended valid")
     void processBarnabaExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
-        String result = unifier.process(f, ToolType.BARNABA, true);
+        String result = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertFalse(result.isBlank());
@@ -111,10 +124,10 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, FR3D, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, FR3D, BPSEQE) produce BPSEQ extended valid")
     void processFr3dExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
-        String result = unifier.process(f, ToolType.FR3D, true);
+        String result = unifier.process(f, ToolType.FR3D, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
@@ -122,64 +135,64 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, RNAVIEW, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, RNAVIEW, BPSEQE) produce BPSEQ extended valid")
     void processRnaviewExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/rnaview/1YMO_A.pdb.out");
-        String result = unifier.process(f, ToolType.RNAVIEW, true);
+        String result = unifier.process(f, ToolType.RNAVIEW, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, MCANNOTATE, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, MCANNOTATE, BPSEQE) produce BPSEQ extended valid")
     void processMcAnnotateExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/mc-annotate/txt/1YMO_A.txt");
-        String result = unifier.process(f, ToolType.MCANNOTATE, true);
+        String result = unifier.process(f, ToolType.MCANNOTATE, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, BPNET, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, BPNET, BPSEQE) produce BPSEQ extended valid")
     void processBpnetExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/bpnet/1YMO_A.1YMO_A.out");
-        String result = unifier.process(f, ToolType.BPNET, true);
+        String result = unifier.process(f, ToolType.BPNET, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, RNAPOLIS, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, RNAPOLIS, BPSEQE) produce BPSEQ extended valid")
     void processRnapolisExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/rnapolis/1YMO_A.3db");
-        String result = unifier.process(f, ToolType.RNAPOLIS, true);
+        String result = unifier.process(f, ToolType.RNAPOLIS, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, X3DNA, extended=true) produce BPSEQ extended valid")
+    @DisplayName("process(File, X3DNA, BPSEQE) produce BPSEQ extended valid")
     void processX3dnaExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/x3dna-dssr/1YMO_A_dssr.json");
-        String result = unifier.process(f, ToolType.X3DNA, true);
+        String result = unifier.process(f, ToolType.X3DNA, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     // ------------------------------------------------------------------ //
-    //  process(File, ToolType, boolean) – canonical                      //
+    //  process(File, ToolType, OutputFormat) – BPSEQ                     //
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(File, BARNABA, extended=false) produce BPSEQ canonical withou header")
+    @DisplayName("process(File, BARNABA, BPSEQ) produce BPSEQ canonical withou header")
     void processBarnabaCanonical() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
-        String result = unifier.process(f, ToolType.BARNABA, false);
+        String result = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQ);
 
         assertNotNull(result);
         assertFalse(result.isBlank());
@@ -199,7 +212,7 @@ class RnaUnifierIntegrationTest {
     @DisplayName("process canonical: the positions are 1-based and positive")
     void canonicalPositionsOneBased() throws IOException, ParseException {
         File f = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
-        String result = unifier.process(f, ToolType.FR3D, false);
+        String result = unifier.process(f, ToolType.FR3D, OutputFormat.BPSEQ);
 
         result
             .lines()
@@ -215,34 +228,34 @@ class RnaUnifierIntegrationTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  process(File, boolean) – auto-detect                              //
+    //  process(File, OutputFormat) – auto-detect                         //
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(File, extended=true) with auto-detect on file RNAview")
+    @DisplayName("process(File, BPSEQE) with auto-detect on file RNAview")
     void processAutoDetectRnaview() throws IOException, ParseException {
         File f = resourceFile("rna-output/rnaview/1YMO_A.pdb.out");
-        String result = unifier.process(f, true);
+        String result = unifier.process(f, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, extended=true) with auto-detect on file FR3D JSON")
+    @DisplayName("process(File, BPSEQE) with auto-detect on file FR3D JSON")
     void processAutoDetectFr3d() throws IOException, ParseException {
         File f = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
-        String result = unifier.process(f, true);
+        String result = unifier.process(f, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
     }
 
     @Test
-    @DisplayName("process(File, extended=true) with auto-detect on file X3DNA JSON")
+    @DisplayName("process(File, BPSEQE) with auto-detect on file X3DNA JSON")
     void processAutoDetectX3dna() throws IOException, ParseException {
         File f = resourceFile("rna-output/x3dna-dssr/1YMO_A_dssr.json");
-        String result = unifier.process(f, true);
+        String result = unifier.process(f, OutputFormat.BPSEQE);
 
         assertNotNull(result);
         assertValidExtendedBpseqHeader(result);
@@ -258,7 +271,7 @@ class RnaUnifierIntegrationTest {
         File input = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
         File output = tempDir.resolve("output.ebpseq").toFile();
 
-        unifier.processToFile(input, ToolType.BARNABA, output, true);
+        unifier.processToFile(input, ToolType.BARNABA, output, OutputFormat.BPSEQE);
 
         assertTrue(output.exists(), "The output file should be created");
         assertTrue(output.length() > 0, "The output file should not be empty");
@@ -270,8 +283,8 @@ class RnaUnifierIntegrationTest {
         File input = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
         File output = tempDir.resolve("out.ebpseq").toFile();
 
-        String direct = unifier.process(input, ToolType.FR3D, true);
-        unifier.processToFile(input, ToolType.FR3D, output, true);
+        String direct = unifier.process(input, ToolType.FR3D, OutputFormat.BPSEQE);
+        unifier.processToFile(input, ToolType.FR3D, output, OutputFormat.BPSEQE);
         String fromFile = new String(java.nio.file.Files.readAllBytes(output.toPath()), StandardCharsets.UTF_8);
 
         assertEquals(direct, fromFile, "The written content on the file should be the same of the direct output");
@@ -283,7 +296,7 @@ class RnaUnifierIntegrationTest {
         File input = resourceFile("rna-output/rnaview/1YMO_A.pdb.out");
         File output = tempDir.resolve("auto.ebpseq").toFile();
 
-        unifier.processToFile(input, output, true);
+        unifier.processToFile(input, output, OutputFormat.BPSEQE);
 
         assertTrue(output.exists());
         String content = new String(java.nio.file.Files.readAllBytes(output.toPath()), StandardCharsets.UTF_8);
@@ -291,11 +304,11 @@ class RnaUnifierIntegrationTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  process(InputStream, ToolType, boolean)                            //
+    //  process(InputStream, ToolType, OutputFormat)                       //
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(InputStream, BARNABA, extended=true) produce BPSEQ valid")
+    @DisplayName("process(InputStream, BARNABA, BPSEQE) produce BPSEQ valid")
     void processInputStream() throws IOException, ParseException {
         try (
             InputStream is = getClass()
@@ -303,7 +316,7 @@ class RnaUnifierIntegrationTest {
                 .getResourceAsStream("rna-output/barnaba/2K95_A.pdb.ANNOTATE.pairing.out")
         ) {
             assertNotNull(is);
-            String result = unifier.process(is, ToolType.BARNABA, true);
+            String result = unifier.process(is, ToolType.BARNABA, OutputFormat.BPSEQE);
             assertNotNull(result);
             assertValidExtendedBpseqHeader(result);
         }
@@ -313,9 +326,9 @@ class RnaUnifierIntegrationTest {
     @DisplayName("process canonical (Barnaba 1YMO_A): one row per position, consecutive indices, partner 0 for unpaired")
     void canonicalHasOneRowPerPosition() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
-        List<String> rows = unifier.process(f, ToolType.BARNABA, false).lines().filter(l -> !l.isBlank()).toList();
+        List<String> rows = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQ).lines().filter(l -> !l.isBlank()).toList();
         // The extended output has a header and one row per position: its data rows give the sequence length.
-        long sequenceLength = unifier.process(f, ToolType.BARNABA, true).lines().filter(l -> !l.isBlank()).count() - 1;
+        long sequenceLength = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQE).lines().filter(l -> !l.isBlank()).count() - 1;
 
         assertEquals(47, sequenceLength);
         assertEquals(sequenceLength, rows.size());
@@ -340,12 +353,229 @@ class RnaUnifierIntegrationTest {
     @DisplayName("Extended output contains more rows/character than the canonical output")
     void extendedLongerThanCanonical() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
-        String extended = unifier.process(f, ToolType.BARNABA, true);
-        String canonical = unifier.process(f, ToolType.BARNABA, false);
+        String extended = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQE);
+        String canonical = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQ);
 
         assertTrue(
             extended.length() > canonical.length(),
             "Extended output should be more long than the canonical output"
         );
+    }
+
+    // ------------------------------------------------------------------ //
+    //  OutputFormat JSON / RNAML (task #33)                              //
+    // ------------------------------------------------------------------ //
+
+    /** One real fixture per tool, the same ones used by the tests above. */
+    private static final String[][] FIXTURES = {
+        { "BARNABA", "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out" },
+        { "FR3D", "rna-output/fr3d/1YMO_A_A_basepair.json" },
+        { "RNAVIEW", "rna-output/rnaview/1YMO_A.pdb.out" },
+        { "MCANNOTATE", "rna-output/mc-annotate/txt/1YMO_A.txt" },
+        { "BPNET", "rna-output/bpnet/1YMO_A.1YMO_A.out" },
+        { "RNAPOLIS", "rna-output/rnapolis/1YMO_A.3db" },
+        { "X3DNA", "rna-output/x3dna-dssr/1YMO_A_dssr.json" },
+    };
+
+    /** Fixtures whose tool the auto-detection recognises (the ones used by the auto-detect tests above). */
+    private static final String[][] AUTO_DETECTABLE = {
+        { "RNAVIEW", "rna-output/rnaview/1YMO_A.pdb.out" },
+        { "FR3D", "rna-output/fr3d/1YMO_A_A_basepair.json" },
+        { "X3DNA", "rna-output/x3dna-dssr/1YMO_A_dssr.json" },
+    };
+
+    private InputStream resourceStream(String path) {
+        InputStream is = getClass().getClassLoader().getResourceAsStream(path);
+        assertNotNull(is, "Resource not found: " + path);
+        return is;
+    }
+
+    /** Valid JSON with the top-level keys of the current schema (see JsonExporterTest) and some residues. */
+    private void assertValidJson(String json) throws IOException {
+        assertNotNull(json);
+        JsonNode root = new ObjectMapper().readTree(json);
+        assertEquals(JsonExporter.SCHEMA_VERSION, root.get("schemaVersion").asText());
+        for (String key : new String[] { "schemaVersion", "structure", "residues", "basePairs", "stackings", "baseTriples" }) {
+            assertTrue(root.has(key), "Missing top-level key: " + key);
+        }
+        assertTrue(root.get("residues").isArray());
+        assertFalse(root.get("residues").isEmpty(), "residues should not be empty");
+    }
+
+    /** Well-formed XML (same parser setup as RnamlExporterWellFormednessTest) whose root element is rnaml. */
+    private void assertWellFormedRnaml(String xml) throws Exception {
+        assertNotNull(xml);
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        builder.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+        Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        assertEquals("rnaml", doc.getDocumentElement().getTagName());
+        assertTrue(doc.getElementsByTagName("molecule").getLength() >= 1, "rnaml should contain a molecule");
+    }
+
+    /** The only time-dependent field of the JSON document is structure.provenance.executionDate. */
+    private String neutralizeJsonDate(String json) {
+        String result = json.replaceAll("\"executionDate\"\\s*:\\s*\"[^\"]*\"", "\"executionDate\": \"<date>\"");
+        assertTrue(result.contains("\"executionDate\": \"<date>\""), "executionDate not found in the JSON");
+        return result;
+    }
+
+    /** The only time-dependent part of the RNAML document is the <date> element (day, month, year). */
+    private String neutralizeRnamlDate(String xml) {
+        String result = xml.replaceAll("(?s)<date>.*?</date>", "<date>DATE</date>");
+        assertTrue(result.contains("<date>DATE</date>"), "<date> not found in the RNAML");
+        return result;
+    }
+
+    @Test
+    @DisplayName("process(File, ToolType, JSON) gives valid JSON for every tool")
+    void processJsonAllTools() throws Exception {
+        for (String[] fx : FIXTURES) {
+            String json = unifier.process(resourceFile(fx[1]), ToolType.valueOf(fx[0]), OutputFormat.JSON);
+            assertValidJson(json);
+        }
+    }
+
+    @Test
+    @DisplayName("process(File, ToolType, RNAML) gives well-formed RNAML for every tool")
+    void processRnamlAllTools() throws Exception {
+        for (String[] fx : FIXTURES) {
+            String xml = unifier.process(resourceFile(fx[1]), ToolType.valueOf(fx[0]), OutputFormat.RNAML);
+            assertWellFormedRnaml(xml);
+        }
+    }
+
+    @Test
+    @DisplayName("process(File, JSON / RNAML) with auto-detect")
+    void processFileAutoDetectJsonAndRnaml() throws Exception {
+        for (String[] fx : AUTO_DETECTABLE) {
+            File f = resourceFile(fx[1]);
+            assertValidJson(unifier.process(f, OutputFormat.JSON));
+            assertWellFormedRnaml(unifier.process(f, OutputFormat.RNAML));
+        }
+    }
+
+    @Test
+    @DisplayName("process(InputStream, ToolType, JSON / RNAML)")
+    void processInputStreamWithToolTypeJsonAndRnaml() throws Exception {
+        for (String[] fx : FIXTURES) {
+            try (InputStream is = resourceStream(fx[1])) {
+                assertValidJson(unifier.process(is, ToolType.valueOf(fx[0]), OutputFormat.JSON));
+            }
+            try (InputStream is = resourceStream(fx[1])) {
+                assertWellFormedRnaml(unifier.process(is, ToolType.valueOf(fx[0]), OutputFormat.RNAML));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("process(InputStream, JSON / RNAML) with auto-detect")
+    void processInputStreamAutoDetectJsonAndRnaml() throws Exception {
+        for (String[] fx : AUTO_DETECTABLE) {
+            try (InputStream is = resourceStream(fx[1])) {
+                assertValidJson(unifier.process(is, OutputFormat.JSON));
+            }
+            try (InputStream is = resourceStream(fx[1])) {
+                assertWellFormedRnaml(unifier.process(is, OutputFormat.RNAML));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("processToFile(File, ToolType, File, JSON / RNAML) writes a valid document")
+    void processToFileWithToolTypeJsonAndRnaml(@TempDir Path tempDir) throws Exception {
+        File input = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
+        File jsonOut = tempDir.resolve("out.json").toFile();
+        File rnamlOut = tempDir.resolve("out.rnaml").toFile();
+
+        unifier.processToFile(input, ToolType.BARNABA, jsonOut, OutputFormat.JSON);
+        unifier.processToFile(input, ToolType.BARNABA, rnamlOut, OutputFormat.RNAML);
+
+        assertValidJson(new String(java.nio.file.Files.readAllBytes(jsonOut.toPath()), StandardCharsets.UTF_8));
+        assertWellFormedRnaml(new String(java.nio.file.Files.readAllBytes(rnamlOut.toPath()), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("processToFile(File, File, JSON / RNAML) with auto-detect writes a valid document")
+    void processToFileAutoDetectJsonAndRnaml(@TempDir Path tempDir) throws Exception {
+        File input = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
+        File jsonOut = tempDir.resolve("auto.json").toFile();
+        File rnamlOut = tempDir.resolve("auto.rnaml").toFile();
+
+        unifier.processToFile(input, jsonOut, OutputFormat.JSON);
+        unifier.processToFile(input, rnamlOut, OutputFormat.RNAML);
+
+        assertValidJson(new String(java.nio.file.Files.readAllBytes(jsonOut.toPath()), StandardCharsets.UTF_8));
+        assertWellFormedRnaml(new String(java.nio.file.Files.readAllBytes(rnamlOut.toPath()), StandardCharsets.UTF_8));
+    }
+
+    private ExtendedRNASecondaryStructure parseDirectly(String[] fixture) throws Exception {
+        try (InputStream is = resourceStream(fixture[1])) {
+            return ParserFactory.getParser(ToolType.valueOf(fixture[0])).parse(is);
+        }
+    }
+
+    @Test
+    @DisplayName("BPSEQ and BPSEQE from the facade equal BpseqExporter called directly (every tool)")
+    void bpseqOutputsEqualDirectExporter() throws Exception {
+        BpseqExporter direct = new BpseqExporter();
+        for (String[] fx : FIXTURES) {
+            ExtendedRNASecondaryStructure structure = parseDirectly(fx);
+            File f = resourceFile(fx[1]);
+            ToolType tool = ToolType.valueOf(fx[0]);
+            assertEquals(direct.printCanonicalBPSEQ(structure), unifier.process(f, tool, OutputFormat.BPSEQ), fx[0] + " BPSEQ");
+            assertEquals(direct.printExtendedBPSEQ(structure), unifier.process(f, tool, OutputFormat.BPSEQE), fx[0] + " BPSEQE");
+        }
+    }
+
+    @Test
+    @DisplayName("JSON from the facade equals JsonExporter on the enriched structure (execution date neutralised)")
+    void jsonOutputEqualsDirectExporter() throws Exception {
+        JsonExporter direct = new JsonExporter();
+        for (String[] fx : FIXTURES) {
+            ToolType tool = ToolType.valueOf(fx[0]);
+            String expected = direct.export(RnaModelEnricher.enrich(parseDirectly(fx), tool, "2026-01-01T00:00:00Z"));
+            String actual = unifier.process(resourceFile(fx[1]), tool, OutputFormat.JSON);
+            assertEquals(neutralizeJsonDate(expected), neutralizeJsonDate(actual), fx[0] + " JSON");
+        }
+    }
+
+    @Test
+    @DisplayName("RNAML from the facade equals RnamlExporter on the enriched structure (date element neutralised)")
+    void rnamlOutputEqualsDirectExporter() throws Exception {
+        RnamlExporter direct = new RnamlExporter();
+        for (String[] fx : FIXTURES) {
+            ToolType tool = ToolType.valueOf(fx[0]);
+            String expected = direct.export(RnaModelEnricher.enrich(parseDirectly(fx), tool, "2026-01-01T00:00:00Z"));
+            String actual = unifier.process(resourceFile(fx[1]), tool, OutputFormat.RNAML);
+            assertEquals(neutralizeRnamlDate(expected), neutralizeRnamlDate(actual), fx[0] + " RNAML");
+        }
+    }
+
+    @Test
+    @DisplayName("format == null throws NullPointerException on all six methods, before the input is read")
+    void nullFormatThrowsNullPointerException(@TempDir Path tempDir) {
+        // A file that does not exist and a stream that fails when read: if the input were
+        // touched first, the exception would be an IOException instead of the NullPointerException.
+        File missing = tempDir.resolve("does-not-exist.out").toFile();
+        File output = tempDir.resolve("never-written.txt").toFile();
+        InputStream failing = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("the stream must not be read");
+            }
+        };
+
+        assertEquals("format", assertThrows(NullPointerException.class, () -> unifier.process(missing, ToolType.BARNABA, null)).getMessage());
+        assertEquals("format", assertThrows(NullPointerException.class, () -> unifier.process(missing, (OutputFormat) null)).getMessage());
+        assertEquals("format", assertThrows(NullPointerException.class, () -> unifier.process(failing, ToolType.BARNABA, null)).getMessage());
+        assertEquals("format", assertThrows(NullPointerException.class, () -> unifier.process(failing, (OutputFormat) null)).getMessage());
+        assertEquals(
+            "format",
+            assertThrows(NullPointerException.class, () -> unifier.processToFile(missing, ToolType.BARNABA, output, null)).getMessage()
+        );
+        assertEquals("format", assertThrows(NullPointerException.class, () -> unifier.processToFile(missing, output, null)).getMessage());
+        assertFalse(output.exists(), "nothing should be written when format is null");
     }
 }
