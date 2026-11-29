@@ -26,6 +26,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.text.ParseException;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -208,7 +209,8 @@ class RnaUnifierIntegrationTest {
                 int idx = Integer.parseInt(cols[0]);
                 int partner = Integer.parseInt(cols[2]);
                 assertTrue(idx >= 1, "Index should be >= 1: " + line);
-                assertTrue(partner >= 1, "Partner should be >= 1: " + line);
+                // 0 = unpaired nucleotide (one row per position)
+                assertTrue(partner >= 0, "Partner should be >= 0: " + line);
             });
     }
 
@@ -305,6 +307,29 @@ class RnaUnifierIntegrationTest {
             assertNotNull(result);
             assertValidExtendedBpseqHeader(result);
         }
+    }
+
+    @Test
+    @DisplayName("process canonical (Barnaba 1YMO_A): one row per position, consecutive indices, partner 0 for unpaired")
+    void canonicalHasOneRowPerPosition() throws IOException, ParseException {
+        File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
+        List<String> rows = unifier.process(f, ToolType.BARNABA, false).lines().filter(l -> !l.isBlank()).toList();
+        // The extended output has a header and one row per position: its data rows give the sequence length.
+        long sequenceLength = unifier.process(f, ToolType.BARNABA, true).lines().filter(l -> !l.isBlank()).count() - 1;
+
+        assertEquals(47, sequenceLength);
+        assertEquals(sequenceLength, rows.size());
+        int unpaired = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            String[] cols = rows.get(i).split(" ");
+            assertEquals(3, cols.length, rows.get(i));
+            assertEquals(i + 1, Integer.parseInt(cols[0]), "indices must be consecutive from 1");
+            int partner = Integer.parseInt(cols[2]);
+            assertTrue(partner >= 0 && partner <= sequenceLength, "partner out of range: " + rows.get(i));
+            if (partner == 0) unpaired++;
+        }
+        // Before the change only the 30 positions in a canonical pair had a row; the other 17 now have partner 0.
+        assertEquals(17, unpaired);
     }
 
     // ------------------------------------------------------------------ //
