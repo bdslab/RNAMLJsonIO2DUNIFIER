@@ -46,6 +46,7 @@
         <logback-version>1.5.32</logback-version>
         <jackson.version>2.22.3</jackson.version>
         <json-schema-validator.version>1.5.9</json-schema-validator.version>
+        <biojava.version>6.0.0</biojava.version>
     </properties>
 
     <dependencies>
@@ -76,6 +77,31 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- BioJava (task #34): reads mmCIF files, to be used to align residue numbers to the
+             reference numbering (entity_poly_seq). -->
+        <dependency>
+            <groupId>org.biojava</groupId>
+            <artifactId>biojava-structure</artifactId>
+            <version>${biojava.version}</version>
+            <!-- BioJava 6.0.0 brings Log4j 2.14.0 (log4j-core, log4j-api and the log4j-slf4j-impl binding)
+                 at runtime scope: a second SLF4J provider next to logback, and a Log4j version with known
+                 vulnerabilities (Log4Shell). The project logs with slf4j-api + logback only. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Test dependencies JUnit 5 -->
