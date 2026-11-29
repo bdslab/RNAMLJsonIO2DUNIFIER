@@ -21,10 +21,13 @@ import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Exporter for converting an {@link ExtendedRNASecondaryStructure} into bpseq format.
@@ -41,6 +44,8 @@ import java.util.stream.Collectors;
  * @see Pair
  */
 public class BpseqExporter {
+
+    private static final Logger logger = LoggerFactory.getLogger(BpseqExporter.class);
 
     private static final String[] HEADERS = getHeaders();
 
@@ -61,6 +66,14 @@ public class BpseqExporter {
      * the partner is the 1‑based index of the paired nucleotide when the position belongs to a pair of
      * {@link ExtendedRNASecondaryStructure#getCanonical()}, and {@code 0} for unpaired nucleotides.
      *
+     * <p>The canonical BPSEQ is a one-to-one correspondence. When a position appears in more than one
+     * canonical pair (multiple partners), the rule of the reference tool Extrarnas is applied: the
+     * canonical pairs are stably sorted by {@code pos1} (ties keep the insertion order) and scanned in
+     * that order; a pair is accepted only if neither of its positions is already used by an accepted
+     * pair, otherwise it is discarded. A discarded pair that conflicts with a different pair is reported
+     * with a WARN log; an exact duplicate of an accepted pair (same two positions, in any order) is
+     * discarded silently. {@link ExtendedRNASecondaryStructure#getCanonical()} is not modified.
+     *
      * @param structure the RNA secondary structure to export
      * @return a string containing the bpseq canonical representation, with each line
      *         separated by newline characters
@@ -68,7 +81,7 @@ public class BpseqExporter {
     public String printCanonicalBPSEQ(ExtendedRNASecondaryStructure structure) {
         StringBuilder sb = new StringBuilder();
 
-        List<Pair> pairs = structure.getCanonical();
+        List<Pair> pairs = this.selectCanonicalPairs(structure.getCanonical());
         String seq = this.getSequence(structure);
 
         for (int i = 0; i < seq.length(); i++) {
@@ -194,6 +207,48 @@ public class BpseqExporter {
         }
 
         return colWidths;
+    }
+
+    /**
+     * Applies the Extrarnas rule to the canonical pairs: stable sort by {@code pos1}, then accept a pair
+     * only if neither position is already used by an accepted pair. The input list is left untouched.
+     *
+     * @param canonical the canonical pairs of the structure
+     * @return a new list with the accepted pairs, in the sorted order
+     */
+    private List<Pair> selectCanonicalPairs(List<Pair> canonical) {
+        List<Pair> sorted = new ArrayList<>(canonical);
+        // List.sort is stable: ties on pos1 keep the insertion order
+        sorted.sort(Comparator.comparingInt(Pair::getPos1));
+
+        List<Pair> accepted = new ArrayList<>();
+        // position -> partner position, for the accepted pairs
+        Map<Integer, Integer> usedWith = new HashMap<>();
+        for (Pair pair : sorted) {
+            int p1 = pair.getPos1();
+            int p2 = pair.getPos2();
+            boolean used1 = usedWith.containsKey(p1);
+            boolean used2 = usedWith.containsKey(p2);
+            if (!used1 && !used2) {
+                accepted.add(pair);
+                usedWith.put(p1, p2);
+                usedWith.put(p2, p1);
+                continue;
+            }
+            // same two positions as an already accepted pair (also inverted): silent discard
+            if (used1 && used2 && usedWith.get(p1) == p2 && usedWith.get(p2) == p1) {
+                continue;
+            }
+            int conflict = used1 ? p1 : p2;
+            logger.warn(
+                "BPSEQ canonico: coppia ({},{}) scartata, la posizione {} è già appaiata con {}",
+                p1 + 1,
+                p2 + 1,
+                conflict + 1,
+                usedWith.get(conflict) + 1
+            );
+        }
+        return accepted;
     }
 
     private Pair findPair(int pos, List<Pair> pairs) {

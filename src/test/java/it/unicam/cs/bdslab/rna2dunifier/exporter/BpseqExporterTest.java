@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -170,6 +171,162 @@ class BpseqExporterTest {
     void canonicalNoSequenceNoPairs() {
         ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder().build();
         assertEquals("", exporter.printCanonicalBPSEQ(s));
+    }
+
+    // ------------------------------------------------------------------ //
+    //  printCanonicalBPSEQ - multiple partners (task #31, Extrarnas rule) //
+    // ------------------------------------------------------------------ //
+
+    /** Sequence used by the multi-partner tests: positions 0-7 are A C G U A C G U. */
+    private static final String SEQ8 = "ACGUACGU";
+
+    private static Pair cww(int pos1, int pos2) {
+        return new Pair(pos1, pos2, "N", "N", BondType.LEONTIS_WESTHOF_cWW);
+    }
+
+    private static ExtendedRNASecondaryStructure structure(String sequence, Pair... pairs) {
+        ExtendedRNASecondaryStructure.Builder b = new ExtendedRNASecondaryStructure.Builder().setSequence(sequence);
+        for (Pair p : pairs) {
+            b.addPair(p);
+        }
+        return b.build();
+    }
+
+    /** For every row {@code i -> j} with j != 0, row j must have partner i; also checks the row shape. */
+    private static void assertSymmetric(List<String> rows) {
+        int[] partner = new int[rows.size()];
+        for (int i = 0; i < rows.size(); i++) {
+            String[] cols = rows.get(i).split(" ");
+            assertEquals(3, cols.length, "row shape: " + rows.get(i));
+            assertEquals(String.valueOf(i + 1), cols[0], "consecutive indices");
+            partner[i] = Integer.parseInt(cols[2]);
+        }
+        for (int i = 0; i < partner.length; i++) {
+            if (partner[i] != 0) {
+                assertTrue(partner[i] <= partner.length, "partner out of range in row " + (i + 1));
+                assertEquals(i + 1, partner[partner[i] - 1], "row " + (i + 1) + " -> " + partner[i] + " is not symmetric");
+            }
+        }
+    }
+
+    private List<String> canonicalRows(ExtendedRNASecondaryStructure s) {
+        return exporter.printCanonicalBPSEQ(s).lines().toList();
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: conflict on pos1, pairs (0,5) then (0,7) -> (0,5) wins, position 8 unpaired")
+    void canonicalConflictOnPos1() {
+        List<String> rows = canonicalRows(structure(SEQ8, cww(0, 5), cww(0, 7)));
+        assertEquals(List.of("1 A 6", "2 C 0", "3 G 0", "4 U 0", "5 A 0", "6 C 1", "7 G 0", "8 U 0"), rows);
+        assertSymmetric(rows);
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: conflict on pos2, pairs (0,7) and (3,7) -> (0,7) wins (lower pos1), position 4 unpaired")
+    void canonicalConflictOnPos2() {
+        List<String> expected = List.of("1 A 8", "2 C 0", "3 G 0", "4 U 0", "5 A 0", "6 C 0", "7 G 0", "8 U 1");
+
+        List<String> rows = canonicalRows(structure(SEQ8, cww(0, 7), cww(3, 7)));
+        assertEquals(expected, rows);
+        assertSymmetric(rows);
+
+        // The winner depends on the sort by pos1, not on the insertion order of pairs with different pos1
+        List<String> reversed = canonicalRows(structure(SEQ8, cww(3, 7), cww(0, 7)));
+        assertEquals(expected, reversed);
+        assertSymmetric(reversed);
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: same pos1, the pair inserted first wins (stable sort); inverting the insertion order inverts the winner")
+    void canonicalSamePos1InsertionOrderDecides() {
+        // (0,5) first -> 0<->5 (same as canonicalConflictOnPos1)
+        List<String> first05 = canonicalRows(structure(SEQ8, cww(0, 5), cww(0, 7)));
+        assertEquals("1 A 6", first05.get(0));
+        assertEquals("6 C 1", first05.get(5));
+        assertEquals("8 U 0", first05.get(7));
+
+        // (0,7) first -> 0<->7, position 6 now unpaired
+        List<String> first07 = canonicalRows(structure(SEQ8, cww(0, 7), cww(0, 5)));
+        assertEquals(List.of("1 A 8", "2 C 0", "3 G 0", "4 U 0", "5 A 0", "6 C 0", "7 G 0", "8 U 1"), first07);
+
+        assertSymmetric(first05);
+        assertSymmetric(first07);
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: duplicate pair (a,b)/(b,a) is kept once, no anomalous row")
+    void canonicalDuplicatePair() {
+        List<String> expected = List.of("1 A 0", "2 C 0", "3 G 7", "4 U 0", "5 A 0", "6 C 0", "7 G 3", "8 U 0");
+
+        // same pair twice, then inverted, in the three possible insertion orders
+        for (Pair[] pairs : new Pair[][] {
+            { cww(2, 6), cww(6, 2) },
+            { cww(6, 2), cww(2, 6) },
+            { cww(2, 6), cww(2, 6), cww(6, 2) },
+        }) {
+            List<String> rows = canonicalRows(structure(SEQ8, pairs));
+            assertEquals(expected, rows);
+            assertSymmetric(rows);
+        }
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: getCanonical() is not modified and two calls give the same output")
+    void canonicalDoesNotMutateAndIsRepeatable() {
+        // Deliberately unsorted by pos1 and with conflicts, so that a sort or a removal in place would show up
+        ExtendedRNASecondaryStructure s = structure(SEQ8, cww(5, 6), cww(3, 7), cww(0, 7), cww(0, 5), cww(6, 5));
+        List<Pair> before = new ArrayList<>(s.getCanonical());
+        List<Pair> pairsBefore = new ArrayList<>(s.getPairs());
+
+        String first = exporter.printCanonicalBPSEQ(s);
+        String second = exporter.printCanonicalBPSEQ(s);
+
+        assertEquals(first, second);
+        assertEquals(before.size(), s.getCanonical().size());
+        for (int i = 0; i < before.size(); i++) {
+            assertSame(before.get(i), s.getCanonical().get(i), "getCanonical() changed at index " + i);
+        }
+        assertEquals(pairsBefore.size(), s.getPairs().size());
+        for (int i = 0; i < pairsBefore.size(); i++) {
+            assertSame(pairsBefore.get(i), s.getPairs().get(i), "getPairs() changed at index " + i);
+        }
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ multi-partner: chain of conflicts and duplicates gives a symmetric one-to-one output")
+    void canonicalChainOfConflictsIsSymmetric() {
+        // Insertion order (3,7) (0,7) (0,5) (5,6) (1,4) (4,2) (8,9) (9,8); sorted by pos1:
+        // (0,7) (0,5) (1,4) (3,7) (4,2) (5,6) (8,9) (9,8)
+        // accepted: (0,7) (1,4) (5,6) (8,9); discarded: (0,5) [pos 0], (3,7) [pos 7], (4,2) [pos 4],
+        // (9,8) [duplicate, silent]
+        ExtendedRNASecondaryStructure s = structure(
+            "ACGUACGUAC",
+            cww(3, 7),
+            cww(0, 7),
+            cww(0, 5),
+            cww(5, 6),
+            cww(1, 4),
+            cww(4, 2),
+            cww(8, 9),
+            cww(9, 8)
+        );
+        List<String> rows = canonicalRows(s);
+        assertEquals(
+            List.of(
+                "1 A 8",
+                "2 C 5",
+                "3 G 0",
+                "4 U 0",
+                "5 A 2",
+                "6 C 7",
+                "7 G 6",
+                "8 U 1",
+                "9 A 10",
+                "10 C 9"
+            ),
+            rows
+        );
+        assertSymmetric(rows);
     }
 
     // ------------------------------------------------------------------ //
