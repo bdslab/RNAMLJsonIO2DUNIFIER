@@ -316,4 +316,76 @@ class RnaModelEnricherTest {
             assertEquals("1YMO_A", bp.getSecondResidue().getPdbId());
         }
     }
+
+    // -------------------------------------------------------------------------
+    // task #36: labelAsymId / labelSeqId are carried over, with no fallback
+    // -------------------------------------------------------------------------
+
+    private static EnrichedRNASecondaryStructure enrichSinglePair(ResidueId residue1, ResidueId residue2) {
+        Pair pair = new Pair.Builder()
+            .setPos1(17)
+            .setPos2(29)
+            .setNucleotide1("U")
+            .setNucleotide2("A")
+            .setType(BondType.LEONTIS_WESTHOF_cWW)
+            .setResidue1(residue1)
+            .setResidue2(residue2)
+            .build();
+        ExtendedRNASecondaryStructure structure = new ExtendedRNASecondaryStructure.Builder().addPair(pair).build();
+        return RnaModelEnricher.enrich(structure, ToolType.FR3D, "2026-01-01T00:00:00Z");
+    }
+
+    @Test
+    @DisplayName("task #36: labelAsymId and labelSeqId set by the listener are kept for both residues of the pair")
+    void labelFieldsAreCarriedOver() {
+        ResidueId first = new ResidueId.Builder().setAuthSeqId(17).setLabelAsymId("A").setLabelSeqId(18).build();
+        ResidueId second = new ResidueId.Builder().setAuthSeqId(29).setLabelAsymId("A").setLabelSeqId(30).build();
+
+        EnrichedRNASecondaryStructure enriched = enrichSinglePair(first, second);
+
+        assertEquals(1, enriched.getBasePairInteractions().size());
+        ResidueId first2 = enriched.getBasePairInteractions().get(0).getFirstResidue();
+        ResidueId second2 = enriched.getBasePairInteractions().get(0).getSecondResidue();
+        assertEquals("A", first2.getLabelAsymId());
+        assertEquals(18, first2.getLabelSeqId());
+        assertEquals("A", second2.getLabelAsymId());
+        assertEquals(30, second2.getLabelSeqId());
+        // the author numbers are untouched by the label fields
+        assertEquals(17, first2.getAuthSeqId());
+        assertEquals(29, second2.getAuthSeqId());
+        // and the same instances are in residueByPosition (positions 17 and 29)
+        assertSame(first2, enriched.getResidueByPosition().get(17));
+        assertSame(second2, enriched.getResidueByPosition().get(29));
+    }
+
+    @Test
+    @DisplayName("task #36: without label fields both stay null: no fallback to pos + 1 or to authSeqId, while authSeqId keeps its pos + 1 fallback")
+    void labelFieldsHaveNoFallback() {
+        // (1) no ResidueId at all on the pair: authSeqId falls back to pos + 1 (18 and 30), the label fields do not
+        EnrichedRNASecondaryStructure noResidue = enrichSinglePair(null, null);
+        ResidueId first = noResidue.getBasePairInteractions().get(0).getFirstResidue();
+        ResidueId second = noResidue.getBasePairInteractions().get(0).getSecondResidue();
+        assertEquals(18, first.getAuthSeqId(), "authSeqId keeps its pos + 1 fallback");
+        assertEquals(30, second.getAuthSeqId());
+        for (ResidueId r : List.of(first, second)) {
+            assertNull(r.getLabelAsymId());
+            assertNull(r.getLabelSeqId());
+            assertNotEquals(r.getAuthSeqId(), r.getLabelSeqId());
+        }
+
+        // (2) a ResidueId with only the author fields: labelSeqId is not authSeqId (17) nor pos + 1 (18)
+        ResidueId authOnly1 = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(17).build();
+        ResidueId authOnly2 = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(29).build();
+        EnrichedRNASecondaryStructure authOnly = enrichSinglePair(authOnly1, authOnly2);
+        ResidueId f = authOnly.getBasePairInteractions().get(0).getFirstResidue();
+        ResidueId s = authOnly.getBasePairInteractions().get(0).getSecondResidue();
+        assertEquals(17, f.getAuthSeqId());
+        assertEquals(29, s.getAuthSeqId());
+        assertNull(f.getLabelSeqId());
+        assertNull(s.getLabelSeqId());
+        assertNull(f.getLabelAsymId());
+        assertNull(s.getLabelAsymId());
+        assertNotEquals(Integer.valueOf(18), f.getLabelSeqId(), "not pos + 1");
+        assertNotEquals(f.getAuthSeqId(), f.getLabelSeqId(), "not authSeqId");
+    }
 }
