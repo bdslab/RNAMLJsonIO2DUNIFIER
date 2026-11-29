@@ -1,0 +1,7876 @@
+{
+  "num_pairs": 787,
+  "pairs": [
+    {
+      "index": 1,
+      "nt1": "a.A3",
+      "nt2": "a.G628",
+      "bp": "A+G",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 2,
+      "nt1": "a.G9",
+      "nt2": "a.C25",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 3,
+      "nt1": "a.A10",
+      "nt2": "a.U24",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 4,
+      "nt1": "a.G11",
+      "nt2": "a.C23",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 5,
+      "nt1": "a.U12",
+      "nt2": "a.G22",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 6,
+      "nt1": "a.U13",
+      "nt2": "a.U20",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.W",
+      "DSSR": "t.-W"
+    },
+    {
+      "index": 7,
+      "nt1": "a.U13",
+      "nt2": "a.A915",
+      "bp": "U+A",
+      "name": "Hoogsteen",
+      "Saenger": "23-XXIII",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 8,
+      "nt1": "a.G15",
+      "nt2": "a.U920",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 9,
+      "nt1": "a.A16",
+      "nt2": "a.A919",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 10,
+      "nt1": "a.A16",
+      "nt2": "a.A1080",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 11,
+      "nt1": "a.U17",
+      "nt2": "a.A918",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 12,
+      "nt1": "a.U17",
+      "nt2": "a.G1079",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 13,
+      "nt1": "a.C18",
+      "nt2": "a.G917",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 14,
+      "nt1": "a.A19",
+      "nt2": "a.A572",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 15,
+      "nt1": "a.A19",
+      "nt2": "a.U916",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 16,
+      "nt1": "a.U20",
+      "nt2": "a.A915",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 17,
+      "nt1": "a.G21",
+      "nt2": "a.A914",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 18,
+      "nt1": "a.C23",
+      "nt2": "a.U561",
+      "bp": "C+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 19,
+      "nt1": "a.C25",
+      "nt2": "a.A559",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 20,
+      "nt1": "a.A26",
+      "nt2": "a.G558",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 21,
+      "nt1": "a.G27",
+      "nt2": "a.C556",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 22,
+      "nt1": "a.A28",
+      "nt2": "a.U555",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 23,
+      "nt1": "a.U29",
+      "nt2": "a.A554",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 24,
+      "nt1": "a.U30",
+      "nt2": "a.A553",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 25,
+      "nt1": "a.A32",
+      "nt2": "a.U552",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 26,
+      "nt1": "a.A33",
+      "nt2": "a.U551",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 27,
+      "nt1": "a.C34",
+      "nt2": "a.G550",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 28,
+      "nt1": "a.G35",
+      "nt2": "a.C549",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 29,
+      "nt1": "a.C36",
+      "nt2": "a.G548",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 30,
+      "nt1": "a.U37",
+      "nt2": "a.A397",
+      "bp": "U+A",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 31,
+      "nt1": "a.G39",
+      "nt2": "a.C403",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 32,
+      "nt1": "a.C40",
+      "nt2": "a.G402",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 33,
+      "nt1": "a.G41",
+      "nt2": "a.C401",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 34,
+      "nt1": "a.G42",
+      "nt2": "a.C400",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 35,
+      "nt1": "a.G42",
+      "nt2": "a.A622",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 36,
+      "nt1": "a.C43",
+      "nt2": "a.G399",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 37,
+      "nt1": "a.A44",
+      "nt2": "a.U398",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 38,
+      "nt1": "a.G45",
+      "nt2": "a.C396",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 39,
+      "nt1": "a.G46",
+      "nt2": "a.C395",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 40,
+      "nt1": "a.C47",
+      "nt2": "a.G361",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 41,
+      "nt1": "a.U49",
+      "nt2": "a.G362",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 42,
+      "nt1": "a.U49",
+      "nt2": "a.U365",
+      "bp": "U+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHH",
+      "DSSR": "tM+M"
+    },
+    {
+      "index": 43,
+      "nt1": "a.A51",
+      "nt2": "a.U114",
+      "bp": "A+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHS",
+      "DSSR": "cM+m"
+    },
+    {
+      "index": 44,
+      "nt1": "a.A51",
+      "nt2": "a.C314",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 45,
+      "nt1": "a.C52",
+      "nt2": "a.G359",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 46,
+      "nt1": "a.A53",
+      "nt2": "a.U358",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 47,
+      "nt1": "a.C54",
+      "nt2": "a.G357",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 48,
+      "nt1": "a.A55",
+      "nt2": "a.C352",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 49,
+      "nt1": "a.A55",
+      "nt2": "a.G357",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 50,
+      "nt1": "a.A55",
+      "nt2": "a.U368",
+      "bp": "A+U",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 51,
+      "nt1": "a.U56",
+      "nt2": "a.C352",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 52,
+      "nt1": "a.U56",
+      "nt2": "a.A356",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 53,
+      "nt1": "a.G57",
+      "nt2": "a.C355",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 54,
+      "nt1": "a.C58",
+      "nt2": "a.G354",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 55,
+      "nt1": "a.G61",
+      "nt2": "a.C106",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 56,
+      "nt1": "a.U62",
+      "nt2": "a.G105",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 57,
+      "nt1": "a.C63",
+      "nt2": "a.G104",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 58,
+      "nt1": "a.G64",
+      "nt2": "a.G68",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 59,
+      "nt1": "a.G64",
+      "nt2": "a.A101",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.H",
+      "DSSR": "t.-M"
+    },
+    {
+      "index": 60,
+      "nt1": "a.A66",
+      "nt2": "a.U103",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 61,
+      "nt1": "a.C67",
+      "nt2": "a.G102",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 62,
+      "nt1": "a.G68",
+      "nt2": "a.A101",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 63,
+      "nt1": "a.G68",
+      "nt2": "a.A152",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 64,
+      "nt1": "a.G69",
+      "nt2": "a.C99",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 65,
+      "nt1": "a.G69",
+      "nt2": "a.G100",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 66,
+      "nt1": "a.U70",
+      "nt2": "a.A71",
+      "bp": "U+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 67,
+      "nt1": "a.U70",
+      "nt2": "a.A98",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 68,
+      "nt1": "a.A72",
+      "nt2": "a.G94",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHH",
+      "DSSR": "tM-M"
+    },
+    {
+      "index": 69,
+      "nt1": "a.A72",
+      "nt2": "a.A98",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WS",
+      "DSSR": ".W-m"
+    },
+    {
+      "index": 70,
+      "nt1": "a.C73",
+      "nt2": "a.G97",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 71,
+      "nt1": "a.A74",
+      "nt2": "a.U96",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 72,
+      "nt1": "a.G75",
+      "nt2": "a.C95",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 73,
+      "nt1": "a.G76",
+      "nt2": "a.U93",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 74,
+      "nt1": "a.A77",
+      "nt2": "a.U92",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 75,
+      "nt1": "a.A78",
+      "nt2": "a.U91",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 76,
+      "nt1": "a.G79",
+      "nt2": "a.C90",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 77,
+      "nt1": "a.G79",
+      "nt2": "a.U91",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 78,
+      "nt1": "a.A80",
+      "nt2": "a.U88",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 79,
+      "nt1": "a.A80",
+      "nt2": "a.U89",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 80,
+      "nt1": "a.A81",
+      "nt2": "a.G86",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".W.",
+      "DSSR": ".W-."
+    },
+    {
+      "index": 81,
+      "nt1": "a.A81",
+      "nt2": "a.C87",
+      "bp": "A-C",
+      "name": "~Wobble",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 82,
+      "nt1": "a.G82",
+      "nt2": "a.C87",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 83,
+      "nt1": "a.G94",
+      "nt2": "a.G97",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 84,
+      "nt1": "a.G102",
+      "nt2": "a.A151",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 85,
+      "nt1": "a.U103",
+      "nt2": "a.A172",
+      "bp": "U+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 86,
+      "nt1": "a.A109",
+      "nt2": "a.G324",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 87,
+      "nt1": "a.G111",
+      "nt2": "a.G331",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 88,
+      "nt1": "a.G112",
+      "nt2": "a.A315",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 89,
+      "nt1": "a.G113",
+      "nt2": "a.C314",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 90,
+      "nt1": "a.G113",
+      "nt2": "a.A353",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 91,
+      "nt1": "a.U114",
+      "nt2": "a.A313",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 92,
+      "nt1": "a.G115",
+      "nt2": "a.A116",
+      "bp": "G+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 93,
+      "nt1": "a.G115",
+      "nt2": "a.C312",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 94,
+      "nt1": "a.A116",
+      "nt2": "a.A313",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW-m"
+    },
+    {
+      "index": 95,
+      "nt1": "a.A119",
+      "nt2": "a.U287",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 96,
+      "nt1": "a.G122",
+      "nt2": "a.U239",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 97,
+      "nt1": "a.U123",
+      "nt2": "a.A238",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 98,
+      "nt1": "a.C124",
+      "nt2": "a.G237",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 99,
+      "nt1": "a.U125",
+      "nt2": "a.A236",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 100,
+      "nt1": "a.G126",
+      "nt2": "a.C235",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 101,
+      "nt1": "a.G127",
+      "nt2": "a.C234",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 102,
+      "nt1": "a.G128",
+      "nt2": "a.C233",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 103,
+      "nt1": "a.A129",
+      "nt2": "a.G232",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 104,
+      "nt1": "a.A130",
+      "nt2": "a.C233",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WS",
+      "DSSR": ".W-m"
+    },
+    {
+      "index": 105,
+      "nt1": "a.A130",
+      "nt2": "a.A263",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 106,
+      "nt1": "a.A131",
+      "nt2": "a.U231",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 107,
+      "nt1": "a.C132",
+      "nt2": "a.G230",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 108,
+      "nt1": "a.U133",
+      "nt2": "a.U229",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "16-XVI",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 109,
+      "nt1": "a.C136",
+      "nt2": "a.G227",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 110,
+      "nt1": "a.U137",
+      "nt2": "a.G226",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 111,
+      "nt1": "a.G138",
+      "nt2": "a.C225",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 112,
+      "nt1": "a.A139",
+      "nt2": "a.U224",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 113,
+      "nt1": "a.U140",
+      "nt2": "a.A223",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 114,
+      "nt1": "a.G141",
+      "nt2": "a.C222",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 115,
+      "nt1": "a.G142",
+      "nt2": "a.C221",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 116,
+      "nt1": "a.A143",
+      "nt2": "a.G220",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 117,
+      "nt1": "a.G144",
+      "nt2": "a.C178",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 118,
+      "nt1": "a.G145",
+      "nt2": "a.G177",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 119,
+      "nt1": "a.G146",
+      "nt2": "a.C176",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 120,
+      "nt1": "a.G147",
+      "nt2": "a.C175",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 121,
+      "nt1": "a.G147",
+      "nt2": "a.A1447",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 122,
+      "nt1": "a.G148",
+      "nt2": "a.A174",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 123,
+      "nt1": "a.A149",
+      "nt2": "a.A172",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 124,
+      "nt1": "a.U150",
+      "nt2": "a.A171",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 125,
+      "nt1": "a.A151",
+      "nt2": "a.U170",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 126,
+      "nt1": "a.A152",
+      "nt2": "a.C169",
+      "bp": "A-C",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 127,
+      "nt1": "a.C153",
+      "nt2": "a.G168",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 128,
+      "nt1": "a.U154",
+      "nt2": "a.A167",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 129,
+      "nt1": "a.A155",
+      "nt2": "a.U166",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 130,
+      "nt1": "a.C156",
+      "nt2": "a.G165",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 131,
+      "nt1": "a.U157",
+      "nt2": "a.G164",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 132,
+      "nt1": "a.G158",
+      "nt2": "a.C163",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 133,
+      "nt1": "a.G159",
+      "nt2": "a.A162",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 134,
+      "nt1": "a.C175",
+      "nt2": "a.A1447",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 135,
+      "nt1": "a.A179",
+      "nt2": "a.A196",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 136,
+      "nt1": "a.U180",
+      "nt2": "a.A181",
+      "bp": "U+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 137,
+      "nt1": "a.U180",
+      "nt2": "a.A195",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 138,
+      "nt1": "a.A182",
+      "nt2": "a.C194",
+      "bp": "A-C",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 139,
+      "nt1": "a.G184",
+      "nt2": "a.C193",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 140,
+      "nt1": "a.U185",
+      "nt2": "a.A192",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 141,
+      "nt1": "a.C186",
+      "nt2": "a.G191",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 142,
+      "nt1": "a.G187",
+      "nt2": "a.A190",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 143,
+      "nt1": "a.G198",
+      "nt2": "a.U219",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 144,
+      "nt1": "a.A199",
+      "nt2": "a.U218",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 145,
+      "nt1": "a.G200",
+      "nt2": "a.C217",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 146,
+      "nt1": "a.G201",
+      "nt2": "a.U216",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 147,
+      "nt1": "a.G202",
+      "nt2": "a.C215",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 148,
+      "nt1": "a.G203",
+      "nt2": "a.G204",
+      "bp": "G+G",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 149,
+      "nt1": "a.G203",
+      "nt2": "a.C214",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 150,
+      "nt1": "a.A205",
+      "nt2": "a.C214",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cW.",
+      "DSSR": "cW-."
+    },
+    {
+      "index": 151,
+      "nt1": "a.C206",
+      "nt2": "a.G213",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 152,
+      "nt1": "a.C207",
+      "nt2": "a.G212",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 153,
+      "nt1": "a.C215",
+      "nt2": "a.A465",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 154,
+      "nt1": "a.G240",
+      "nt2": "a.C286",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 155,
+      "nt1": "a.G241",
+      "nt2": "a.C285",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 156,
+      "nt1": "a.G242",
+      "nt2": "a.C284",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 157,
+      "nt1": "a.A243",
+      "nt2": "a.A282",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 158,
+      "nt1": "a.U244",
+      "nt2": "a.C893",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "18-XVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 159,
+      "nt1": "a.U245",
+      "nt2": "a.U283",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "16-XVI",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 160,
+      "nt1": "a.A246",
+      "nt2": "a.G281",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 161,
+      "nt1": "a.G247",
+      "nt2": "a.C277",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 162,
+      "nt1": "a.G247",
+      "nt2": "a.A282",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 163,
+      "nt1": "a.C248",
+      "nt2": "a.G276",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 164,
+      "nt1": "a.U249",
+      "nt2": "a.G275",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 165,
+      "nt1": "a.G251",
+      "nt2": "a.G254",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 166,
+      "nt1": "a.G251",
+      "nt2": "a.C272",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tW.",
+      "DSSR": "tW-."
+    },
+    {
+      "index": 167,
+      "nt1": "a.U252",
+      "nt2": "a.A274",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 168,
+      "nt1": "a.A253",
+      "nt2": "a.U273",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 169,
+      "nt1": "a.G254",
+      "nt2": "a.C272",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 170,
+      "nt1": "a.G255",
+      "nt2": "a.G266",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 171,
+      "nt1": "a.G255",
+      "nt2": "a.C271",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 172,
+      "nt1": "a.U256",
+      "nt2": "a.A270",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 173,
+      "nt1": "a.G257",
+      "nt2": "a.C269",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 174,
+      "nt1": "a.G258",
+      "nt2": "a.U268",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 175,
+      "nt1": "a.G259",
+      "nt2": "a.C267",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 176,
+      "nt1": "a.G260",
+      "nt2": "a.G265",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 177,
+      "nt1": "a.G266",
+      "nt2": "a.C271",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "--",
+      "DSSR": "--"
+    },
+    {
+      "index": 178,
+      "nt1": "a.G278",
+      "nt2": "a.A279",
+      "bp": "G+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 179,
+      "nt1": "a.G289",
+      "nt2": "a.C311",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 180,
+      "nt1": "a.C290",
+      "nt2": "a.G310",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 181,
+      "nt1": "a.U291",
+      "nt2": "a.A309",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 182,
+      "nt1": "a.G292",
+      "nt2": "a.G305",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 183,
+      "nt1": "a.G292",
+      "nt2": "a.C308",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 184,
+      "nt1": "a.G292",
+      "nt2": "a.A608",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 185,
+      "nt1": "a.G293",
+      "nt2": "a.U304",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 186,
+      "nt1": "a.U294",
+      "nt2": "a.A303",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 187,
+      "nt1": "a.C295",
+      "nt2": "a.G302",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 188,
+      "nt1": "a.U296",
+      "nt2": "a.G301",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 189,
+      "nt1": "a.G297",
+      "nt2": "a.A300",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 190,
+      "nt1": "a.G299",
+      "nt2": "a.G566",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 191,
+      "nt1": "a.A300",
+      "nt2": "a.U565",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 192,
+      "nt1": "a.A309",
+      "nt2": "a.A607",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 193,
+      "nt1": "a.C316",
+      "nt2": "a.G337",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 194,
+      "nt1": "a.U317",
+      "nt2": "a.A336",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 195,
+      "nt1": "a.G318",
+      "nt2": "a.C335",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 196,
+      "nt1": "a.G319",
+      "nt2": "a.C334",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 197,
+      "nt1": "a.A320",
+      "nt2": "a.U333",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 198,
+      "nt1": "a.A321",
+      "nt2": "a.G332",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 199,
+      "nt1": "a.C322",
+      "nt2": "a.C328",
+      "bp": "C-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 200,
+      "nt1": "a.C322",
+      "nt2": "a.A329",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 201,
+      "nt1": "a.U323",
+      "nt2": "a.A327",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 202,
+      "nt1": "a.A338",
+      "nt2": "a.G351",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 203,
+      "nt1": "a.C339",
+      "nt2": "a.G350",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 204,
+      "nt1": "a.U340",
+      "nt2": "a.A349",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 205,
+      "nt1": "a.C341",
+      "nt2": "a.G348",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 206,
+      "nt1": "a.C342",
+      "nt2": "a.G347",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 207,
+      "nt1": "a.U343",
+      "nt2": "a.G346",
+      "bp": "U+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 208,
+      "nt1": "a.C352",
+      "nt2": "a.A356",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 209,
+      "nt1": "a.A366",
+      "nt2": "a.G394",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 210,
+      "nt1": "a.U367",
+      "nt2": "a.A393",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 211,
+      "nt1": "a.G369",
+      "nt2": "a.C392",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 212,
+      "nt1": "a.C370",
+      "nt2": "a.G391",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 213,
+      "nt1": "a.A371",
+      "nt2": "a.A373",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 214,
+      "nt1": "a.A371",
+      "nt2": "a.U390",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 215,
+      "nt1": "a.C372",
+      "nt2": "a.U375",
+      "bp": "C+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW+M"
+    },
+    {
+      "index": 216,
+      "nt1": "a.C372",
+      "nt2": "a.A389",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 217,
+      "nt1": "a.A373",
+      "nt2": "a.G391",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 218,
+      "nt1": "a.A373",
+      "nt2": "a.G481",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm-m"
+    },
+    {
+      "index": 219,
+      "nt1": "a.A374",
+      "nt2": "a.U390",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cW.",
+      "DSSR": "cW-."
+    },
+    {
+      "index": 220,
+      "nt1": "a.U375",
+      "nt2": "a.A389",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 221,
+      "nt1": "a.G376",
+      "nt2": "a.U387",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 222,
+      "nt1": "a.G377",
+      "nt2": "a.C386",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 223,
+      "nt1": "a.G378",
+      "nt2": "a.C385",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 224,
+      "nt1": "a.C379",
+      "nt2": "a.G384",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 225,
+      "nt1": "a.G380",
+      "nt2": "a.A383",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 226,
+      "nt1": "a.G391",
+      "nt2": "a.A482",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 227,
+      "nt1": "a.A397",
+      "nt2": "a.A547",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHS",
+      "DSSR": "cM+m"
+    },
+    {
+      "index": 228,
+      "nt1": "a.C401",
+      "nt2": "a.A621",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 229,
+      "nt1": "a.G404",
+      "nt2": "a.A498",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 230,
+      "nt1": "a.G404",
+      "nt2": "a.A499",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "09-IX",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 231,
+      "nt1": "a.U405",
+      "nt2": "a.A499",
+      "bp": "U+A",
+      "name": "Hoogsteen",
+      "Saenger": "23-XXIII",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 232,
+      "nt1": "a.G406",
+      "nt2": "a.C436",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 233,
+      "nt1": "a.U407",
+      "nt2": "a.A435",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 234,
+      "nt1": "a.A408",
+      "nt2": "a.U434",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 235,
+      "nt1": "a.U409",
+      "nt2": "a.G433",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 236,
+      "nt1": "a.G410",
+      "nt2": "a.A432",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 237,
+      "nt1": "a.A411",
+      "nt2": "a.A412",
+      "bp": "A+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 238,
+      "nt1": "a.A411",
+      "nt2": "a.A430",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 239,
+      "nt1": "a.A412",
+      "nt2": "a.A431",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.W",
+      "DSSR": "c.-W"
+    },
+    {
+      "index": 240,
+      "nt1": "a.G413",
+      "nt2": "a.G428",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "04-IV",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 241,
+      "nt1": "a.A414",
+      "nt2": "a.A430",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 242,
+      "nt1": "a.A415",
+      "nt2": "a.G428",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHH",
+      "DSSR": "cM+M"
+    },
+    {
+      "index": 243,
+      "nt1": "a.G416",
+      "nt2": "a.U427",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 244,
+      "nt1": "a.G417",
+      "nt2": "a.U426",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 245,
+      "nt1": "a.C418",
+      "nt2": "a.G425",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 246,
+      "nt1": "a.C419",
+      "nt2": "a.G424",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 247,
+      "nt1": "a.U420",
+      "nt2": "a.G423",
+      "bp": "U+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 248,
+      "nt1": "a.U429",
+      "nt2": "a.A431",
+      "bp": "U+A",
+      "name": "Hoogsteen",
+      "Saenger": "23-XXIII",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 249,
+      "nt1": "a.U437",
+      "nt2": "a.A495",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 250,
+      "nt1": "a.U438",
+      "nt2": "a.A496",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 251,
+      "nt1": "a.U439",
+      "nt2": "a.A496",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cH.",
+      "DSSR": "cM-."
+    },
+    {
+      "index": 252,
+      "nt1": "a.U439",
+      "nt2": "a.A498",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 253,
+      "nt1": "a.C440",
+      "nt2": "a.G497",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 254,
+      "nt1": "a.A441",
+      "nt2": "a.A493",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.W",
+      "DSSR": "c.-W"
+    },
+    {
+      "index": 255,
+      "nt1": "a.G442",
+      "nt2": "a.C492",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 256,
+      "nt1": "a.C443",
+      "nt2": "a.G491",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 257,
+      "nt1": "a.G444",
+      "nt2": "a.C490",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 258,
+      "nt1": "a.G445",
+      "nt2": "a.C489",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 259,
+      "nt1": "a.G446",
+      "nt2": "a.C488",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 260,
+      "nt1": "a.G447",
+      "nt2": "a.A487",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 261,
+      "nt1": "a.A448",
+      "nt2": "a.U486",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 262,
+      "nt1": "a.G449",
+      "nt2": "a.G484",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "03-III",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 263,
+      "nt1": "a.G450",
+      "nt2": "a.C483",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 264,
+      "nt1": "a.A452",
+      "nt2": "a.U480",
+      "bp": "A+U",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 265,
+      "nt1": "a.G453",
+      "nt2": "a.U479",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 266,
+      "nt1": "a.G454",
+      "nt2": "a.A478",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 267,
+      "nt1": "a.G454",
+      "nt2": "a.U479",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 268,
+      "nt1": "a.G455",
+      "nt2": "a.C477",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 269,
+      "nt1": "a.A456",
+      "nt2": "a.U476",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 270,
+      "nt1": "a.G457",
+      "nt2": "a.C475",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 271,
+      "nt1": "a.U458",
+      "nt2": "a.G474",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 272,
+      "nt1": "a.A459",
+      "nt2": "a.U473",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 273,
+      "nt1": "a.A460",
+      "nt2": "a.U472",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 274,
+      "nt1": "a.A461",
+      "nt2": "a.U471",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 275,
+      "nt1": "a.G462",
+      "nt2": "a.C470",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 276,
+      "nt1": "a.U463",
+      "nt2": "a.C469",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 277,
+      "nt1": "a.U464",
+      "nt2": "a.A468",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.H",
+      "DSSR": "t.-M"
+    },
+    {
+      "index": 278,
+      "nt1": "a.G481",
+      "nt2": "a.A482",
+      "bp": "G+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 279,
+      "nt1": "a.G494",
+      "nt2": "a.G497",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.H",
+      "DSSR": "c.+M"
+    },
+    {
+      "index": 280,
+      "nt1": "a.A496",
+      "nt2": "a.A498",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 281,
+      "nt1": "a.G500",
+      "nt2": "a.C545",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 282,
+      "nt1": "a.C501",
+      "nt2": "a.G544",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 283,
+      "nt1": "a.A502",
+      "nt2": "a.U543",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 284,
+      "nt1": "a.C503",
+      "nt2": "a.A510",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 285,
+      "nt1": "a.C503",
+      "nt2": "a.G542",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 286,
+      "nt1": "a.C504",
+      "nt2": "a.G541",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 287,
+      "nt1": "a.G505",
+      "nt2": "a.C526",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 288,
+      "nt1": "a.G506",
+      "nt2": "a.C525",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 289,
+      "nt1": "a.C507",
+      "nt2": "a.G524",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 290,
+      "nt1": "a.U508",
+      "nt2": "a.A509",
+      "bp": "U+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 291,
+      "nt1": "a.U508",
+      "nt2": "a.A510",
+      "bp": "U+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 292,
+      "nt1": "a.A509",
+      "nt2": "a.U543",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 293,
+      "nt1": "a.A510",
+      "nt2": "a.G542",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 294,
+      "nt1": "a.C511",
+      "nt2": "a.G540",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 295,
+      "nt1": "a.U512",
+      "nt2": "a.A539",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 296,
+      "nt1": "a.C513",
+      "nt2": "a.G538",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 297,
+      "nt1": "a.C514",
+      "nt2": "a.G537",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 298,
+      "nt1": "a.G515",
+      "nt2": "a.C536",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 299,
+      "nt1": "a.PSU516",
+      "nt2": "a.C519",
+      "bp": "P-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 300,
+      "nt1": "a.PSU516",
+      "nt2": "a.A533",
+      "bp": "P-A",
+      "name": "~rHoogsteen",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 301,
+      "nt1": "a.C519",
+      "nt2": "a.A533",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "--",
+      "DSSR": "--"
+    },
+    {
+      "index": 302,
+      "nt1": "a.A520",
+      "nt2": "a.G529",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 303,
+      "nt1": "a.A520",
+      "nt2": "a.A533",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 304,
+      "nt1": "a.A520",
+      "nt2": "a.C536",
+      "bp": "A+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WS",
+      "DSSR": ".W+m"
+    },
+    {
+      "index": 305,
+      "nt1": "a.G521",
+      "nt2": "a.C528",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 306,
+      "nt1": "a.C522",
+      "nt2": "a.G7M527",
+      "bp": "C-g",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 307,
+      "nt1": "a.G7M527",
+      "nt2": "a.A535",
+      "bp": "g+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 308,
+      "nt1": "a.A532",
+      "nt2": "a.G1206",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 309,
+      "nt1": "a.A563",
+      "nt2": "a.U884",
+      "bp": "A+U",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 310,
+      "nt1": "a.G567",
+      "nt2": "a.C883",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 311,
+      "nt1": "a.G568",
+      "nt2": "a.A574",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 312,
+      "nt1": "a.G568",
+      "nt2": "a.C882",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 313,
+      "nt1": "a.C569",
+      "nt2": "a.G881",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 314,
+      "nt1": "a.G570",
+      "nt2": "a.C866",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 315,
+      "nt1": "a.U571",
+      "nt2": "a.A865",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 316,
+      "nt1": "a.A573",
+      "nt2": "a.C883",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 317,
+      "nt1": "a.G575",
+      "nt2": "a.C880",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 318,
+      "nt1": "a.G577",
+      "nt2": "a.C764",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 319,
+      "nt1": "a.C578",
+      "nt2": "a.G763",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 320,
+      "nt1": "a.A579",
+      "nt2": "a.U762",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 321,
+      "nt1": "a.C580",
+      "nt2": "a.G761",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 322,
+      "nt1": "a.G581",
+      "nt2": "a.G760",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.H",
+      "DSSR": "t.-M"
+    },
+    {
+      "index": 323,
+      "nt1": "a.C582",
+      "nt2": "a.A759",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 324,
+      "nt1": "a.A583",
+      "nt2": "a.C758",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 325,
+      "nt1": "a.G584",
+      "nt2": "a.U757",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 326,
+      "nt1": "a.G585",
+      "nt2": "a.C756",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 327,
+      "nt1": "a.C586",
+      "nt2": "a.G755",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 328,
+      "nt1": "a.G588",
+      "nt2": "a.C651",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 329,
+      "nt1": "a.U589",
+      "nt2": "a.G650",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 330,
+      "nt1": "a.U590",
+      "nt2": "a.A649",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 331,
+      "nt1": "a.U591",
+      "nt2": "a.A648",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 332,
+      "nt1": "a.G592",
+      "nt2": "a.C647",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 333,
+      "nt1": "a.U593",
+      "nt2": "a.G646",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 334,
+      "nt1": "a.U594",
+      "nt2": "a.G645",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 335,
+      "nt1": "a.A595",
+      "nt2": "a.A596",
+      "bp": "A+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 336,
+      "nt1": "a.A596",
+      "nt2": "a.U644",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 337,
+      "nt1": "a.G597",
+      "nt2": "a.C643",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 338,
+      "nt1": "a.U598",
+      "nt2": "a.A640",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 339,
+      "nt1": "a.U598",
+      "nt2": "a.A642",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.W",
+      "DSSR": "c.-W"
+    },
+    {
+      "index": 340,
+      "nt1": "a.C599",
+      "nt2": "a.G639",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 341,
+      "nt1": "a.A600",
+      "nt2": "a.U638",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 342,
+      "nt1": "a.G601",
+      "nt2": "a.C637",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 343,
+      "nt1": "a.A602",
+      "nt2": "a.U636",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 344,
+      "nt1": "a.U603",
+      "nt2": "a.A635",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 345,
+      "nt1": "a.G604",
+      "nt2": "a.C634",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 346,
+      "nt1": "a.U605",
+      "nt2": "a.G633",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 347,
+      "nt1": "a.C611",
+      "nt2": "a.A629",
+      "bp": "C-A",
+      "name": "~Wobble",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 348,
+      "nt1": "a.C612",
+      "nt2": "a.G628",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 349,
+      "nt1": "a.C613",
+      "nt2": "a.G627",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 350,
+      "nt1": "a.C614",
+      "nt2": "a.G626",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 351,
+      "nt1": "a.G615",
+      "nt2": "a.U625",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 352,
+      "nt1": "a.G616",
+      "nt2": "a.C624",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 353,
+      "nt1": "a.G617",
+      "nt2": "a.C623",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 354,
+      "nt1": "a.C618",
+      "nt2": "a.A622",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 355,
+      "nt1": "a.U641",
+      "nt2": "a.A642",
+      "bp": "U+A",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 356,
+      "nt1": "a.U641",
+      "nt2": "a.C643",
+      "bp": "U+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 357,
+      "nt1": "a.U652",
+      "nt2": "a.A753",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 358,
+      "nt1": "a.G654",
+      "nt2": "a.G752",
+      "bp": "G-G",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 359,
+      "nt1": "a.G654",
+      "nt2": "a.C754",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 360,
+      "nt1": "a.A655",
+      "nt2": "a.U751",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 361,
+      "nt1": "a.G656",
+      "nt2": "a.C750",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 362,
+      "nt1": "a.U657",
+      "nt2": "a.A749",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 363,
+      "nt1": "a.C658",
+      "nt2": "a.G748",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 364,
+      "nt1": "a.U659",
+      "nt2": "a.A747",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 365,
+      "nt1": "a.C660",
+      "nt2": "a.G745",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 366,
+      "nt1": "a.G661",
+      "nt2": "a.C744",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 367,
+      "nt1": "a.U662",
+      "nt2": "a.A743",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 368,
+      "nt1": "a.A663",
+      "nt2": "a.G742",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 369,
+      "nt1": "a.G664",
+      "nt2": "a.G741",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 370,
+      "nt1": "a.A665",
+      "nt2": "a.G724",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "09-IX",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 371,
+      "nt1": "a.G666",
+      "nt2": "a.U740",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 372,
+      "nt1": "a.G667",
+      "nt2": "a.C739",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 373,
+      "nt1": "a.G668",
+      "nt2": "a.C738",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 374,
+      "nt1": "a.G669",
+      "nt2": "a.C737",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 375,
+      "nt1": "a.G670",
+      "nt2": "a.C736",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 376,
+      "nt1": "a.G671",
+      "nt2": "a.C735",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 377,
+      "nt1": "a.U672",
+      "nt2": "a.G734",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 378,
+      "nt1": "a.A673",
+      "nt2": "a.U717",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 379,
+      "nt1": "a.G674",
+      "nt2": "a.A716",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 380,
+      "nt1": "a.A675",
+      "nt2": "a.A715",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 381,
+      "nt1": "a.A676",
+      "nt2": "a.G714",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 382,
+      "nt1": "a.U677",
+      "nt2": "a.G713",
+      "bp": "U-G",
+      "name": "sWobble",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 383,
+      "nt1": "a.U678",
+      "nt2": "a.A712",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 384,
+      "nt1": "a.C679",
+      "nt2": "a.G711",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 385,
+      "nt1": "a.C680",
+      "nt2": "a.G710",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 386,
+      "nt1": "a.A681",
+      "nt2": "a.U709",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 387,
+      "nt1": "a.G682",
+      "nt2": "a.C708",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 388,
+      "nt1": "a.G683",
+      "nt2": "a.U707",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 389,
+      "nt1": "a.U684",
+      "nt2": "a.A706",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 390,
+      "nt1": "a.G685",
+      "nt2": "a.G705",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 391,
+      "nt1": "a.U686",
+      "nt2": "a.A704",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 392,
+      "nt1": "a.A687",
+      "nt2": "a.G703",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 393,
+      "nt1": "a.G688",
+      "nt2": "a.C699",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 394,
+      "nt1": "a.C689",
+      "nt2": "a.G698",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 395,
+      "nt1": "a.G690",
+      "nt2": "a.U697",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 396,
+      "nt1": "a.G691",
+      "nt2": "a.A696",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 397,
+      "nt1": "a.A695",
+      "nt2": "a.G786",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 398,
+      "nt1": "a.G714",
+      "nt2": "a.A777",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm-m"
+    },
+    {
+      "index": 399,
+      "nt1": "a.G722",
+      "nt2": "a.G733",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "03-III",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 400,
+      "nt1": "a.G725",
+      "nt2": "a.C732",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 401,
+      "nt1": "a.C726",
+      "nt2": "a.G731",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 402,
+      "nt1": "a.G727",
+      "nt2": "a.G730",
+      "bp": "G-G",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 403,
+      "nt1": "a.G765",
+      "nt2": "a.A816",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 404,
+      "nt1": "a.A766",
+      "nt2": "a.U813",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 405,
+      "nt1": "a.A766",
+      "nt2": "a.G1525",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 406,
+      "nt1": "a.A767",
+      "nt2": "a.G1511",
+      "bp": "A+G",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 407,
+      "nt1": "a.A768",
+      "nt2": "a.C811",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 408,
+      "nt1": "a.G769",
+      "nt2": "a.C810",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 409,
+      "nt1": "a.G769",
+      "nt2": "a.A900",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 410,
+      "nt1": "a.C770",
+      "nt2": "a.G809",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 411,
+      "nt1": "a.C770",
+      "nt2": "a.C899",
+      "bp": "C-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 412,
+      "nt1": "a.G771",
+      "nt2": "a.C808",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 413,
+      "nt1": "a.U772",
+      "nt2": "a.A807",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 414,
+      "nt1": "a.G773",
+      "nt2": "a.C806",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 415,
+      "nt1": "a.G774",
+      "nt2": "a.C805",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 416,
+      "nt1": "a.G775",
+      "nt2": "a.U804",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WH",
+      "DSSR": ".W-M"
+    },
+    {
+      "index": 417,
+      "nt1": "a.G776",
+      "nt2": "a.G803",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 418,
+      "nt1": "a.G778",
+      "nt2": "a.U804",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 419,
+      "nt1": "a.C779",
+      "nt2": "a.G803",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 420,
+      "nt1": "a.A780",
+      "nt2": "a.A802",
+      "bp": "A-A",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 421,
+      "nt1": "a.A781",
+      "nt2": "a.U801",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 422,
+      "nt1": "a.A782",
+      "nt2": "a.G800",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 423,
+      "nt1": "a.C783",
+      "nt2": "a.G799",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 424,
+      "nt1": "a.A784",
+      "nt2": "a.U798",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 425,
+      "nt1": "a.G785",
+      "nt2": "a.C797",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 426,
+      "nt1": "a.G786",
+      "nt2": "a.C796",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 427,
+      "nt1": "a.A787",
+      "nt2": "a.C795",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WH",
+      "DSSR": ".W-M"
+    },
+    {
+      "index": 428,
+      "nt1": "a.U788",
+      "nt2": "a.A794",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 429,
+      "nt1": "a.U788",
+      "nt2": "a.C795",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.W",
+      "DSSR": "c.-W"
+    },
+    {
+      "index": 430,
+      "nt1": "a.C810",
+      "nt2": "a.C899",
+      "bp": "C+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 431,
+      "nt1": "a.G812",
+      "nt2": "a.U813",
+      "bp": "G+U",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 432,
+      "nt1": "a.C817",
+      "nt2": "a.G1529",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 433,
+      "nt1": "a.U820",
+      "nt2": "a.A873",
+      "bp": "U+A",
+      "name": "Hoogsteen",
+      "Saenger": "23-XXIII",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 434,
+      "nt1": "a.G821",
+      "nt2": "a.C879",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 435,
+      "nt1": "a.U822",
+      "nt2": "a.A878",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 436,
+      "nt1": "a.C823",
+      "nt2": "a.G877",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 437,
+      "nt1": "a.G824",
+      "nt2": "a.C876",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 438,
+      "nt1": "a.A825",
+      "nt2": "a.U875",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 439,
+      "nt1": "a.C826",
+      "nt2": "a.G874",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 440,
+      "nt1": "a.U827",
+      "nt2": "a.A872",
+      "bp": "U+A",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 441,
+      "nt1": "a.U828",
+      "nt2": "a.G858",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.S",
+      "DSSR": "t.-m"
+    },
+    {
+      "index": 442,
+      "nt1": "a.G829",
+      "nt2": "a.C857",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 443,
+      "nt1": "a.G830",
+      "nt2": "a.C856",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 444,
+      "nt1": "a.A831",
+      "nt2": "a.U855",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 445,
+      "nt1": "a.G832",
+      "nt2": "a.U854",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 446,
+      "nt1": "a.G833",
+      "nt2": "a.C853",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 447,
+      "nt1": "a.U834",
+      "nt2": "a.G852",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 448,
+      "nt1": "a.U835",
+      "nt2": "a.G851",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 449,
+      "nt1": "a.G836",
+      "nt2": "a.U850",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 450,
+      "nt1": "a.U837",
+      "nt2": "a.G849",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 451,
+      "nt1": "a.G838",
+      "nt2": "a.C848",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 452,
+      "nt1": "a.C839",
+      "nt2": "a.G847",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 453,
+      "nt1": "a.C840",
+      "nt2": "a.G846",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 454,
+      "nt1": "a.U855",
+      "nt2": "a.U871",
+      "bp": "U+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tH.",
+      "DSSR": "tM+."
+    },
+    {
+      "index": 455,
+      "nt1": "a.A860",
+      "nt2": "a.G869",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 456,
+      "nt1": "a.A860",
+      "nt2": "a.A872",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 457,
+      "nt1": "a.G861",
+      "nt2": "a.C868",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 458,
+      "nt1": "a.C862",
+      "nt2": "a.G867",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 459,
+      "nt1": "a.U863",
+      "nt2": "a.C866",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 460,
+      "nt1": "a.A864",
+      "nt2": "a.G917",
+      "bp": "A+G",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 461,
+      "nt1": "a.G867",
+      "nt2": "a.A873",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 462,
+      "nt1": "a.G885",
+      "nt2": "a.C912",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 463,
+      "nt1": "a.G886",
+      "nt2": "a.U911",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 464,
+      "nt1": "a.G887",
+      "nt2": "a.C910",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 465,
+      "nt1": "a.G888",
+      "nt2": "a.A909",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 466,
+      "nt1": "a.A889",
+      "nt2": "a.A908",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "02-II",
+      "LW": "tHH",
+      "DSSR": "tM+M"
+    },
+    {
+      "index": 467,
+      "nt1": "a.U891",
+      "nt2": "a.A907",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 468,
+      "nt1": "a.A892",
+      "nt2": "a.A906",
+      "bp": "A-A",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 469,
+      "nt1": "a.C893",
+      "nt2": "a.A906",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WS",
+      "DSSR": ".W-m"
+    },
+    {
+      "index": 470,
+      "nt1": "a.G894",
+      "nt2": "a.U905",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 471,
+      "nt1": "a.G895",
+      "nt2": "a.U904",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 472,
+      "nt1": "a.C896",
+      "nt2": "a.G903",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 473,
+      "nt1": "a.C897",
+      "nt2": "a.G902",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 474,
+      "nt1": "a.G898",
+      "nt2": "a.A901",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 475,
+      "nt1": "a.A909",
+      "nt2": "a.A1413",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 476,
+      "nt1": "a.A919",
+      "nt2": "a.A1080",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 477,
+      "nt1": "a.U921",
+      "nt2": "a.A1396",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 478,
+      "nt1": "a.G922",
+      "nt2": "a.C1395",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 479,
+      "nt1": "a.G922",
+      "nt2": "a.A1398",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 480,
+      "nt1": "a.A923",
+      "nt2": "a.U1393",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 481,
+      "nt1": "a.C924",
+      "nt2": "a.G1392",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 482,
+      "nt1": "a.C924",
+      "nt2": "a.A1502",
+      "bp": "C+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 483,
+      "nt1": "a.G925",
+      "nt2": "a.U1391",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 484,
+      "nt1": "a.G927",
+      "nt2": "a.U1390",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 485,
+      "nt1": "a.G928",
+      "nt2": "a.C1389",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 486,
+      "nt1": "a.G929",
+      "nt2": "a.C1388",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 487,
+      "nt1": "a.C930",
+      "nt2": "a.G1387",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 488,
+      "nt1": "a.C931",
+      "nt2": "a.G1386",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 489,
+      "nt1": "a.C932",
+      "nt2": "a.G1385",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 490,
+      "nt1": "a.G933",
+      "nt2": "a.C1384",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 491,
+      "nt1": "a.C934",
+      "nt2": "a.A938",
+      "bp": "C+A",
+      "name": "~rWobble",
+      "Saenger": "26-XXVI",
+      "LW": ".WW",
+      "DSSR": ".W+W"
+    },
+    {
+      "index": 492,
+      "nt1": "a.A935",
+      "nt2": "a.U1380",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 493,
+      "nt1": "a.A935",
+      "nt2": "a.C1383",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 494,
+      "nt1": "a.C936",
+      "nt2": "a.G1379",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 495,
+      "nt1": "a.C936",
+      "nt2": "a.C1382",
+      "bp": "C-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 496,
+      "nt1": "a.A937",
+      "nt2": "a.U1345",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cW.",
+      "DSSR": "cW-."
+    },
+    {
+      "index": 497,
+      "nt1": "a.A937",
+      "nt2": "a.C1378",
+      "bp": "A-C",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 498,
+      "nt1": "a.G939",
+      "nt2": "a.C1344",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 499,
+      "nt1": "a.C940",
+      "nt2": "a.G1343",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 500,
+      "nt1": "a.G941",
+      "nt2": "a.C1342",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 501,
+      "nt1": "a.G942",
+      "nt2": "a.U1341",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 502,
+      "nt1": "a.U943",
+      "nt2": "a.A1340",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 503,
+      "nt1": "a.G944",
+      "nt2": "a.A1339",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 504,
+      "nt1": "a.G945",
+      "nt2": "a.A1236",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 505,
+      "nt1": "a.A946",
+      "nt2": "a.U1235",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 506,
+      "nt1": "a.A946",
+      "nt2": "a.A1333",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 507,
+      "nt1": "a.G947",
+      "nt2": "a.C1234",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 508,
+      "nt1": "a.C948",
+      "nt2": "a.G1233",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 509,
+      "nt1": "a.A949",
+      "nt2": "a.U1232",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 510,
+      "nt1": "a.U950",
+      "nt2": "a.G1231",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 511,
+      "nt1": "a.G951",
+      "nt2": "a.C970",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 512,
+      "nt1": "a.G951",
+      "nt2": "a.C1230",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 513,
+      "nt1": "a.U952",
+      "nt2": "a.A1229",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 514,
+      "nt1": "a.G953",
+      "nt2": "a.C1228",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 515,
+      "nt1": "a.G954",
+      "nt2": "a.C1226",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 516,
+      "nt1": "a.G954",
+      "nt2": "a.A1227",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 517,
+      "nt1": "a.U955",
+      "nt2": "a.A1225",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 518,
+      "nt1": "a.U956",
+      "nt2": "a.U960",
+      "bp": "U+U",
+      "name": "--",
+      "Saenger": "13-XIII",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 519,
+      "nt1": "a.U957",
+      "nt2": "a.A959",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 520,
+      "nt1": "a.A958",
+      "nt2": "a.C985",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 521,
+      "nt1": "a.A959",
+      "nt2": "a.G1221",
+      "bp": "A+G",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 522,
+      "nt1": "a.U961",
+      "nt2": "a.A974",
+      "bp": "U+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "..W",
+      "DSSR": "..+W"
+    },
+    {
+      "index": 523,
+      "nt1": "a.U961",
+      "nt2": "a.A1201",
+      "bp": "U+A",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 524,
+      "nt1": "a.C962",
+      "nt2": "a.G973",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 525,
+      "nt1": "a.G963",
+      "nt2": "a.C972",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 526,
+      "nt1": "a.2MG966",
+      "nt2": "a.C1400",
+      "bp": "g+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 527,
+      "nt1": "a.G976",
+      "nt2": "a.C1359",
+      "bp": "G+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".HS",
+      "DSSR": ".M+m"
+    },
+    {
+      "index": 528,
+      "nt1": "a.A978",
+      "nt2": "a.G1316",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 529,
+      "nt1": "a.A978",
+      "nt2": "a.A1360",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 530,
+      "nt1": "a.U982",
+      "nt2": "a.G1222",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": ".WW",
+      "DSSR": ".W-W"
+    },
+    {
+      "index": 531,
+      "nt1": "a.C984",
+      "nt2": "a.G1221",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 532,
+      "nt1": "a.C985",
+      "nt2": "a.G1220",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 533,
+      "nt1": "a.U986",
+      "nt2": "a.A1219",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 534,
+      "nt1": "a.G987",
+      "nt2": "a.C1218",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 535,
+      "nt1": "a.G988",
+      "nt2": "a.G1015",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 536,
+      "nt1": "a.G988",
+      "nt2": "a.C1217",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 537,
+      "nt1": "a.U989",
+      "nt2": "a.A1216",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 538,
+      "nt1": "a.C990",
+      "nt2": "a.G1215",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 539,
+      "nt1": "a.U991",
+      "nt2": "a.A1213",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 540,
+      "nt1": "a.U992",
+      "nt2": "a.A1044",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 541,
+      "nt1": "a.G993",
+      "nt2": "a.C995",
+      "bp": "G+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 542,
+      "nt1": "a.G993",
+      "nt2": "a.A996",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.H",
+      "DSSR": "c.+M"
+    },
+    {
+      "index": 543,
+      "nt1": "a.G993",
+      "nt2": "a.C1045",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 544,
+      "nt1": "a.A994",
+      "nt2": "a.A1046",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 545,
+      "nt1": "a.C995",
+      "nt2": "a.A1046",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".WS",
+      "DSSR": ".W-m"
+    },
+    {
+      "index": 546,
+      "nt1": "a.A996",
+      "nt2": "a.C1045",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 547,
+      "nt1": "a.U997",
+      "nt2": "a.A1044",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 548,
+      "nt1": "a.C998",
+      "nt2": "a.G1043",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 549,
+      "nt1": "a.C999",
+      "nt2": "a.G1041",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 550,
+      "nt1": "a.A1000",
+      "nt2": "a.U1040",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 551,
+      "nt1": "a.C1001",
+      "nt2": "a.G1039",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 552,
+      "nt1": "a.G1002",
+      "nt2": "a.C1038",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 553,
+      "nt1": "a.G1003",
+      "nt2": "a.C1037",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 554,
+      "nt1": "a.A1005",
+      "nt2": "a.G1024",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 555,
+      "nt1": "a.G1006",
+      "nt2": "a.U1023",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 556,
+      "nt1": "a.U1007",
+      "nt2": "a.A1022",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 557,
+      "nt1": "a.U1008",
+      "nt2": "a.A1021",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 558,
+      "nt1": "a.U1009",
+      "nt2": "a.G1020",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 559,
+      "nt1": "a.U1010",
+      "nt2": "a.A1019",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 560,
+      "nt1": "a.C1011",
+      "nt2": "a.G1018",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 561,
+      "nt1": "a.A1012",
+      "nt2": "a.U1017",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 562,
+      "nt1": "a.G1013",
+      "nt2": "a.A1016",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 563,
+      "nt1": "a.G1026",
+      "nt2": "a.A1035",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 564,
+      "nt1": "a.C1028",
+      "nt2": "a.G1033",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 565,
+      "nt1": "a.U1029",
+      "nt2": "a.C1031",
+      "bp": "U+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm+m"
+    },
+    {
+      "index": 566,
+      "nt1": "a.U1029",
+      "nt2": "a.G1033",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 567,
+      "nt1": "a.A1046",
+      "nt2": "a.U1211",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tH.",
+      "DSSR": "tM-."
+    },
+    {
+      "index": 568,
+      "nt1": "a.G1047",
+      "nt2": "a.C1210",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 569,
+      "nt1": "a.G1048",
+      "nt2": "a.C1209",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 570,
+      "nt1": "a.G1048",
+      "nt2": "a.C1214",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 571,
+      "nt1": "a.G1050",
+      "nt2": "a.C1208",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 572,
+      "nt1": "a.C1051",
+      "nt2": "a.2MG1207",
+      "bp": "C-g",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 573,
+      "nt1": "a.U1052",
+      "nt2": "a.G1206",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 574,
+      "nt1": "a.G1053",
+      "nt2": "a.G1057",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 575,
+      "nt1": "a.G1053",
+      "nt2": "a.C1203",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": ".W.",
+      "DSSR": ".W-."
+    },
+    {
+      "index": 576,
+      "nt1": "a.A1055",
+      "nt2": "a.C1200",
+      "bp": "A-C",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 577,
+      "nt1": "a.A1055",
+      "nt2": "a.U1205",
+      "bp": "A-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 578,
+      "nt1": "a.U1056",
+      "nt2": "a.A1204",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 579,
+      "nt1": "a.G1057",
+      "nt2": "a.C1203",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 580,
+      "nt1": "a.G1058",
+      "nt2": "a.U1199",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 581,
+      "nt1": "a.G1058",
+      "nt2": "a.U1202",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 582,
+      "nt1": "a.C1059",
+      "nt2": "a.G1198",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 583,
+      "nt1": "a.U1060",
+      "nt2": "a.A1197",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 584,
+      "nt1": "a.G1061",
+      "nt2": "a.C1195",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 585,
+      "nt1": "a.U1062",
+      "nt2": "a.U1194",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "16-XVI",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 586,
+      "nt1": "a.C1063",
+      "nt2": "a.G1193",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 587,
+      "nt1": "a.G1064",
+      "nt2": "a.G1190",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "04-IV",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 588,
+      "nt1": "a.G1064",
+      "nt2": "a.C1192",
+      "bp": "G+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 589,
+      "nt1": "a.C1066",
+      "nt2": "a.A1191",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 590,
+      "nt1": "a.G1068",
+      "nt2": "a.C1107",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 591,
+      "nt1": "a.C1069",
+      "nt2": "a.G1106",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 592,
+      "nt1": "a.U1070",
+      "nt2": "a.G1094",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 593,
+      "nt1": "a.U1070",
+      "nt2": "a.A1105",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 594,
+      "nt1": "a.C1071",
+      "nt2": "a.U1085",
+      "bp": "C+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHH",
+      "DSSR": "tM+M"
+    },
+    {
+      "index": 595,
+      "nt1": "a.C1071",
+      "nt2": "a.G1104",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 596,
+      "nt1": "a.G1072",
+      "nt2": "a.G1084",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 597,
+      "nt1": "a.G1072",
+      "nt2": "a.C1103",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 598,
+      "nt1": "a.U1073",
+      "nt2": "a.G1084",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 599,
+      "nt1": "a.U1073",
+      "nt2": "a.A1102",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 600,
+      "nt1": "a.G1074",
+      "nt2": "a.U1083",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 601,
+      "nt1": "a.G1074",
+      "nt2": "a.A1101",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 602,
+      "nt1": "a.U1075",
+      "nt2": "a.A1082",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 603,
+      "nt1": "a.U1076",
+      "nt2": "a.A1081",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 604,
+      "nt1": "a.G1077",
+      "nt2": "a.A1080",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 605,
+      "nt1": "a.G1084",
+      "nt2": "a.A1102",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 606,
+      "nt1": "a.U1086",
+      "nt2": "a.G1099",
+      "bp": "U-G",
+      "name": "~Wobble",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 607,
+      "nt1": "a.U1086",
+      "nt2": "a.C1100",
+      "bp": "U-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 608,
+      "nt1": "a.G1087",
+      "nt2": "a.C1098",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 609,
+      "nt1": "a.G1088",
+      "nt2": "a.C1097",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 610,
+      "nt1": "a.G1088",
+      "nt2": "a.A1167",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 611,
+      "nt1": "a.G1089",
+      "nt2": "a.C1096",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 612,
+      "nt1": "a.G1089",
+      "nt2": "a.A1170",
+      "bp": "G+A",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 613,
+      "nt1": "a.U1090",
+      "nt2": "a.U1095",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "16-XVI",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 614,
+      "nt1": "a.C1113",
+      "nt2": "a.G1187",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 615,
+      "nt1": "a.C1114",
+      "nt2": "a.G1186",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 616,
+      "nt1": "a.U1115",
+      "nt2": "a.G1185",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 617,
+      "nt1": "a.U1116",
+      "nt2": "a.G1184",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 618,
+      "nt1": "a.U1118",
+      "nt2": "a.A1155",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 619,
+      "nt1": "a.C1119",
+      "nt2": "a.G1154",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 620,
+      "nt1": "a.C1120",
+      "nt2": "a.G1153",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 621,
+      "nt1": "a.U1121",
+      "nt2": "a.A1152",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 622,
+      "nt1": "a.U1122",
+      "nt2": "a.A1151",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 623,
+      "nt1": "a.U1123",
+      "nt2": "a.A1150",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 624,
+      "nt1": "a.G1124",
+      "nt2": "a.U1125",
+      "bp": "G+U",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 625,
+      "nt1": "a.G1124",
+      "nt2": "a.C1149",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 626,
+      "nt1": "a.U1125",
+      "nt2": "a.A1280",
+      "bp": "U+A",
+      "name": "Hoogsteen",
+      "Saenger": "23-XXIII",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 627,
+      "nt1": "a.G1127",
+      "nt2": "a.A1145",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 628,
+      "nt1": "a.G1127",
+      "nt2": "a.U1148",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 629,
+      "nt1": "a.C1128",
+      "nt2": "a.G1144",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 630,
+      "nt1": "a.C1128",
+      "nt2": "a.A1146",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "..H",
+      "DSSR": "..-M"
+    },
+    {
+      "index": 631,
+      "nt1": "a.C1128",
+      "nt2": "a.C1147",
+      "bp": "C-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 632,
+      "nt1": "a.C1129",
+      "nt2": "a.G1143",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 633,
+      "nt1": "a.G1131",
+      "nt2": "a.G1143",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 634,
+      "nt1": "a.C1132",
+      "nt2": "a.G1139",
+      "bp": "C-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.W",
+      "DSSR": "c.-W"
+    },
+    {
+      "index": 635,
+      "nt1": "a.C1132",
+      "nt2": "a.G1142",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 636,
+      "nt1": "a.G1133",
+      "nt2": "a.C1141",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 637,
+      "nt1": "a.G1134",
+      "nt2": "a.C1140",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 638,
+      "nt1": "a.U1135",
+      "nt2": "a.G1138",
+      "bp": "U+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 639,
+      "nt1": "a.G1139",
+      "nt2": "a.G1142",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cWH",
+      "DSSR": "cW+M"
+    },
+    {
+      "index": 640,
+      "nt1": "a.G1144",
+      "nt2": "a.A1146",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 641,
+      "nt1": "a.C1149",
+      "nt2": "a.A1280",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 642,
+      "nt1": "a.G1156",
+      "nt2": "a.A1179",
+      "bp": "G+A",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 643,
+      "nt1": "a.A1157",
+      "nt2": "a.G1178",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 644,
+      "nt1": "a.C1158",
+      "nt2": "a.G1181",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 645,
+      "nt1": "a.U1159",
+      "nt2": "a.C1161",
+      "bp": "U+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "c.H",
+      "DSSR": "c.+M"
+    },
+    {
+      "index": 646,
+      "nt1": "a.G1160",
+      "nt2": "a.A1176",
+      "bp": "G-A",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 647,
+      "nt1": "a.G1160",
+      "nt2": "a.G1182",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "06-VI",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 648,
+      "nt1": "a.C1161",
+      "nt2": "a.G1175",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 649,
+      "nt1": "a.C1162",
+      "nt2": "a.G1174",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 650,
+      "nt1": "a.A1163",
+      "nt2": "a.U1173",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 651,
+      "nt1": "a.G1164",
+      "nt2": "a.C1172",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 652,
+      "nt1": "a.U1165",
+      "nt2": "a.A1171",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 653,
+      "nt1": "a.G1166",
+      "nt2": "a.A1170",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 654,
+      "nt1": "a.A1176",
+      "nt2": "a.G1182",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tH.",
+      "DSSR": "tM-."
+    },
+    {
+      "index": 655,
+      "nt1": "a.G1177",
+      "nt2": "a.G1181",
+      "bp": "G-G",
+      "name": "~rHoogsteen",
+      "Saenger": "07-VII",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 656,
+      "nt1": "a.C1200",
+      "nt2": "a.U1205",
+      "bp": "C+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 657,
+      "nt1": "a.C1237",
+      "nt2": "a.G1337",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 658,
+      "nt1": "a.A1238",
+      "nt2": "a.G1241",
+      "bp": "A-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 659,
+      "nt1": "a.A1238",
+      "nt2": "a.U1301",
+      "bp": "A-U",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 660,
+      "nt1": "a.A1239",
+      "nt2": "a.A1299",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 661,
+      "nt1": "a.G1241",
+      "nt2": "a.C1296",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 662,
+      "nt1": "a.G1242",
+      "nt2": "a.U1295",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 663,
+      "nt1": "a.G1242",
+      "nt2": "a.C1302",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWS",
+      "DSSR": "cW-m"
+    },
+    {
+      "index": 664,
+      "nt1": "a.C1243",
+      "nt2": "a.G1294",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 665,
+      "nt1": "a.G1244",
+      "nt2": "a.C1293",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 666,
+      "nt1": "a.C1245",
+      "nt2": "a.G1292",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 667,
+      "nt1": "a.A1246",
+      "nt2": "a.U1291",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 668,
+      "nt1": "a.U1247",
+      "nt2": "a.G1290",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 669,
+      "nt1": "a.A1248",
+      "nt2": "a.A1289",
+      "bp": "A-A",
+      "name": "--",
+      "Saenger": "05-V",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 670,
+      "nt1": "a.C1249",
+      "nt2": "a.A1288",
+      "bp": "C-A",
+      "name": "~rHoogsteen",
+      "Saenger": "25-XXV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 671,
+      "nt1": "a.A1250",
+      "nt2": "a.G1353",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 672,
+      "nt1": "a.A1252",
+      "nt2": "a.A1285",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "01-I",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 673,
+      "nt1": "a.G1253",
+      "nt2": "a.C1284",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 674,
+      "nt1": "a.A1254",
+      "nt2": "a.U1283",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 675,
+      "nt1": "a.G1255",
+      "nt2": "a.G1258",
+      "bp": "G-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 676,
+      "nt1": "a.G1255",
+      "nt2": "a.C1259",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 677,
+      "nt1": "a.G1255",
+      "nt2": "a.G1276",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 678,
+      "nt1": "a.G1255",
+      "nt2": "a.C1282",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 679,
+      "nt1": "a.G1258",
+      "nt2": "a.C1277",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 680,
+      "nt1": "a.G1258",
+      "nt2": "a.G1279",
+      "bp": "G+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "t.W",
+      "DSSR": "t.+W"
+    },
+    {
+      "index": 681,
+      "nt1": "a.C1259",
+      "nt2": "a.G1276",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 682,
+      "nt1": "a.G1260",
+      "nt2": "a.A1275",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 683,
+      "nt1": "a.A1261",
+      "nt2": "a.A1274",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 684,
+      "nt1": "a.C1262",
+      "nt2": "a.C1273",
+      "bp": "C-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 685,
+      "nt1": "a.C1263",
+      "nt2": "a.G1272",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 686,
+      "nt1": "a.U1264",
+      "nt2": "a.A1271",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 687,
+      "nt1": "a.C1265",
+      "nt2": "a.G1270",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 688,
+      "nt1": "a.G1266",
+      "nt2": "a.A1269",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 689,
+      "nt1": "a.G1268",
+      "nt2": "a.U1326",
+      "bp": "G-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 690,
+      "nt1": "a.A1269",
+      "nt2": "a.G1312",
+      "bp": "A+G",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 691,
+      "nt1": "a.G1276",
+      "nt2": "a.C1282",
+      "bp": "G-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 692,
+      "nt1": "a.C1277",
+      "nt2": "a.G1279",
+      "bp": "C-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 693,
+      "nt1": "a.A1287",
+      "nt2": "a.G1370",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 694,
+      "nt1": "a.G1297",
+      "nt2": "a.U1298",
+      "bp": "G+U",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 695,
+      "nt1": "a.G1300",
+      "nt2": "a.U1301",
+      "bp": "G+U",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 696,
+      "nt1": "a.C1303",
+      "nt2": "a.G1334",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 697,
+      "nt1": "a.G1304",
+      "nt2": "a.A1333",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 698,
+      "nt1": "a.G1305",
+      "nt2": "a.A1332",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 699,
+      "nt1": "a.A1306",
+      "nt2": "a.G1331",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 700,
+      "nt1": "a.U1307",
+      "nt2": "a.U1330",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "16-XVI",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 701,
+      "nt1": "a.U1308",
+      "nt2": "a.A1329",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 702,
+      "nt1": "a.G1309",
+      "nt2": "a.C1328",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 703,
+      "nt1": "a.G1310",
+      "nt2": "a.C1327",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 704,
+      "nt1": "a.A1311",
+      "nt2": "a.U1326",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 705,
+      "nt1": "a.G1312",
+      "nt2": "a.C1325",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 706,
+      "nt1": "a.U1313",
+      "nt2": "a.A1324",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 707,
+      "nt1": "a.C1314",
+      "nt2": "a.G1323",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 708,
+      "nt1": "a.U1315",
+      "nt2": "a.A1319",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 709,
+      "nt1": "a.U1315",
+      "nt2": "a.A1360",
+      "bp": "U-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 710,
+      "nt1": "a.A1319",
+      "nt2": "a.G1361",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "10-X",
+      "LW": "tWS",
+      "DSSR": "tW+m"
+    },
+    {
+      "index": 711,
+      "nt1": "a.U1345",
+      "nt2": "a.U1376",
+      "bp": "U+U",
+      "name": "--",
+      "Saenger": "13-XIII",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 712,
+      "nt1": "a.A1346",
+      "nt2": "a.A1375",
+      "bp": "A+A",
+      "name": "--",
+      "Saenger": "02-II",
+      "LW": "tHH",
+      "DSSR": "tM+M"
+    },
+    {
+      "index": 713,
+      "nt1": "a.G1347",
+      "nt2": "a.U1348",
+      "bp": "G+U",
+      "name": "Platform",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 714,
+      "nt1": "a.U1348",
+      "nt2": "a.A1374",
+      "bp": "U-A",
+      "name": "rHoogsteen",
+      "Saenger": "24-XXIV",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    },
+    {
+      "index": 715,
+      "nt1": "a.A1349",
+      "nt2": "a.G1373",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 716,
+      "nt1": "a.A1350",
+      "nt2": "a.U1372",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 717,
+      "nt1": "a.U1351",
+      "nt2": "a.G1371",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 718,
+      "nt1": "a.C1352",
+      "nt2": "a.G1370",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 719,
+      "nt1": "a.G1353",
+      "nt2": "a.C1369",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 720,
+      "nt1": "a.U1354",
+      "nt2": "a.A1368",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 721,
+      "nt1": "a.G1355",
+      "nt2": "a.C1367",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 722,
+      "nt1": "a.G1356",
+      "nt2": "a.C1366",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 723,
+      "nt1": "a.A1357",
+      "nt2": "a.G1365",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 724,
+      "nt1": "a.U1358",
+      "nt2": "a.A1363",
+      "bp": "U+A",
+      "name": "rWC",
+      "Saenger": "21-XXI",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 725,
+      "nt1": "a.G1379",
+      "nt2": "a.U1381",
+      "bp": "G+U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 726,
+      "nt1": "a.U1380",
+      "nt2": "a.C1382",
+      "bp": "U+C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSH",
+      "DSSR": "cm+M"
+    },
+    {
+      "index": 727,
+      "nt1": "a.G1392",
+      "nt2": "a.A1502",
+      "bp": "G-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSS",
+      "DSSR": "cm-m"
+    },
+    {
+      "index": 728,
+      "nt1": "a.C1399",
+      "nt2": "a.G1504",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 729,
+      "nt1": "a.G1401",
+      "nt2": "a.C1501",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 730,
+      "nt1": "a.4OC1402",
+      "nt2": "a.A1500",
+      "bp": "c-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 731,
+      "nt1": "a.C1403",
+      "nt2": "a.A1499",
+      "bp": "C-A",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cSW",
+      "DSSR": "cm-W"
+    },
+    {
+      "index": 732,
+      "nt1": "a.C1404",
+      "nt2": "a.G1497",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 733,
+      "nt1": "a.G1405",
+      "nt2": "a.C1496",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 734,
+      "nt1": "a.U1406",
+      "nt2": "a.U1495",
+      "bp": "U-U",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 735,
+      "nt1": "a.5MC1407",
+      "nt2": "a.G1494",
+      "bp": "c-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 736,
+      "nt1": "a.C1409",
+      "nt2": "a.G1491",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 737,
+      "nt1": "a.A1410",
+      "nt2": "a.U1490",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 738,
+      "nt1": "a.C1411",
+      "nt2": "a.G1489",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 739,
+      "nt1": "a.C1412",
+      "nt2": "a.G1488",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 740,
+      "nt1": "a.A1413",
+      "nt2": "a.G1487",
+      "bp": "A-G",
+      "name": "Imino",
+      "Saenger": "08-VIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 741,
+      "nt1": "a.U1414",
+      "nt2": "a.G1486",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 742,
+      "nt1": "a.U1414",
+      "nt2": "a.G1487",
+      "bp": "U-G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 743,
+      "nt1": "a.G1415",
+      "nt2": "a.U1485",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 744,
+      "nt1": "a.G1416",
+      "nt2": "a.C1484",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 745,
+      "nt1": "a.G1417",
+      "nt2": "a.A1483",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 746,
+      "nt1": "a.A1418",
+      "nt2": "a.G1482",
+      "bp": "A-G",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tHS",
+      "DSSR": "tM-m"
+    },
+    {
+      "index": 747,
+      "nt1": "a.G1419",
+      "nt2": "a.U1481",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 748,
+      "nt1": "a.U1420",
+      "nt2": "a.A1480",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 749,
+      "nt1": "a.G1421",
+      "nt2": "a.C1479",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 750,
+      "nt1": "a.G1422",
+      "nt2": "a.U1478",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 751,
+      "nt1": "a.G1423",
+      "nt2": "a.U1477",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 752,
+      "nt1": "a.U1424",
+      "nt2": "a.A1476",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 753,
+      "nt1": "a.U1425",
+      "nt2": "a.G1475",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 754,
+      "nt1": "a.G1426",
+      "nt2": "a.U1474",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 755,
+      "nt1": "a.C1427",
+      "nt2": "a.G1473",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 756,
+      "nt1": "a.A1428",
+      "nt2": "a.U1472",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 757,
+      "nt1": "a.A1429",
+      "nt2": "a.U1471",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 758,
+      "nt1": "a.A1430",
+      "nt2": "a.U1470",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 759,
+      "nt1": "a.A1431",
+      "nt2": "a.C1469",
+      "bp": "A-C",
+      "name": "~Sheared",
+      "Saenger": "--",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 760,
+      "nt1": "a.G1432",
+      "nt2": "a.A1468",
+      "bp": "G-A",
+      "name": "Sheared",
+      "Saenger": "11-XI",
+      "LW": "tSH",
+      "DSSR": "tm-M"
+    },
+    {
+      "index": 761,
+      "nt1": "a.A1433",
+      "nt2": "a.C1467",
+      "bp": "A-C",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tHW",
+      "DSSR": "tM-W"
+    },
+    {
+      "index": 762,
+      "nt1": "a.G1435",
+      "nt2": "a.C1466",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 763,
+      "nt1": "a.U1436",
+      "nt2": "a.A1465",
+      "bp": "U-A",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 764,
+      "nt1": "a.A1437",
+      "nt2": "a.U1464",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 765,
+      "nt1": "a.G1438",
+      "nt2": "a.U1463",
+      "bp": "G-U",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 766,
+      "nt1": "a.G1439",
+      "nt2": "a.C1462",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 767,
+      "nt1": "a.U1440",
+      "nt2": "a.G1461",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 768,
+      "nt1": "a.G1442",
+      "nt2": "a.C1460",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 769,
+      "nt1": "a.C1443",
+      "nt2": "a.G1459",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 770,
+      "nt1": "a.U1444",
+      "nt2": "a.G1458",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 771,
+      "nt1": "a.U1445",
+      "nt2": "a.G1457",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 772,
+      "nt1": "a.C1448",
+      "nt2": "a.G1455",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 773,
+      "nt1": "a.C1449",
+      "nt2": "a.G1454",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 774,
+      "nt1": "a.U1450",
+      "nt2": "a.G1453",
+      "bp": "U+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWW",
+      "DSSR": "tW+W"
+    },
+    {
+      "index": 775,
+      "nt1": "a.C1496",
+      "nt2": "a.G1517",
+      "bp": "C+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tSW",
+      "DSSR": "tm+W"
+    },
+    {
+      "index": 776,
+      "nt1": "a.G1497",
+      "nt2": "a.MA6/1519",
+      "bp": "G+a",
+      "name": "Linker",
+      "Saenger": "--",
+      "LW": "tSS",
+      "DSSR": "tm+m"
+    },
+    {
+      "index": 777,
+      "nt1": "a.A1502",
+      "nt2": "a.G1505",
+      "bp": "A+G",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "cHW",
+      "DSSR": "cM+W"
+    },
+    {
+      "index": 778,
+      "nt1": "a.A1507",
+      "nt2": "a.U1528",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 779,
+      "nt1": "a.A1508",
+      "nt2": "a.U1527",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 780,
+      "nt1": "a.C1509",
+      "nt2": "a.G1526",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 781,
+      "nt1": "a.C1510",
+      "nt2": "a.G1525",
+      "bp": "C-G",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 782,
+      "nt1": "a.G1511",
+      "nt2": "a.C1524",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 783,
+      "nt1": "a.U1512",
+      "nt2": "a.G1523",
+      "bp": "U-G",
+      "name": "Wobble",
+      "Saenger": "28-XXVIII",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 784,
+      "nt1": "a.A1513",
+      "nt2": "a.U1522",
+      "bp": "A-U",
+      "name": "WC",
+      "Saenger": "20-XX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 785,
+      "nt1": "a.G1514",
+      "nt2": "a.C1521",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 786,
+      "nt1": "a.G1515",
+      "nt2": "a.C1520",
+      "bp": "G-C",
+      "name": "WC",
+      "Saenger": "19-XIX",
+      "LW": "cWW",
+      "DSSR": "cW-W"
+    },
+    {
+      "index": 787,
+      "nt1": "a.2MG1516",
+      "nt2": "a.MA6/1519",
+      "bp": "g-a",
+      "name": "--",
+      "Saenger": "--",
+      "LW": "tWH",
+      "DSSR": "tW-M"
+    }
+  ],
+  "program": "DSSR v2.8.1-2026mar12 by xiangjun@x3dna.org"
+}

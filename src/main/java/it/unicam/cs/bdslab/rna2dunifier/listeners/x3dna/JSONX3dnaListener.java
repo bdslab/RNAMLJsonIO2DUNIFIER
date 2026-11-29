@@ -315,19 +315,32 @@ public class JSONX3dnaListener extends JSONBaseListener {
     /**
      * Helper class for parsing x3dna residue identifiers.
      * <p>
-     * Recognised formats:
+     * Recognised formats (the residue part, after the chain prefix):
      * <ul>
-     *   <li>Standard: {@code "G2"} → base = {@code "G"}, position = {@code 2}</li>
-     *   <li>Uncommon residue (long name): {@code "GTP1"} → base = {@code "N"} (normalised), position = {@code 1}</li>
-     *   <li>Slash format: {@code "A23/76"} → base = {@code "A"} (alphabetic prefix of the part before the slash; normalised to {@code "N"} only if that prefix has more than one letter), position = {@code 76} (the part after the slash)</li>
+     *   <li>Name followed by the PDB number: the number is the trailing digits and the name is
+     *       everything before them, so the name may start with a digit or contain digits:
+     *       {@code "G2"} → name {@code "G"}, position {@code 2}; {@code "GTP1"} → {@code "GTP"} / {@code 1};
+     *       {@code "2MG966"} → {@code "2MG"} / {@code 966}; {@code "G7M527"} → {@code "G7M"} / {@code 527};
+     *       {@code "PSU516"} → {@code "PSU"} / {@code 516}.</li>
+     *   <li>Slash format: the name is the part before the separator and the position is the digits
+     *       after it: {@code "A23/76"} → {@code "A23"} / {@code 76}; {@code "MA6/1519"} → {@code "MA6"} / {@code 1519}.
+     *       A backslash (also doubled, because JSON strings are not unescaped here) is treated as a slash.</li>
      * </ul>
+     * The raw residue name is kept as-is in {@link ResidueId#getResidueName()}. The one-letter
+     * nucleotide is derived from the letters of the name only: one letter is used as is; with
+     * several letters, the last one is used if it is A, C, G or U (e.g. {@code "2MG"} → {@code "G"},
+     * {@code "MA6"} → {@code "A"}, {@code "PSU"} → {@code "U"}), otherwise {@code "N"}
+     * (e.g. {@code "GTP"}). This is a heuristic: some names (e.g. {@code "G7M"}) end up as {@code "N"}.
      * All identifiers are expected to be prefixed by a chain identifier and a dot,
      * e.g., {@code "A.G2"}. The dot and chain part are stripped before parsing.
      */
     private static final class ResidueParser {
 
-        private static final Pattern BASE_PATTERN = Pattern.compile("^([A-Z]+)");
-        private static final Pattern POSITION_PATTERN = Pattern.compile("^[A-Z]+([0-9]+)");
+        // "name/number" (a backslash is accepted too, also doubled): name before, digits after.
+        private static final Pattern SLASH_PATTERN = Pattern.compile("^(.+?)[/\\\\]+([0-9]+)$");
+        // "namenumber": the number is the trailing digits, the name is everything before them
+        // (it may start with a digit or contain digits, e.g. "2MG966", "G7M527").
+        private static final Pattern TRAILING_NUMBER_PATTERN = Pattern.compile("^(.*[A-Za-z])([0-9]+)$");
 
         private final Map<Integer, Integer> positionMap;
 
@@ -436,7 +449,8 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
         /**
          * Parses a residue string into an array of [base, position, rawBase].
-         * Handles formats: {@code "G2"}, {@code "GTP1"}, {@code "A23/76"}.
+         * Handles formats such as {@code "G2"}, {@code "GTP1"}, {@code "2MG966"}, {@code "G7M527"},
+         * {@code "A23/76"} and {@code "MA6/1519"} (see the class Javadoc for the rules).
          *
          * @param residue the residue string (without chain prefix)
          * @return a three‑element array: [base (or "N" for non‑standard), position as string,
@@ -444,39 +458,40 @@ public class JSONX3dnaListener extends JSONBaseListener {
          *         parsing fails
          */
         private String[] parse(String residue) {
-            String basePart;
+            String rawBase;
             String posStr;
 
-            String[] slashParts = residue.split("/");
-            if (slashParts.length == 2) {
-                basePart = slashParts[0];
-                posStr = slashParts[1];
+            Matcher slashMatcher = SLASH_PATTERN.matcher(residue);
+            Matcher trailingMatcher = TRAILING_NUMBER_PATTERN.matcher(residue);
+            if (slashMatcher.matches()) {
+                rawBase = slashMatcher.group(1);
+                posStr = slashMatcher.group(2);
+            } else if (trailingMatcher.matches()) {
+                rawBase = trailingMatcher.group(1);
+                posStr = trailingMatcher.group(2);
             } else {
-                basePart = residue;
-                posStr = null;
-            }
-
-            Matcher baseMatcher = BASE_PATTERN.matcher(basePart);
-            if (!baseMatcher.find()) {
-                logger.warn("No alphabetic base found in '{}'", basePart);
+                logger.warn("No name and position number found in '{}'", residue);
                 return null;
             }
-            String rawBase = baseMatcher.group(1);
-            String base;
-            if (rawBase.length() == 1) {
-                base = rawBase;
-            } else {
-                logger.warn("Uncommon residue '{}' (original part '{}') – normalising to 'N'", rawBase, basePart);
-                base = "N";
-            }
 
-            if (posStr == null) {
-                Matcher posMatcher = POSITION_PATTERN.matcher(basePart);
-                if (!posMatcher.find()) {
-                    logger.warn("No position number found in '{}'", basePart);
-                    return null;
+            // The nucleotide letter is derived from the letters of the name only.
+            String letters = rawBase.replaceAll("[^A-Za-z]", "");
+            if (letters.isEmpty()) {
+                logger.warn("No alphabetic base found in '{}'", residue);
+                return null;
+            }
+            String base;
+            if (letters.length() == 1) {
+                base = letters;
+            } else {
+                String last = letters.substring(letters.length() - 1);
+                if ("ACGU".contains(last)) {
+                    base = last;
+                    if (logger.isDebugEnabled()) logger.debug("Modified residue '{}' – nucleotide '{}' deduced from its last letter", rawBase, base);
+                } else {
+                    logger.warn("Uncommon residue '{}' (original part '{}') – normalising to 'N'", rawBase, residue);
+                    base = "N";
                 }
-                posStr = posMatcher.group(1);
             }
 
             return new String[] { base, posStr, rawBase };

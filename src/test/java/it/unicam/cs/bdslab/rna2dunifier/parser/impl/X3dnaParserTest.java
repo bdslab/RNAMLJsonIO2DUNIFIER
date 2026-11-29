@@ -22,7 +22,12 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -237,5 +242,163 @@ class X3dnaParserTest {
         assertEquals("GTP", modifiedResidue.getResidueName(), "Raw residueName should keep 'GTP', not the normalised nucleotide");
         assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
         assertEquals("B", modifiedResidue.getAuthAsymId());
+    }
+
+    // -------------------------------------------------------------------------
+    // task #28: modified residues (leading digit, inner digit, slash/backslash)
+    // -------------------------------------------------------------------------
+
+    /** The pair whose two residues have the given authSeqIds, in any orientation. */
+    private Pair findPairByAuthSeqIds(ExtendedRNASecondaryStructure s, int idA, int idB) {
+        return s
+            .getPairs()
+            .stream()
+            .filter(
+                p ->
+                    p.getResidue1() != null &&
+                    p.getResidue2() != null &&
+                    ((p.getResidue1().getAuthSeqId() == idA && p.getResidue2().getAuthSeqId() == idB) ||
+                        (p.getResidue1().getAuthSeqId() == idB && p.getResidue2().getAuthSeqId() == idA))
+            )
+            .findFirst()
+            .orElse(null);
+    }
+
+    /** The residue of the pair with the given authSeqId. */
+    private ResidueId residueOf(Pair pair, int authSeqId) {
+        return pair.getResidue1().getAuthSeqId() == authSeqId ? pair.getResidue1() : pair.getResidue2();
+    }
+
+    /** The (normalised) nucleotide of the residue of the pair with the given authSeqId. */
+    private String nucleotideOf(Pair pair, int authSeqId) {
+        return pair.getResidue1().getAuthSeqId() == authSeqId ? pair.getNucleotide1() : pair.getNucleotide2();
+    }
+
+    /** The zero-based position of the residue of the pair with the given authSeqId. */
+    private int positionOf(Pair pair, int authSeqId) {
+        return pair.getResidue1().getAuthSeqId() == authSeqId ? pair.getPos1() : pair.getPos2();
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 (real pair-only JSON with modified residues) – parses without errors, 787 pairs")
+    void test5LZA_parsesAllPairs() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+        assertEquals(787, s.getPairs().size());
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 – pair 526 (a.2MG966 / a.C1400): leading-digit name '2MG' -> authSeqId 966, nucleotide 'G'")
+    void test5LZA_leadingDigitResidue() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+        Pair pair = findPairByAuthSeqIds(s, 966, 1400);
+        assertNotNull(pair, "Expected pair 526 (966,1400)");
+        ResidueId modified = residueOf(pair, 966);
+        assertEquals("2MG", modified.getResidueName());
+        assertEquals("G", nucleotideOf(pair, 966));
+        assertEquals("a", modified.getAuthAsymId());
+        assertEquals(1400, residueOf(pair, 1400).getAuthSeqId());
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 – pairs 730 and 735: '4OC' and '5MC' -> nucleotide 'C'")
+    void test5LZA_leadingDigitCytosines() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+
+        Pair pair730 = findPairByAuthSeqIds(s, 1402, 1500); // a.4OC1402 / a.A1500 (cWW)
+        assertNotNull(pair730, "Expected pair 730 (1402,1500)");
+        assertEquals("4OC", residueOf(pair730, 1402).getResidueName());
+        assertEquals("C", nucleotideOf(pair730, 1402));
+
+        Pair pair735 = findPairByAuthSeqIds(s, 1407, 1494); // a.5MC1407 / a.G1494 (cWW)
+        assertNotNull(pair735, "Expected pair 735 (1407,1494)");
+        assertEquals("5MC", residueOf(pair735, 1407).getResidueName());
+        assertEquals("C", nucleotideOf(pair735, 1407));
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 – slash form 'a.MA6/1519' -> authSeqId 1519, residueName 'MA6', nucleotide 'A'")
+    void test5LZA_slashForm() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+
+        Pair pair776 = findPairByAuthSeqIds(s, 1497, 1519); // a.G1497 / a.MA6/1519 (tSS)
+        assertNotNull(pair776, "Expected pair 776 (1497,1519)");
+        assertEquals("MA6", residueOf(pair776, 1519).getResidueName());
+        assertEquals("A", nucleotideOf(pair776, 1519));
+
+        Pair pair787 = findPairByAuthSeqIds(s, 1516, 1519); // a.2MG1516 / a.MA6/1519 (tWH)
+        assertNotNull(pair787, "Expected pair 787 (1516,1519)");
+        assertEquals("2MG", residueOf(pair787, 1516).getResidueName());
+        assertEquals("G", nucleotideOf(pair787, 1516));
+        assertEquals("MA6", residueOf(pair787, 1519).getResidueName());
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 – inner digit 'a.G7M527' -> authSeqId 527 (not 7), residueName 'G7M', nucleotide 'N'; 'a.PSU516' -> 'U'")
+    void test5LZA_innerDigitAndPsu() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+
+        Pair pair306 = findPairByAuthSeqIds(s, 522, 527); // a.C522 / a.G7M527 (cWW)
+        assertNotNull(pair306, "Expected pair 306 (522,527): the position must come from the trailing digits");
+        assertEquals("G7M", residueOf(pair306, 527).getResidueName());
+        // Known limit of the heuristic (last letter of 'G7M' is 'M'): not corrected on purpose.
+        assertEquals("N", nucleotideOf(pair306, 527));
+
+        Pair pair299 = findPairByAuthSeqIds(s, 516, 519); // a.PSU516 / a.C519 (cSW)
+        assertNotNull(pair299, "Expected pair 299 (516,519)");
+        assertEquals("PSU", residueOf(pair299, 516).getResidueName());
+        assertEquals("U", nucleotideOf(pair299, 516));
+    }
+
+    @Test
+    @DisplayName("5LZA_a_1 – every residue is recognised: none left at the default position 0")
+    void test5LZA_noUnrecognisedResidue() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("5LZA_a_1_dssr.json"));
+        TreeSet<Integer> numbers = new TreeSet<>();
+        for (Pair p : s.getPairs()) {
+            assertNotNull(p.getResidue1(), "residue1 of " + p);
+            assertNotNull(p.getResidue2(), "residue2 of " + p);
+            assertTrue(p.getResidue1().getAuthSeqId() > 0, "authSeqId of residue1 of " + p);
+            assertTrue(p.getResidue2().getAuthSeqId() > 0, "authSeqId of residue2 of " + p);
+            numbers.add(p.getResidue1().getAuthSeqId());
+            numbers.add(p.getResidue2().getAuthSeqId());
+        }
+        // The position map is the sorted list of the distinct PDB numbers: each position must be
+        // the rank of its own authSeqId (a side left at the default 0 would break this).
+        List<Integer> sorted = new ArrayList<>(numbers);
+        assertEquals(1326, sorted.size());
+        for (Pair p : s.getPairs()) {
+            assertEquals(sorted.indexOf(p.getResidue1().getAuthSeqId()), p.getPos1(), "pos1 of " + p);
+            assertEquals(sorted.indexOf(p.getResidue2().getAuthSeqId()), p.getPos2(), "pos2 of " + p);
+        }
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC (no real sample) – backslash separator (JSON-escaped, so two backslash characters in the text): 'A.A23' + backslashes + '16' -> authSeqId 16")
+    void testSynthetic_backslashSeparator() throws Exception {
+        // In the JSON text nt1 contains two backslash characters (the JSON escape of one), which
+        // the listener sees as-is because it does not unescape JSON strings.
+        String json =
+            "{\"num_pairs\": 1, \"pairs\": [{\"index\": 1, \"nt1\": \"A.A23\\\\16\", \"nt2\": \"A.C12\", " +
+            "\"bp\": \"A-C\", \"LW\": \"cWW\"}], \"program\": \"synthetic\"}";
+        ExtendedRNASecondaryStructure s = parser.parse(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(1, s.getPairs().size());
+        Pair pair = findPairByAuthSeqIds(s, 16, 12);
+        assertNotNull(pair, "Expected the pair (16,12)");
+        assertEquals("A23", residueOf(pair, 16).getResidueName());
+        assertEquals("A", nucleotideOf(pair, 16));
+        assertEquals(12, residueOf(pair, 12).getAuthSeqId());
+        assertEquals("C", nucleotideOf(pair, 12));
+    }
+
+    @Test
+    @DisplayName("4PLX_A – regression: 'A.A23/76' keeps nucleotide 'A', authSeqId 76 and position 61; residueName is now 'A23'")
+    void test4PLX_A_slashFormRegression() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_A_dssr.json"));
+        Pair pair = findPairByAuthSeqIds(s, 16, 76); // pair 16: A.U16 / A.A23/76 (cWH)
+        assertNotNull(pair, "Expected the pair (16,76)");
+        assertEquals("A", nucleotideOf(pair, 76));
+        assertEquals(61, positionOf(pair, 76), "position of PDB number 76 in the sparse position map");
+        assertEquals("A23", residueOf(pair, 76).getResidueName());
+        assertEquals("U", nucleotideOf(pair, 16));
     }
 }
