@@ -71,3 +71,34 @@ reader inside the test.
 
 The values checked in the tests come from a second, independent script (also not committed) that parsed the
 downloaded originals.
+
+## `5LZA_chain_v_C1prime.cif` (task #35)
+
+Added for the chain with an insertion code. Same reduction as `5LZA_chain_a_C1prime.cif`, but for the author chain
+`v`: the fMet-tRNA (entity 22, `label_asym_id` V, 77 nucleotides, 4 modified residues `4SU`, `H2U`, `5MU`, `PSU`).
+
+- Source: `https://files.rcsb.org/download/5LZA.cif`, the same download of 2026-11-29 as the 5LZA file above
+  (16,790,136 bytes, SHA-256 `49831d0b4b42a1635ebba0e15c4bd92a1c52ee328575eebe7640e0309514c9dc`). Committed size: 18,659 bytes.
+- Kept blocks: `data_5LZA`, `_entry`, `_exptl`, `_struct`, `_struct_keywords`, `_cell`, `_symmetry` unchanged; `_entity`,
+  `_entity_poly`, `_entity_poly_seq` only for entity 22; `_struct_asym` only `V`; `_pdbx_poly_seq_scheme` only `asym_id == V`;
+  `_pdbx_struct_mod_residue` only `label_asym_id == V`; `_chem_comp` only the 8 components of the chain
+  (`A C G U 4SU 5MU H2U PSU`); `_atom_site` only `auth_asym_id == v` and `label_atom_id == C1'`, model 1 (77 rows).
+- Why: it is the only insertion code of the three structures. SEQRES position 18 is author number 17 with `pdb_ins_code`
+  `A`, while SEQRES position 17 is author number 17 without a code. Author numbers are `seq_id` for 1-17 and `seq_id - 1` for 18-77.
+- Procedure: the same throwaway script as above, run on the same original.
+
+## `4PLX_chain_B.pdb` (task #35)
+
+A PDB-format file derived from the `4PLX.cif` above (nothing downloaded), to have a local PDB without SEQRES.
+
+- Source: `4PLX.cif` (original SHA-256 `7d8f36d3a95f0e59a69f31903e0bd7510f5dfa01e11c9f213239940624ce74c7`). Size: 124,852 bytes.
+- Content: the `_atom_site` rows of model 1 with `auth_asym_id == B`, written as `ATOM` records (standard residues) or
+  `HETATM` records (the non-standard `GTP` at 1 and `A23` at 76, as `group_PDB` says), with the author residue name and
+  number, then `TER`, then the 17 water molecules of chain B (`HETATM ... HOH`, to check they are left out), then `END`.
+  1,563 polymer atoms (73 residues: SEQRES positions 56-58 have no coordinates) and 17 waters. No `SEQRES` record and no
+  other record.
+- Procedure: a throwaway Python script (not committed) reading `_atom_site` and writing the fixed PDB columns (record 1-6,
+  serial 7-11, atom name 13-16, altLoc 17, residue name 18-20, chain 22, residue number 23-26, insertion code 27,
+  x/y/z 31-54, occupancy 55-60, B factor 61-66, element 77-78). Serial numbers are consecutive; `TER` takes one.
+
+With these two files the directory is about 2.6 MB.
