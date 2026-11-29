@@ -23,6 +23,7 @@ import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -355,5 +356,113 @@ class Fr3dParserTest {
             ExtendedRNASecondaryStructure s = parser.parse(resource(file));
             assertNotNull(s.getHeaderInfo().get("PDB ID"), "Expected a PDB ID in headerInfo for " + file);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // task #29: authSeqId = the original seq_id (author residue number), not the dense position
+    // -------------------------------------------------------------------------
+
+    /** The seq_id1/seq_id2 values written in the fixture, as integers. */
+    private Set<Integer> seqIdsInFile(String resourceName) throws Exception {
+        try (InputStream is = resource(resourceName)) {
+            Set<Integer> ids = new HashSet<>();
+            new String(is.readAllBytes(), StandardCharsets.UTF_8)
+                .lines()
+                .map(String::trim)
+                .filter(l -> l.startsWith("\"seq_id1\"") || l.startsWith("\"seq_id2\""))
+                .forEach(l -> ids.add(Integer.parseInt(l.split("\"")[3])));
+            return ids;
+        }
+    }
+
+    /** The pair whose two residues have the given authSeqIds, in any orientation. */
+    private Pair findPairByAuthSeqIds(ExtendedRNASecondaryStructure s, int idA, int idB) {
+        return s
+            .getPairs()
+            .stream()
+            .filter(
+                p ->
+                    p.getResidue1() != null &&
+                    p.getResidue2() != null &&
+                    ((p.getResidue1().getAuthSeqId() == idA && p.getResidue2().getAuthSeqId() == idB) ||
+                        (p.getResidue1().getAuthSeqId() == idB && p.getResidue2().getAuthSeqId() == idA))
+            )
+            .findFirst()
+            .orElse(null);
+    }
+
+    private ResidueId residueOf(Pair pair, int authSeqId) {
+        return pair.getResidue1().getAuthSeqId() == authSeqId ? pair.getResidue1() : pair.getResidue2();
+    }
+
+    private int positionOf(Pair pair, int authSeqId) {
+        return pair.getResidue1().getAuthSeqId() == authSeqId ? pair.getPos1() : pair.getPos2();
+    }
+
+    @Test
+    @DisplayName("2K95_A – pair seq_id 111/179 (cWW A-U): authSeqId 111 and 179, positions 14 and 30 unchanged")
+    void test2K95_A_authSeqIdIsSeqId() throws Exception {
+        // First annotation of the fixture: seq_id1 "111" (nt1 "A"), seq_id2 "179" (nt2 "U"), bp "cWW".
+        // Rank of 111 and 179 among the 35 distinct seq_ids of the file: 14 and 30.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A_A_basepair.json"));
+        Pair pair = findPairByAuthSeqIds(s, 111, 179);
+        assertNotNull(pair, "Expected the pair with authSeqId 111 and 179");
+        assertTrue(containsPair(s.getPairs(), 14, 30));
+        assertEquals(14, positionOf(pair, 111));
+        assertEquals(30, positionOf(pair, 179));
+        assertEquals("A", residueOf(pair, 111).getResidueName());
+        assertEquals("U", residueOf(pair, 179).getResidueName());
+        assertEquals(BondType.LEONTIS_WESTHOF_cWW, pair.getType());
+    }
+
+    @Test
+    @DisplayName("2K95_A – every authSeqId is a seq_id of the file; positions are dense ranks, so authSeqId != pos + 1")
+    void test2K95_A_authSeqIdsBelongToFile() throws Exception {
+        Set<Integer> ids = seqIdsInFile("2K95_A_A_basepair.json");
+        ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A_A_basepair.json"));
+        assertFalse(s.getPairs().isEmpty());
+        for (Pair p : s.getPairs()) {
+            assertNotNull(p.getResidue1(), "residue1 of " + p);
+            assertNotNull(p.getResidue2(), "residue2 of " + p);
+            assertTrue(ids.contains(p.getResidue1().getAuthSeqId()), "authSeqId of residue1 of " + p);
+            assertTrue(ids.contains(p.getResidue2().getAuthSeqId()), "authSeqId of residue2 of " + p);
+            // 2K95_A numbers start at 93 and the file has 35 distinct ids, so no authSeqId can
+            // coincide with the fallback pos + 1 (at most 35).
+            assertNotEquals(p.getPos1() + 1, p.getResidue1().getAuthSeqId(), "residue1 of " + p);
+            assertNotEquals(p.getPos2() + 1, p.getResidue2().getAuthSeqId(), "residue2 of " + p);
+        }
+    }
+
+    @Test
+    @DisplayName("4PLX_B – pairs 4/52 (cWW) and 16/76 (modified 'A23'): authSeqId equal to the line's seq_id")
+    void test4PLX_B_authSeqIdIsSeqId() throws Exception {
+        // Lines: seq_id1 "4" nt1 "A", seq_id2 "52" nt2 "U", bp "cWW"; seq_id1 "16" nt1 "U", seq_id2 "76" nt2 "A23", bp "cWH".
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B_B_basepair.json"));
+
+        Pair pair452 = findPairByAuthSeqIds(s, 4, 52);
+        assertNotNull(pair452, "Expected the pair (4,52)");
+        assertEquals(BondType.LEONTIS_WESTHOF_cWW, pair452.getType());
+
+        Pair pair1676 = findPairByAuthSeqIds(s, 16, 76);
+        assertNotNull(pair1676, "Expected the pair (16,76)");
+        ResidueId modified = residueOf(pair1676, 76);
+        assertEquals(76, modified.getAuthSeqId());
+        assertEquals("A23", modified.getResidueName(), "raw residueName unchanged");
+        assertNotEquals(positionOf(pair1676, 76) + 1, modified.getAuthSeqId(), "76 is not the dense position + 1");
+    }
+
+    @Test
+    @DisplayName("1YMO_A – regression: the authSeqIds of the pairs are exactly the seq_ids of the file")
+    void test1YMO_A_authSeqIdsAreSeqIds() throws Exception {
+        Set<Integer> ids = seqIdsInFile("1YMO_A_A_basepair.json");
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A_A_basepair.json"));
+        Set<Integer> authSeqIds = new HashSet<>();
+        for (Pair p : s.getPairs()) {
+            authSeqIds.add(p.getResidue1().getAuthSeqId());
+            authSeqIds.add(p.getResidue2().getAuthSeqId());
+        }
+        assertEquals(ids, authSeqIds);
+        // First annotation: seq_id1 "19" - seq_id2 "42".
+        assertNotNull(findPairByAuthSeqIds(s, 19, 42));
     }
 }

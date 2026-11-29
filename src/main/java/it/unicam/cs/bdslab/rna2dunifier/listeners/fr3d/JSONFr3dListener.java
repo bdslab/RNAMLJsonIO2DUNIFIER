@@ -34,10 +34,14 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Extracting PDB ID and chain ID as header information</li>
  *   <li>Collecting residue sequence IDs from the "modified" and "annotations" arrays</li>
- *   <li>Mapping original sequence IDs to zero‑based indices</li>
+ *   <li>Mapping original sequence IDs to zero‑based indices (a dense rank among the IDs seen,
+ *       not the author residue number)</li>
  *   <li>Building base‑pair objects from the "annotations" array</li>
  *   <li>Keeping the raw {@code nt1}/{@code nt2} residue code (before "N"-normalisation) in a
  *       {@link ResidueId} per residue (WP5 task #5)</li>
+ *   <li>Keeping the original {@code seq_id1}/{@code seq_id2} number as the {@code authSeqId} of
+ *       those {@link ResidueId}s: it is the residue number as reported by FR3D, whereas the
+ *       position stored in the {@link Pair} is only a dense index</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -307,6 +311,13 @@ public class JSONFr3dListener extends JSONBaseListener {
         private final Map<Integer, Integer> positionMap;
         private Pair.Builder currentBuilder;
 
+        // Raw residue code and original seq_id of each side, kept apart from the Pair.Builder so that
+        // the two ResidueId are built in build(), whatever the order of the keys in the JSON object.
+        private String rawName1;
+        private String rawName2;
+        private Integer originalId1;
+        private Integer originalId2;
+
         /**
          * Creates a new helper with the given position mapping.
          *
@@ -333,20 +344,21 @@ public class JSONFr3dListener extends JSONBaseListener {
 
             switch (key) {
                 case "seq_id1":
-                    setPosition(value, currentBuilder::setPos1);
+                    setPosition(value, currentBuilder::setPos1, id -> originalId1 = id);
                     break;
                 case "seq_id2":
-                    setPosition(value, currentBuilder::setPos2);
+                    setPosition(value, currentBuilder::setPos2, id -> originalId2 = id);
                     break;
                 case "nt1":
                     currentBuilder.setNucleotide1(sanitizeNucleotide(value));
                     // WP5 task #5: residueName keeps the raw value, unlike nucleotide1 above
-                    // (sanitizeNucleotide truncates uncommon residues to "N").
-                    currentBuilder.setResidue1(new ResidueId.Builder().setResidueName(value).build());
+                    // (sanitizeNucleotide truncates uncommon residues to "N"). The ResidueId
+                    // itself is built in build().
+                    rawName1 = value;
                     break;
                 case "nt2":
                     currentBuilder.setNucleotide2(sanitizeNucleotide(value));
-                    currentBuilder.setResidue2(new ResidueId.Builder().setResidueName(value).build());
+                    rawName2 = value;
                     break;
                 case "bp":
                     BondType type = BondType.fromString(value);
@@ -368,12 +380,18 @@ public class JSONFr3dListener extends JSONBaseListener {
 
         /**
          * Converts a string representation of a sequence ID to a zero‑based index
-         * and sets it via the provided setter.
+         * and sets it via the provided setter; the original number (the FR3D residue number,
+         * later stored as {@code authSeqId}) is passed to {@code originalIdSetter}.
          *
-         * @param value  the string containing the original ID
-         * @param setter consumer that accepts the zero‑based index
+         * @param value            the string containing the original ID
+         * @param setter           consumer that accepts the zero‑based index
+         * @param originalIdSetter consumer that accepts the original sequence ID
          */
-        private void setPosition(String value, java.util.function.Consumer<Integer> setter) {
+        private void setPosition(
+            String value,
+            java.util.function.Consumer<Integer> setter,
+            java.util.function.Consumer<Integer> originalIdSetter
+        ) {
             try {
                 int orig = Integer.parseInt(value);
                 Integer zero = positionMap.get(orig);
@@ -382,6 +400,7 @@ public class JSONFr3dListener extends JSONBaseListener {
                     currentBuilder = null;
                 } else {
                     setter.accept(zero);
+                    originalIdSetter.accept(orig);
                 }
             } catch (NumberFormatException e) {
                 logger.error("Invalid position value '{}'", value);
@@ -412,6 +431,14 @@ public class JSONFr3dListener extends JSONBaseListener {
          */
         Pair build() {
             if (currentBuilder == null) return null;
+            // authSeqId = the original seq_id (the author residue number); the position set above is
+            // only a dense rank among the seq_ids seen.
+            if (rawName1 != null || originalId1 != null) {
+                currentBuilder.setResidue1(new ResidueId.Builder().setResidueName(rawName1).setAuthSeqId(originalId1).build());
+            }
+            if (rawName2 != null || originalId2 != null) {
+                currentBuilder.setResidue2(new ResidueId.Builder().setResidueName(rawName2).setAuthSeqId(originalId2).build());
+            }
             Pair p = currentBuilder.build();
             if (p.getPos1() < 0 || p.getPos2() < 0) {
                 logger.warn("Skipping pair with invalid indices: ({},{})", p.getPos1(), p.getPos2());

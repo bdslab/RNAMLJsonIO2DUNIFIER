@@ -323,4 +323,64 @@ class BarnabaParserTest {
         ExtendedRNASecondaryStructure s = parseSynthetic("A_9_0   U_10_0   WCc\n" + SYNTHETIC_VALID_LINE);
         assertOnlyValidPair(s);
     }
+
+    // -------------------------------------------------------------------------
+    // task #29: authSeqId = the PDB number of the residue (first integer), not the ordinal position
+    // -------------------------------------------------------------------------
+
+    /** authSeqId of the residue sitting at the given zero-based position within the pair. */
+    private int authSeqIdAt(Pair pair, int pos) {
+        return (pair.getPos1() == pos ? pair.getResidue1() : pair.getResidue2()).getAuthSeqId();
+    }
+
+    private Pair findPair(ExtendedRNASecondaryStructure s, int posA, int posB) {
+        return s
+            .getPairs()
+            .stream()
+            .filter(
+                p -> (p.getPos1() == posA && p.getPos2() == posB) || (p.getPos1() == posB && p.getPos2() == posA)
+            )
+            .findFirst()
+            .orElse(null);
+    }
+
+    @Test
+    @DisplayName("2K95_A pairing – line 'G_93_0 C_121_0 WCc': authSeqId 93 and 121 on ordinal positions 0 and 28")
+    void test2K95_A_authSeqIdIsPdbNumber() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A.pdb.ANNOTATE.pairing.out"));
+        Pair pair = findPair(s, 0, 28);
+        assertNotNull(pair, "Expected pair (0,28)");
+        assertEquals(93, authSeqIdAt(pair, 0));
+        assertEquals(121, authSeqIdAt(pair, 28));
+        // The position is an ordinal index, not number - 1.
+        assertNotEquals(authSeqIdAt(pair, 28) - 1, 28);
+        assertEquals(BondType.LEONTIS_WESTHOF_cWW, pair.getType());
+    }
+
+    @Test
+    @DisplayName("4PLX_B pairing – line 'U_7_0 A_66_0 WCc' (after the 55->59 numbering jump): authSeqId 7 and 66 on positions 5 and 61")
+    void test4PLX_B_authSeqIdAfterNumberingJump() throws Exception {
+        // The sequence starts at 2 and skips 56-58, so 66 sits at ordinal position 61, not 65.
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B.pdb.ANNOTATE.pairing.out"));
+        Pair pair = findPair(s, 5, 61);
+        assertNotNull(pair, "Expected pair (5,61)");
+        assertEquals(7, authSeqIdAt(pair, 5));
+        assertEquals(66, authSeqIdAt(pair, 61));
+    }
+
+    @Test
+    @DisplayName("1YMO_A pairing – regression: numbers are contiguous from 1, so authSeqId == pos + 1 for every residue")
+    void test1YMO_A_authSeqIdEqualsPositionPlusOne() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.pdb.ANNOTATE.pairing.out"));
+        assertFalse(s.getPairs().isEmpty());
+        for (Pair p : s.getPairs()) {
+            assertEquals(p.getPos1() + 1, p.getResidue1().getAuthSeqId(), "residue1 of " + p);
+            assertEquals(p.getPos2() + 1, p.getResidue2().getAuthSeqId(), "residue2 of " + p);
+        }
+        // Line "G_1_0 C_29_0 WCc"
+        Pair pair = findPair(s, 0, 28);
+        assertNotNull(pair);
+        assertEquals(1, authSeqIdAt(pair, 0));
+        assertEquals(29, authSeqIdAt(pair, 28));
+    }
 }
