@@ -57,6 +57,10 @@ public class BpseqExporter {
     /**
      * Exports an RNA secondary structure to canonical bpseq format.
      *
+     * <p>The output has one line for every position of the sequence ({@code index nucleotide partner}):
+     * the partner is the 1‑based index of the paired nucleotide when the position belongs to a pair of
+     * {@link ExtendedRNASecondaryStructure#getCanonical()}, and {@code 0} for unpaired nucleotides.
+     *
      * @param structure the RNA secondary structure to export
      * @return a string containing the bpseq canonical representation, with each line
      *         separated by newline characters
@@ -69,14 +73,14 @@ public class BpseqExporter {
 
         for (int i = 0; i < seq.length(); i++) {
             Pair pair = findPair(i, pairs);
-
-            if (pair == null) continue;
+            // 0 for a position that is in no canonical pair, as in the standard BPSEQ format
+            int partner = pair == null ? 0 : (pair.getPos1() == i ? pair.getPos2() : pair.getPos1()) + 1;
 
             sb.append(i + 1)
                 .append(" ")
                 .append(seq.charAt(i))
                 .append(" ")
-                .append((pair.getPos1() == i ? pair.getPos2() : pair.getPos1()) + 1)
+                .append(partner)
                 .append("\n");
         }
         return sb.toString();

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class BpseqExporterTest {
     }
 
     @Test
-    @DisplayName("canonical BPSEQ: a pair cWW produce two rows with correct indexes")
+    @DisplayName("canonical BPSEQ: a pair cWW produces one row per position, partner 0 for the unpaired ones")
     void canonicalSinglePair() {
         // pos 0 (G) - pos 5 (C), cWW => indici 1-based: 1 e 6
         Pair p = new Pair(0, 5, "G", "C", BondType.LEONTIS_WESTHOF_cWW);
@@ -63,8 +64,8 @@ class BpseqExporterTest {
         String result = exporter.printCanonicalBPSEQ(s);
         String[] lines = result.strip().split("\n");
 
-        // Devono esserci esattamente 2 righe (le posizioni 1 e 6 sono appaiate)
-        assertEquals(2, lines.length);
+        // Una riga per ogni posizione della sequenza (6), anche per le non appaiate
+        assertEquals(6, lines.length);
 
         // prima riga: posizione 1, G, partner 6
         String[] col1 = lines[0].split(" ");
@@ -72,15 +73,22 @@ class BpseqExporterTest {
         assertEquals("G", col1[1]);
         assertEquals("6", col1[2]);
 
-        // seconda riga: posizione 6, C, partner 1
-        String[] col2 = lines[1].split(" ");
+        // ultima riga: posizione 6, C, partner 1
+        String[] col2 = lines[5].split(" ");
         assertEquals("6", col2[0]);
         assertEquals("C", col2[1]);
         assertEquals("1", col2[2]);
+
+        // le posizioni 2-5 non sono appaiate: partner 0
+        for (int i = 1; i <= 4; i++) {
+            String[] col = lines[i].split(" ");
+            assertEquals(String.valueOf(i + 1), col[0]);
+            assertEquals("0", col[2], "Unpaired position " + (i + 1) + " should have partner 0");
+        }
     }
 
     @Test
-    @DisplayName("canonical BPSEQ: non-canonical pair not in the output")
+    @DisplayName("canonical BPSEQ: non-canonical pair is not used as a partner (all rows have partner 0)")
     void canonicalIgnoresNonCanonicalPairs() {
         Pair nonCanonical = new Pair(0, 5, "G", "A", BondType.LEONTIS_WESTHOF_cWH);
         ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder()
@@ -89,11 +97,13 @@ class BpseqExporterTest {
             .build();
 
         String result = exporter.printCanonicalBPSEQ(s);
-        assertTrue(result.isEmpty(), "Non-canonical pairs should not appear in the canonical BPSEQ");
+        // Una riga per posizione (6); la coppia non canonica non compare come partner
+        assertEquals(6, result.lines().count());
+        result.lines().forEach(line -> assertEquals("0", line.split(" ")[2], "Non-canonical pairs should not give a partner: " + line));
     }
 
     @Test
-    @DisplayName("canonical BPSEQ: two canonical pairs should produce 4 rows")
+    @DisplayName("canonical BPSEQ: two canonical pairs on a 6-nt sequence produce 6 rows (4 paired, 2 with partner 0)")
     void canonicalTwoPairs() {
         Pair p1 = new Pair(0, 5, "G", "C", BondType.LEONTIS_WESTHOF_cWW);
         Pair p2 = new Pair(1, 4, "A", "U", BondType.LEONTIS_WESTHOF_cWW);
@@ -109,7 +119,57 @@ class BpseqExporterTest {
             .lines()
             .filter(l -> !l.isBlank())
             .count();
-        assertEquals(4, lineCount);
+        assertEquals(6, lineCount);
+        long paired = result
+            .lines()
+            .filter(l -> !l.isBlank())
+            .filter(l -> !l.endsWith(" 0"))
+            .count();
+        assertEquals(4, paired, "Positions 1,2,5,6 are paired; positions 3 and 4 have partner 0");
+    }
+
+    // ------------------------------------------------------------------ //
+    //  printCanonicalBPSEQ - one row per position (task #30)             //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("canonical BPSEQ: exact output for a single cWW pair 0-5 on 6 nucleotides")
+    void canonicalExactOutputSinglePair() {
+        Pair p = new Pair(0, 5, "G", "C", BondType.LEONTIS_WESTHOF_cWW);
+        ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder()
+            .setSequence("GAAAAC")
+            .addPair(p)
+            .build();
+
+        assertEquals(
+            List.of("1 G 6", "2 A 0", "3 A 0", "4 A 0", "5 A 0", "6 C 1"),
+            exporter.printCanonicalBPSEQ(s).lines().toList()
+        );
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ: only non-canonical pairs (tWH, cHS) -> every row has partner 0, rows = sequence length")
+    void canonicalOnlyNonCanonicalPairs() {
+        ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder()
+            .setSequence("GAUCGAUC")
+            .addPair(new Pair(0, 5, "G", "A", BondType.LEONTIS_WESTHOF_tWH))
+            .addPair(new Pair(2, 7, "U", "C", BondType.LEONTIS_WESTHOF_cHS))
+            .build();
+
+        List<String> lines = exporter.printCanonicalBPSEQ(s).lines().toList();
+        assertEquals(8, lines.size());
+        for (int i = 0; i < lines.size(); i++) {
+            String[] cols = lines.get(i).split(" ");
+            assertEquals(String.valueOf(i + 1), cols[0]);
+            assertEquals("0", cols[2], "No canonical pair: partner must be 0 in row " + (i + 1));
+        }
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ: no sequence and no pairs produce an empty string")
+    void canonicalNoSequenceNoPairs() {
+        ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder().build();
+        assertEquals("", exporter.printCanonicalBPSEQ(s));
     }
 
     // ------------------------------------------------------------------ //
