@@ -113,10 +113,11 @@ public final class ResidueId {
 
     /**
      * Returns the PDB insertion code, if the source tool reports one.
-     * Only bpnet reports this today, and always as the fixed literal {@code "?"}
-     * (the tool's format always includes the column, but never a real insertion code).
+     * No listener sets a real value today: bpnet's format has an insertion code column, but it
+     * always holds the literal {@code "?"} meaning "no insertion code", which the bpnet listener
+     * does not store (task #32).
      *
-     * @return the insertion code, or {@code null} if not reported by the source tool
+     * @return the insertion code, or {@code null} if not available (always, with today's tools)
      */
     public String getInsertionCode() {
         return insertionCode;
