@@ -21,6 +21,7 @@ import it.unicam.cs.bdslab.barnaba.BarnabaGrammarParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,7 +59,10 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     /** The final built structure. */
     private ExtendedRNASecondaryStructure structure;
 
-    /** Maps original PDB residue numbers to zero‑based indices in the reconstructed sequence. */
+    /**
+     * Maps original PDB residue numbers to zero‑based indices in the reconstructed sequence. The index
+     * is only an ordinal over the listed residues; the PDB number itself is kept as {@code authSeqId}.
+     */
     private final Map<Integer, Integer> nucleotidePositionMap = new HashMap<>();
 
     /** StringBuilder for the sequence being built. */
@@ -206,6 +210,9 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         // meeting of 07/09/2026) and is not required by the current workflow; it is always "_0" in
         // the current samples. ResidueId.authAsymId is therefore left unset for Barnaba.
         Integer index = nucleotidePositionMap.get(pdbNumber);
+        // The PDB number read here is the residue's authSeqId; the position set below is only the
+        // ordinal index in the sequence. Only authSeqId is set: residueName falls back to the nucleotide.
+        ResidueId residue = new ResidueId.Builder().setAuthSeqId(pdbNumber).build();
         if (index == null) {
             logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);
             skipCurrentPair = true;
@@ -214,10 +221,12 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         if (!nt1Viewed) {
             this.pairBuilder.setNucleotide1(ctx.NUCLEOTIDE().getText());
             this.pairBuilder.setPos1(index);
+            this.pairBuilder.setResidue1(residue);
             nt1Viewed = true;
         } else {
             this.pairBuilder.setNucleotide2(ctx.NUCLEOTIDE().getText());
             this.pairBuilder.setPos2(index);
+            this.pairBuilder.setResidue2(residue);
             nt1Viewed = false;
         }
     }
