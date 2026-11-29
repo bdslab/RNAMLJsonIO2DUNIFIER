@@ -280,7 +280,9 @@ public final class RnaModelEnricher {
      * branching here, and how a listener that only sets e.g. {@code authAsymId} still gets a
      * sensible {@code residueName} in the meantime). {@code modelId} follows the same
      * field‑by‑field fallback but to a fixed constant ({@link #DEFAULT_MODEL_ID}) rather than a
-     * derived value — see that constant's Javadoc for why (WP4 task #9).
+     * derived value — see that constant's Javadoc for why (WP4 task #9). {@code labelAsymId} and
+     * {@code labelSeqId} are copied as they are (or stay {@code null}), with no fallback: any
+     * derived value would be invented.
      */
     private static ResidueId resolveResidueId(Pair pair, boolean first, Map<String, String> headerInfo) {
         ResidueId base = first ? pair.getResidue1() : pair.getResidue2();
@@ -293,6 +295,8 @@ public final class RnaModelEnricher {
         Integer authSeqId = (base != null && base.getAuthSeqId() != null) ? base.getAuthSeqId() : (pos + 1);
         String insertionCode = base != null ? base.getInsertionCode() : null;
         String residueName = (base != null && base.getResidueName() != null) ? base.getResidueName() : nucleotide;
+        String labelAsymId = base != null ? base.getLabelAsymId() : null;
+        Integer labelSeqId = base != null ? base.getLabelSeqId() : null;
 
         if (authAsymId == null) authAsymId = headerInfo.get(CHAIN_ID_HEADER);
         if (pdbId == null) pdbId = headerInfo.get(PDB_ID_HEADER);
@@ -304,6 +308,8 @@ public final class RnaModelEnricher {
             .setAuthSeqId(authSeqId)
             .setInsertionCode(insertionCode)
             .setResidueName(residueName)
+            .setLabelAsymId(labelAsymId)
+            .setLabelSeqId(labelSeqId)
             .build();
     }
 }

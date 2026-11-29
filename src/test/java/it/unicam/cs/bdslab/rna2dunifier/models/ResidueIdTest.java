@@ -68,4 +68,70 @@ class ResidueIdTest {
         assertTrue(s.contains("B"));
         assertTrue(s.contains("12"));
     }
+
+    // -------------------------------------------------------------------------
+    // task #36: labelAsymId and labelSeqId
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Builder sets labelAsymId and labelSeqId, and the getters return them")
+    void builderSetsLabelFields() {
+        ResidueId id = new ResidueId.Builder().setLabelAsymId("A").setLabelSeqId(18).build();
+
+        assertEquals("A", id.getLabelAsymId());
+        assertEquals(18, id.getLabelSeqId());
+    }
+
+    @Test
+    @DisplayName("labelAsymId and labelSeqId are null when not set, never an invented value")
+    void labelFieldsDefaultToNull() {
+        ResidueId id = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(17).setResidueName("U").build();
+
+        assertNull(id.getLabelAsymId());
+        assertNull(id.getLabelSeqId());
+        // setting them to null explicitly is the same as not setting them
+        ResidueId explicitNull = new ResidueId.Builder().setLabelAsymId(null).setLabelSeqId(null).build();
+        assertNull(explicitNull.getLabelAsymId());
+        assertNull(explicitNull.getLabelSeqId());
+    }
+
+    @Test
+    @DisplayName("toString includes the values of labelAsymId and labelSeqId, after residueName")
+    void toStringIncludesLabelFields() {
+        ResidueId id = new ResidueId.Builder().setResidueName("U").setLabelAsymId("V").setLabelSeqId(18).build();
+        String s = id.toString();
+        assertTrue(s.contains("labelAsymId=V"), s);
+        assertTrue(s.contains("labelSeqId=18"), s);
+        assertTrue(s.indexOf("residueName=U") < s.indexOf("labelAsymId=V"), "the label fields come last: " + s);
+        // unset: printed as null, like the other fields
+        String unset = new ResidueId.Builder().build().toString();
+        assertTrue(unset.contains("labelAsymId=null") && unset.contains("labelSeqId=null"), unset);
+    }
+
+    @Test
+    @DisplayName("The label fields do not affect the auth fields, and the other way round")
+    void labelFieldsAreIndependentFromAuthFields() {
+        // insertion-code case of 5LZA chain v: reference position 18 is author number 17
+        ResidueId id = new ResidueId.Builder()
+            .setAuthAsymId("v")
+            .setAuthSeqId(17)
+            .setInsertionCode("A")
+            .setLabelAsymId("V")
+            .setLabelSeqId(18)
+            .build();
+        assertEquals(17, id.getAuthSeqId());
+        assertEquals("v", id.getAuthAsymId());
+        assertEquals("A", id.getInsertionCode());
+        assertEquals(18, id.getLabelSeqId());
+        assertEquals("V", id.getLabelAsymId());
+
+        // only the label fields: the auth fields stay null
+        ResidueId onlyLabel = new ResidueId.Builder().setLabelAsymId("A").setLabelSeqId(18).build();
+        assertNull(onlyLabel.getAuthAsymId());
+        assertNull(onlyLabel.getAuthSeqId());
+        // only the auth fields: the label fields stay null
+        ResidueId onlyAuth = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(17).build();
+        assertNull(onlyAuth.getLabelAsymId());
+        assertNull(onlyAuth.getLabelSeqId());
+    }
 }

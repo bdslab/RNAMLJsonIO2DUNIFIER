@@ -17,10 +17,11 @@
 package it.unicam.cs.bdslab.rna2dunifier.models;
 
 /**
- * Identifies a single residue as reported by one of the seven annotation tools,
- * using the minimal single-numbering scheme available from their output ("auth"
- * identifiers only — no {@code label_asym_id}/{@code label_seq_id}, which require
- * mmCIF and are out of scope for this model).
+ * Identifies a single residue. The {@code auth*} fields (chain, residue number, insertion
+ * code, residue name) come from the output of the seven annotation tools, with the numbering
+ * the tool reports. The {@code label*} fields ({@link #getLabelAsymId()},
+ * {@link #getLabelSeqId()}) exist for the mmCIF reference numbering: no tool reports them, so
+ * they stay {@code null} until a reference numbering fills them in.
  *
  * <p>Every field is optional: a tool may not report a given piece of information,
  * in which case the corresponding accessor returns {@code null} rather than an
@@ -39,6 +40,8 @@ public final class ResidueId {
     private final Integer authSeqId;
     private final String insertionCode;
     private final String residueName;
+    private final String labelAsymId;
+    private final Integer labelSeqId;
 
     private ResidueId(Builder builder) {
         this.pdbId = builder.pdbId;
@@ -47,6 +50,8 @@ public final class ResidueId {
         this.authSeqId = builder.authSeqId;
         this.insertionCode = builder.insertionCode;
         this.residueName = builder.residueName;
+        this.labelAsymId = builder.labelAsymId;
+        this.labelSeqId = builder.labelSeqId;
     }
 
     /**
@@ -135,6 +140,35 @@ public final class ResidueId {
         return residueName;
     }
 
+    /**
+     * Returns the chain identifier in the entity model of the mmCIF reference
+     * ({@code label_asym_id}), which can differ from {@link #getAuthAsymId()} (the author
+     * identifier): in 5LZA the 16S rRNA is {@code label_asym_id} "A" and {@code auth_asym_id} "a".
+     *
+     * <p>No listener sets it with today's tools, so it is {@code null}: it will be filled in by the
+     * alignment onto the reference numbering.
+     *
+     * @return the label chain identifier, or {@code null} if not available
+     */
+    public String getLabelAsymId() {
+        return labelAsymId;
+    }
+
+    /**
+     * Returns the position of the residue in the full reference sequence of its chain
+     * ({@code label_seq_id}, that is {@code _entity_poly_seq.num}, from 1 to the length of the
+     * sequence), which is not the author number returned by {@link #getAuthSeqId()}.
+     *
+     * <p>No listener sets it with today's tools, so it is {@code null}: it will be filled in by the
+     * alignment onto the reference numbering. A residue of the reference sequence without
+     * coordinates will then have a {@code labelSeqId} and no {@code authSeqId}.
+     *
+     * @return the position in the reference sequence, or {@code null} if not available
+     */
+    public Integer getLabelSeqId() {
+        return labelSeqId;
+    }
+
     @Override
     public String toString() {
         return (
@@ -150,6 +184,10 @@ public final class ResidueId {
             insertionCode +
             ", residueName=" +
             residueName +
+            ", labelAsymId=" +
+            labelAsymId +
+            ", labelSeqId=" +
+            labelSeqId +
             "}"
         );
     }
@@ -165,6 +203,8 @@ public final class ResidueId {
         private Integer authSeqId;
         private String insertionCode;
         private String residueName;
+        private String labelAsymId;
+        private Integer labelSeqId;
 
         /**
          * Sets the PDB identifier.
@@ -229,6 +269,28 @@ public final class ResidueId {
          */
         public Builder setResidueName(String residueName) {
             this.residueName = residueName;
+            return this;
+        }
+
+        /**
+         * Sets the label chain identifier ({@code label_asym_id} of the mmCIF reference).
+         *
+         * @param labelAsymId the label chain identifier
+         * @return this builder
+         */
+        public Builder setLabelAsymId(String labelAsymId) {
+            this.labelAsymId = labelAsymId;
+            return this;
+        }
+
+        /**
+         * Sets the position in the full reference sequence ({@code label_seq_id}).
+         *
+         * @param labelSeqId the position in the reference sequence
+         * @return this builder
+         */
+        public Builder setLabelSeqId(Integer labelSeqId) {
+            this.labelSeqId = labelSeqId;
             return this;
         }
 
