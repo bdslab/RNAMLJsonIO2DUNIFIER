@@ -1,0 +1,259 @@
+/*
+ * Copyright 2026 Francesco Palozzi
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package it.unicam.cs.bdslab.rna2dunifier.reference;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import org.biojava.nbio.structure.Chain;
+import org.biojava.nbio.structure.Group;
+import org.biojava.nbio.structure.GroupType;
+import org.biojava.nbio.structure.ResidueNumber;
+import org.biojava.nbio.structure.Structure;
+import org.biojava.nbio.structure.chem.ChemCompGroupFactory;
+import org.biojava.nbio.structure.chem.ChemCompProvider;
+import org.biojava.nbio.structure.chem.ReducedChemCompProvider;
+import org.biojava.nbio.structure.io.FileParsingParameters;
+import org.biojava.nbio.structure.io.PDBFileParser;
+import org.biojava.nbio.structure.io.cif.CifStructureConverter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Reads the reference numbering of one chain from a local structure file, with BioJava and
+ * without any network access.
+ *
+ * <p>Three cases, told apart by the file type and by the content of the chain:
+ * <ol>
+ *   <li>{@code .pdb} / {@code .ent}: {@link ReferenceSource#PDB}. There is no SEQRES: the position is the
+ *       ordinal (1..N) among the nucleotide residues with atoms of the chain, in file order.</li>
+ *   <li>{@code .cif}, the chain has no full sequence ({@link ReferenceSource#MMCIF_WITHOUT_SEQRES}): a
+ *       polymer chain whose {@code getSeqResGroups()} is empty while it has atoms. It is treated as
+ *       a PDB file, and a {@code WARN} is logged. This is decided chain by chain.</li>
+ *   <li>{@code .cif}, the chain has the full sequence ({@link ReferenceSource#MMCIF_WITH_SEQRES}): one position
+ *       for every group of {@code getSeqResGroups()}, that is {@code _entity_poly_seq.num}, with the
+ *       {@link ReferenceResidue#modelled() modelled} flag ({@code Group.has3D()}).</li>
+ * </ol>
+ *
+ * <p>The chain is selected by its <em>author</em> name ({@code auth_asym_id}, {@code Chain.getName()}), never by
+ * {@code label_asym_id}: in 5LZA the id "A" is the 16S rRNA while the name "A" is the 23S rRNA.
+ *
+ * <p><strong>Provisional rule for the nucleotide residues</strong> (cases 1 and 2, which count residues with atoms):
+ * a group is a nucleotide residue if its BioJava type is {@code NUCLEOTIDE}, or if it is {@code HETATM} and contains
+ * the atom {@code C1'}. Waters, ions and ligands without {@code C1'} are left out. The rule may change.
+ * {@code getAlignedResIndex} is deliberately not used in these cases: without SEQRES it falls back silently to the
+ * author number.
+ *
+ * <p><strong>Offline and thread safety.</strong> BioJava's default chemical component provider downloads from
+ * RCSB while a structure is read. This class sets a {@link ReducedChemCompProvider} before reading and restores the
+ * previous provider in a {@code finally}. That provider is global to the JVM: the access is serialised with a static
+ * lock, but this class is not thread-safe with respect to other code that uses BioJava at the same time.
+ */
+public final class ChainReferenceReader {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChainReferenceReader.class);
+
+    /** Guards the swap of BioJava's global chemical component provider. */
+    private static final Object BIOJAVA_LOCK = new Object();
+
+    private ChainReferenceReader() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
+    /**
+     * Reads the reference of a chain, model 1.
+     *
+     * @param structureFile the {@code .cif}, {@code .pdb} or {@code .ent} file
+     * @param authChainId   the author chain identifier ({@code auth_asym_id})
+     * @return the reference of the chain
+     * @throws IOException              if the file does not exist, cannot be read or cannot be parsed
+     * @throws IllegalArgumentException if the extension is unknown or the chain is not a polymer chain of the file
+     * @see #read(File, String, int)
+     */
+    public static ChainReference read(File structureFile, String authChainId) throws IOException {
+        return read(structureFile, authChainId, 1);
+    }
+
+    /**
+     * Reads the reference of a chain of a model.
+     *
+     * @param structureFile the {@code .cif}, {@code .pdb} or {@code .ent} file (extension case-insensitive)
+     * @param authChainId   the author chain identifier ({@code auth_asym_id})
+     * @param modelNr       the 1-based model number
+     * @return the reference of the chain
+     * @throws IOException              if the file does not exist, cannot be read, BioJava cannot parse it, or it holds no model
+     * @throws IllegalArgumentException if the extension is unknown, {@code modelNr} is out of range (the message
+     *                                  gives the number of models), or the chain is not a polymer chain of the model
+     *                                  (the message lists the author chains available)
+     */
+    public static ChainReference read(File structureFile, String authChainId, int modelNr) throws IOException {
+        Objects.requireNonNull(structureFile, "structureFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        boolean mmcif = isMmcif(structureFile);
+        if (modelNr < 1) {
+            throw new IllegalArgumentException("modelNr must be >= 1: " + modelNr);
+        }
+
+        synchronized (BIOJAVA_LOCK) {
+            ChemCompProvider previous = ChemCompGroupFactory.getChemCompProvider();
+            ChemCompGroupFactory.setChemCompProvider(new ReducedChemCompProvider());
+            try {
+                Structure structure = parse(structureFile, mmcif);
+                return extract(structure, structureFile, authChainId, modelNr, mmcif);
+            } finally {
+                ChemCompGroupFactory.setChemCompProvider(previous);
+            }
+        }
+    }
+
+    private static boolean isMmcif(File file) {
+        String name = file.getName().toLowerCase(Locale.ROOT);
+        if (name.endsWith(".cif")) {
+            return true;
+        }
+        if (name.endsWith(".pdb") || name.endsWith(".ent")) {
+            return false;
+        }
+        throw new IllegalArgumentException("Unknown file type (expected .cif, .pdb or .ent): " + file.getName());
+    }
+
+    private static Structure parse(File file, boolean mmcif) throws IOException {
+        FileParsingParameters params = new FileParsingParameters();
+        try {
+            if (mmcif) {
+                return CifStructureConverter.fromPath(file.toPath(), params);
+            }
+            PDBFileParser parser = new PDBFileParser();
+            parser.setFileParsingParameters(params);
+            try (InputStream is = new FileInputStream(file)) {
+                return parser.parsePDBFile(is);
+            }
+        } catch (RuntimeException e) {
+            throw new IOException("Cannot parse " + file.getName() + ": " + e, e);
+        }
+    }
+
+    private static ChainReference extract(Structure structure, File file, String authChainId, int modelNr, boolean mmcif)
+        throws IOException {
+        if (structure.nrModels() == 0) {
+            // BioJava's PDB parser does not fail on a file with no usable record: it returns an empty structure
+            throw new IOException("No model found in " + file.getName() + ": not a readable structure file");
+        }
+        if (modelNr > structure.nrModels()) {
+            throw new IllegalArgumentException(
+                "Model " + modelNr + " not available in " + file.getName() + ": the structure has " + structure.nrModels() + " model(s)"
+            );
+        }
+        int modelIdx = modelNr - 1;
+        List<Chain> polyChains = structure.getPolyChains(modelIdx);
+        List<Chain> matching = polyChains.stream().filter(c -> authChainId.equals(c.getName())).toList();
+        if (matching.isEmpty()) {
+            List<String> available = polyChains.stream().map(Chain::getName).distinct().toList();
+            throw new IllegalArgumentException(
+                "Author chain '" + authChainId + "' is not a polymer chain of " + file.getName() + " (model " + modelNr
+                    + "). Author chains available: " + available
+            );
+        }
+        if (matching.size() > 1) {
+            throw new IllegalArgumentException(
+                "Author chain '" + authChainId + "' is ambiguous in " + file.getName() + ": " + matching.size() + " polymer chains share it"
+            );
+        }
+        Chain chain = matching.get(0);
+
+        if (mmcif && !chain.getSeqResGroups().isEmpty()) {
+            return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain));
+        }
+        List<ReferenceResidue> residues = fromAtoms(chain);
+        if (!mmcif) {
+            return new ChainReference(authChainId, modelNr, ReferenceSource.PDB, residues);
+        }
+        if (residues.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Chain '" + authChainId + "' of " + file.getName() + " has neither a full sequence nor nucleotide residues with atoms"
+            );
+        }
+        logger.warn(
+            "Chain {} of {} has no SEQRES (no _entity_poly_seq): the reference numbering is the ordinal among the {} nucleotide residues with atoms",
+            authChainId,
+            file.getName(),
+            residues.size()
+        );
+        return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues);
+    }
+
+    /** Case 3: one position per SEQRES group, in {@code _entity_poly_seq} order. */
+    private static List<ReferenceResidue> fromSeqRes(Chain chain) {
+        List<Group> seqRes = chain.getSeqResGroups();
+        List<ReferenceResidue> residues = new ArrayList<>(seqRes.size());
+        for (int i = 0; i < seqRes.size(); i++) {
+            Group g = seqRes.get(i);
+            boolean modelled = g.has3D();
+            Integer authSeqId = null;
+            String insertionCode = null;
+            if (modelled) {
+                ResidueNumber rn = g.getResidueNumber();
+                authSeqId = rn.getSeqNum();
+                insertionCode = insertionCodeOf(rn);
+            }
+            String name = g.getPDBName().trim();
+            residues.add(new ReferenceResidue(i + 1, name, letterOf(name), modelled, authSeqId, insertionCode));
+        }
+        return residues;
+    }
+
+    /** Cases 1 and 2: ordinal among the nucleotide residues with atoms, in file order. */
+    private static List<ReferenceResidue> fromAtoms(Chain chain) {
+        List<ReferenceResidue> residues = new ArrayList<>();
+        for (Group g : chain.getAtomGroups()) {
+            if (!isNucleotideResidue(g)) {
+                continue;
+            }
+            ResidueNumber rn = g.getResidueNumber();
+            String name = g.getPDBName().trim();
+            residues.add(
+                new ReferenceResidue(residues.size() + 1, name, letterOf(name), true, rn.getSeqNum(), insertionCodeOf(rn))
+            );
+        }
+        return residues;
+    }
+
+    /** Provisional rule: type NUCLEOTIDE, or HETATM containing the atom C1'. */
+    private static boolean isNucleotideResidue(Group g) {
+        return g.getType() == GroupType.NUCLEOTIDE || (g.getType() == GroupType.HETATM && g.hasAtom("C1'"));
+    }
+
+    private static String insertionCodeOf(ResidueNumber rn) {
+        Character c = rn.getInsCode();
+        return (c == null || c == ' ') ? null : String.valueOf(c);
+    }
+
+    private static char letterOf(String residueName) {
+        return switch (residueName) {
+            case "A" -> 'A';
+            case "C" -> 'C';
+            case "G" -> 'G';
+            case "U" -> 'U';
+            default -> 'N';
+        };
+    }
+}
