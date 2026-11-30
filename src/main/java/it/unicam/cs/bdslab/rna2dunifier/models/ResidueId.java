@@ -76,18 +76,20 @@ public final class ResidueId {
      * compound key — the same "don't derive from an indirect source" reasoning applied to
      * {@link #getPdbId()} for RNAview's file‑path header.
      *
-     * <p><strong>WP4 task #9:</strong> per the relator's 2026‑09‑07 decision, an
+     * <p><strong>Without a reference</strong> (WP4 task #9): per the relator's 2026‑09‑07 decision, an
      * {@code EnrichedRNASecondaryStructure} produced by {@code RnaModelEnricher} always
      * resolves this to model {@code 1} when no listener set it (which, with today's tools, is
      * always) — see {@code RnaModelEnricher.DEFAULT_MODEL_ID}. This is the sole "invented"
      * default authorised in this codebase; it is applied only at that enrichment step, not by
      * this class itself, so a {@code ResidueId} built directly (e.g. by a listener, or in a
-     * test) is unaffected and can still be {@code null} here. A future pipeline may resolve
-     * {@code pdbId} + {@code authAsymId} + {@code modelId} together against a real multi‑model
-     * mmCIF structure (WP3) instead of this constant — not implemented yet.
+     * test) is unaffected and can still be {@code null} here.
      *
-     * @return the model number ({@code null} unless explicitly set here, or resolved to 1 by
-     *         {@code RnaModelEnricher})
+     * <p><strong>With a reference</strong>, it is the model of the reference that was read
+     * ({@code modelNumber}, 1-based, 1 when omitted), for every residue produced by the pipeline: the residues of
+     * the pairs and the residues of the reference without interactions.
+     *
+     * @return the model number ({@code null} unless explicitly set here, resolved to 1 by
+     *         {@code RnaModelEnricher} without a reference, or the model of the reference with one)
      */
     public Integer getModelId() {
         return modelId;

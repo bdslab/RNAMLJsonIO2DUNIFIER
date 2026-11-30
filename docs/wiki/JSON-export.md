@@ -26,7 +26,7 @@ String json = unifier.process(inputFile, ToolType.MCANNOTATE, OutputFormat.JSON)
 | `pdbId` | The identifier that the tool reports (FR3D: the structure and chain, such as `4PLX_B`; x3dna-DSSR only in the full JSON variant); otherwise `null` |
 | `sequence` | `sequence[position - 1]` is the letter at that position. With a reference it is the sequence of the reference; without one it is the sequence of the tool, or `null` if the tool gives none (FR3D, RNAview, x3dna-DSSR) |
 | `header` | The extra information of the tool, as it is (it can be empty: `{}`) |
-| `modelId` | The model number; it is always `1` |
+| `modelId` | The model number: `1` without a reference; with a reference, the `modelNumber` of the reference that was read (also for the residues without interactions) |
 | `authAsymId`, `labelAsymId` | The author chain and the label chain (see [[Numbering and Identifiers]]); `labelAsymId` only with an mmCIF reference |
 | `provenance` | `toolName` (the name of `ToolType`), `toolVersion` (`null` unless the tool reports it: only the pair-only JSON of x3dna-DSSR) and `executionDate` (ISO-8601, the moment of the execution) |
  

@@ -78,9 +78,9 @@ public final class RnaModelEnricher {
      * a tool does not report it. Do not reuse this pattern elsewhere without the same explicit
      * sign‑off.
      *
-     * <p>Future note (not implemented here): once mmCIF/BioJava enrichment (WP3) is in place,
-     * this may become a parameter of a pipeline that resolves {@code pdbId} + {@code authAsymId}
-     * + {@code modelId} together against a real multi‑model structure, instead of a constant.
+     * <p>It applies <strong>without a reference</strong>. With a reference, the model of every residue is the
+     * model that was read ({@link ChainReference#modelNumber()}): the residues of the pairs get it from
+     * {@link ReferenceReindexer}, and the residues of the reference without interactions are built with it here.
      */
     private static final int DEFAULT_MODEL_ID = 1;
 
@@ -146,8 +146,8 @@ public final class RnaModelEnricher {
      * ({@link ReferenceReindexer#residueIdBuilder(ReferenceResidue, ChainReference)}): author chain, author number
      * and insertion code of the reference ({@code authSeqId} is {@code null} for a residue without coordinates, and
      * there is no {@code pos + 1} fallback, which applies only to the residues of the pairs without a reference),
-     * residue name, label fields, plus {@code pdbId} from the structure header and {@code modelId} like the
-     * other residues of the document (the model of the first residue with interactions, otherwise the default).
+     * residue name, label fields and {@code modelId} (the model of the reference, {@link ChainReference#modelNumber()}),
+     * plus {@code pdbId} from the structure header.
      *
      * @param structure     the already‑parsed and aligned structure to enrich
      * @param toolType      the tool that produced {@code structure}
@@ -261,14 +261,8 @@ public final class RnaModelEnricher {
         Map<Integer, ResidueId> residueByPosition,
         Map<String, String> headerInfo
     ) {
-        // Same rule as the residues of the pairs: the model of the document is the one of the residues
-        // already resolved, the default when there is none
-        Integer modelId = DEFAULT_MODEL_ID;
-        if (!residueByPosition.isEmpty()) {
-            // residueByPosition is sorted by position: the first value is the first residue with interactions
-            Integer first = residueByPosition.values().iterator().next().getModelId();
-            if (first != null) modelId = first;
-        }
+        // The model of every residue of the reference is the model that was read; ReferenceReindexer gives the
+        // same model to the residues of the pairs, so the document has a single model
         String pdbId = headerInfo.get(PDB_ID_HEADER);
 
         Map<Integer, ResidueId> table = new TreeMap<>();
@@ -279,7 +273,7 @@ public final class RnaModelEnricher {
                 key,
                 interactionResidue != null
                     ? interactionResidue
-                    : ReferenceReindexer.residueIdBuilder(residue, reference).setPdbId(pdbId).setModelId(modelId).build()
+                    : ReferenceReindexer.residueIdBuilder(residue, reference).setPdbId(pdbId).build()
             );
         }
         return table;
@@ -377,7 +371,8 @@ public final class RnaModelEnricher {
      * branching here, and how a listener that only sets e.g. {@code authAsymId} still gets a
      * sensible {@code residueName} in the meantime). {@code modelId} follows the same
      * field‑by‑field fallback but to a fixed constant ({@link #DEFAULT_MODEL_ID}) rather than a
-     * derived value — see that constant's Javadoc for why (WP4 task #9). {@code labelAsymId} and
+     * derived value — see that constant's Javadoc for why (WP4 task #9); a structure aligned to a reference
+     * already carries the model of the reference (see {@link ReferenceReindexer}). {@code labelAsymId} and
      * {@code labelSeqId} are copied as they are (or stay {@code null}), with no fallback: any
      * derived value would be invented.
      */

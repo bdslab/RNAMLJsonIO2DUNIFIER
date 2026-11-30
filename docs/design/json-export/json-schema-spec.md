@@ -88,7 +88,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 | Campo | Tipo Java | Effettiva dopo l'enricher | Introdotto |
 |---|---|---|---|
 | `pdbId` | `String` | null tranne F e X(full) | WP5 #6 |
-| `modelId` | `Integer` | **sempre `1`** (default autorizzato) | WP5 #7, WP4 #9 |
+| `modelId` | `Integer` | **`1` senza riferimento** (default autorizzato); **con un riferimento, il `modelNumber` del riferimento** per ogni residuo | WP5 #7, WP4 #9, Task #47 |
 | `authAsymId` | `String` | null per P e B | WP5 #3 |
 | `authSeqId` | `Integer` | **non null senza riferimento** (fallback = posizione+1, vedi Q1); **`null` per un residuo del riferimento senza coordinate** | WP5 #3, Task #40 |
 | `insertionCode` | `String` | sempre `null` per i residui delle interazioni (bpnet non salva più `"?"`, Task #32); con un riferimento, il codice del riferimento per i residui senza interazioni | WP5 #3, Task #40 |
@@ -157,7 +157,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ### 3.5 Le due eccezioni già presenti nel modello
 
-`modelId` (sempre `1`, deciso il 07/09) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento (Task #40) il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
+`modelId` (`1` senza riferimento, deciso il 07/09; con un riferimento il modello letto, `modelNumber`) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento (Task #40) il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
 
 ---
 
@@ -205,7 +205,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | `pdbId` | string | sì | ✓ | — | — | — | — | — | △ | valore verbatim di `headerInfo["PDB ID"]`. F: `"1YMO_A"` (id con suffisso catena); X: `"1YMO"`, solo nella variante JSON *full* (`metadata.str_id`) |
 | `sequence` | string | sì | — | — | ✓ | ✓ | ✓ | ✓ | — | `sequence[position-1]` è il nucleotide in `position`; `null` se il tool non la fornisce |
 | `header` | object<string,string> | no | ✓ | — | ✓ | — | ✓ | — | ✓ | copia verbatim di `headerInfo`. Duplica di proposito `PDB ID` (già in `pdbId`) e `Tool Version` (già in `provenance.toolVersion`) per essere lossless (Q4) |
-| `modelId` | integer | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **promosso qui da `residues[].modelId` (D4)**. Sempre `1` (unico default inventato autorizzato, relatore 07/09); `null` solo se il documento non ha alcuna interazione e nessun riferimento |
+| `modelId` | integer | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **promosso qui da `residues[].modelId` (D4)**. `1` senza riferimento (unico default inventato autorizzato, relatore 07/09); con un riferimento, il `modelNumber` del riferimento (1 se omesso); `null` solo se il documento non ha alcuna interazione e nessun riferimento |
 | `authAsymId` | string | sì | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | **promosso qui da `residues[].authAsymId` (D4)**. `null` per Barnaba/RNApolis senza riferimento (con un riferimento RNApolis riceve la catena d'autore del riferimento) o se il documento non ha alcuna interazione e nessun riferimento |
 | `labelAsymId` | string | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **nuova nella 0.4.0 (D-JSON-3)**. `label_asym_id` dell'mmCIF di riferimento, che può differire da `authAsymId` (in 5LZA il 16S ha `label_asym_id` `A` e `auth_asym_id` `a`). Nessun tool la riporta (◇ = valorizzata solo con un riferimento mmCIF); `null` senza riferimento, con un riferimento PDB, o se il documento non ha né interazioni né riferimento |
 | `provenance` | object | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **promosso qui dalle interazioni (D4)**; vedi 5.6. Sempre presente, anche a zero interazioni (§6.1) |
