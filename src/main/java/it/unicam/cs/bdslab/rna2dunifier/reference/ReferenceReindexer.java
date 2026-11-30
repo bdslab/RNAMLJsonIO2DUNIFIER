@@ -63,7 +63,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>The new {@link ResidueId}s copy the fields of the original, then set {@code labelSeqId} (the reference position)
  * only for {@link ReferenceSource#MMCIF_WITH_SEQRES}, and {@code labelAsymId} from
- * {@link ChainReference#labelAsymId()}; what is not available stays {@code null}.
+ * {@link ChainReference#labelAsymId()}; what is not available stays {@code null}. Their {@code modelId} is always the
+ * model of the reference ({@link ChainReference#modelNumber()}), whatever the original says: the positions and the
+ * author numbers come from that model, so the residues are residues of that model.
  */
 public final class ReferenceReindexer {
 
@@ -279,7 +281,7 @@ public final class ReferenceReindexer {
     ) {
         ResidueId.Builder b = fromReference ? residueIdBuilder(refResidue, reference) : new ResidueId.Builder();
         if (original != null) {
-            b.setPdbId(original.getPdbId()).setModelId(original.getModelId());
+            b.setPdbId(original.getPdbId());
             if (!fromReference) {
                 b
                     .setAuthAsymId(original.getAuthAsymId())
@@ -291,15 +293,18 @@ public final class ReferenceReindexer {
         if (!fromReference) {
             setLabels(b, refResidue, reference);
         }
+        // the model of the reference wins over the one of the original (no tool reports one today)
+        b.setModelId(reference.modelNumber());
         return b.build();
     }
 
     /**
      * Returns a {@link ResidueId.Builder} already filled with what the reference says about a residue: the author
      * chain of the reference, the author number and insertion code of the residue ({@code null} if it has no
-     * coordinates), its residue name, and the label fields ({@code labelSeqId} is the position only for
-     * {@link ReferenceSource#MMCIF_WITH_SEQRES}). The caller can add what the reference does not know
-     * ({@code pdbId}, {@code modelId}) and build it.
+     * coordinates), its residue name, the label fields ({@code labelSeqId} is the position only for
+     * {@link ReferenceSource#MMCIF_WITH_SEQRES}) and the model of the reference ({@code modelId} is
+     * {@link ChainReference#modelNumber()}). The caller can add what the reference does not know ({@code pdbId})
+     * and build it.
      *
      * <p>It is the single place where a {@link ResidueId} is built from a {@link ReferenceResidue}: the reindexer
      * uses it for RNApolis, and the enrichment uses it for the residues of the reference without interactions.
@@ -315,7 +320,8 @@ public final class ReferenceReindexer {
             .setAuthAsymId(reference.authChainId())
             .setAuthSeqId(residue.authSeqId())
             .setInsertionCode(residue.insertionCode())
-            .setResidueName(residue.residueName());
+            .setResidueName(residue.residueName())
+            .setModelId(reference.modelNumber());
         setLabels(b, residue, reference);
         return b;
     }

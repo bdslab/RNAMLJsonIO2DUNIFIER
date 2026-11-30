@@ -125,7 +125,7 @@ Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/jso
 | `canonical` | — (derivabile: coppie `cWW`) | non scritta; si ricostruisce da edge + orientamento |
 | `headerInfo` (`Map`) | **non scritta** | nessuno slot nativo per una mappa chiave-valore arbitraria; niente più `comment` (M3). Resta solo nel JSON (`structure.header`) |
 | `ResidueId.pdbId` | `database-entry` (`<database>PDB</database>`, `<entry>{valore}</entry>`) | solo se non `null`; valore verbatim (FR3D dà `"1YMO_A"`, non un vero PDB ID — R9, ancora aperto) |
-| `ResidueId.modelId` | attributo `model/@id` (valore fisso `"model1"`, un solo `model`) | sempre `1` nel modello; qui è la presenza di un solo `<model>`, non un numero scritto in chiaro |
+| `ResidueId.modelId` | attributo `model/@id` (valore fisso `"model1"`, un solo `model`) | `1` senza riferimento, il `modelNumber` del riferimento con uno; in RNAML è la presenza di un solo `<model>`, non un numero scritto in chiaro |
 | `ResidueId.authAsymId` | **non scritta** | nessuno slot nativo per la lettera di catena (il writer reale di RNAView non la scrive neppure lui); niente più `comment` (M3). Resta solo nel JSON (`structure.authAsymId`) |
 | `ResidueId.authSeqId` | **non scritto in RNAML** | solo JSON (`residues[].authSeqId`). La `numbering-table` (`molecule/sequence/numbering-system/numbering-table`) contiene invece la posizione 1…N (§4): dalla 0.3.0 non c'è più il numero d'autore e non c'è mai un `?` |
 | `ResidueId.insertionCode` | **non scritta** | nessuno slot nativo appropriato (il `<base>/<insertion>` del DTD è per codici di inserzione in strutture 3D con coordinate, fuori scopo qui, §5.6); niente più `comment` (M3). Resta solo nel JSON. Raro (solo bpnet, sempre `"?"`) |

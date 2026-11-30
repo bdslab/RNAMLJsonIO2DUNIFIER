@@ -197,6 +197,6 @@ FR3D riporta `"1YMO_A"` nel campo `pdb_id`: è l'identificativo del file (con su
 
 ## E. Già deciso dai relatori — non riaprire
 
-- `modelId` sempre `1` (unico default inventato autorizzato, incontro 07/09).
+- `modelId` `1` senza riferimento (unico default inventato autorizzato, incontro 07/09); con un riferimento, il `modelNumber` del riferimento.
 - Esclusi: acqua/ioni, ordine di pseudoknot, tipo di loop, eliche numerate, confidence score/E-value, stacking coassiale, motivi terziari ricorrenti, metodo sperimentale/risoluzione/organismo/assemblaggio biologico, secondo intero di Barnaba. Di conseguenza in RNAML restano non popolati `helix`, `pseudoknot`, `single-strand`, `model-info`, `taxonomy` (spec RNAML §5.7).
 - Nessun exporter prima dell'approvazione su entrambi gli schemi.

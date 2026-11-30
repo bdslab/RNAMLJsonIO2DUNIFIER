@@ -13,6 +13,7 @@ Windows checkout may show CRLF and slightly larger sizes).
 | `4PLX.cif` | `https://files.rcsb.org/download/4PLX.cif` | 968,095 bytes | 968,095 bytes (unchanged) |
 | `4PLX_no_seqres.cif` | derived from `4PLX.cif` | - | 967,074 bytes |
 | `2K95_model1.cif` | `https://files.rcsb.org/download/2K95.cif` | 2,795,014 bytes | 245,214 bytes |
+| `2K95_models1-2.cif` | `https://files.rcsb.org/download/2K95.cif` | 2,795,014 bytes | 379,414 bytes |
 | `5LZA_chain_a_C1prime.cif` | `https://files.rcsb.org/download/5LZA.cif` | 16,790,136 bytes | 256,848 bytes |
 
 SHA-256 of the three downloaded originals (before any reduction):
@@ -102,3 +103,21 @@ A PDB-format file derived from the `4PLX.cif` above (nothing downloaded), to hav
   x/y/z 31-54, occupancy 55-60, B factor 61-66, element 77-78). Serial numbers are consecutive; `TER` takes one.
 
 With these two files the directory is about 2.6 MB.
+
+## `2K95_models1-2.cif` (task #47)
+
+The NMR structure 2K95 with its first two models, to test `modelNumber` and `modelId` (it is the only fixture with more
+than one model). Same reduction as `2K95_model1.cif`, keeping two models instead of one.
+
+- Source: `https://files.rcsb.org/download/2K95.cif`, downloaded on **2026-11-30** (2,795,014 bytes, SHA-256
+  `0327ef1732a414321eb4a547b49d55fdabd17a4f452578418eba8b45d496db90`, the same hash as the download of 2026-11-29 above).
+  Committed size: 379,414 bytes (LF), SHA-256 `9ddec81726d549ee29d6b6cc6bf0a5563a9f6fd763c6ba68c404bf85fe69b750`.
+- Content: only `_atom_site` was filtered. The rows with `pdbx_PDB_model_num` 1 and 2 are kept (1,525 + 1,525 = 3,050 of
+  30,500 rows, in the original order); every other block is unchanged. No value was edited.
+- Checked against the original: the rows of model 1 are identical to the ones of `2K95_model1.cif`, and every other
+  line of the file is identical to that file too. Models 1 and 2 have the same chain A, the same 48 residues with the
+  same author numbers (93 to 184, with a jump) and the same atoms in the same order; only the coordinates differ.
+- Procedure: a throwaway Python script (not committed) read the original, found the `_atom_site` rows (21 tokens each, the
+  last one is the model number) and wrote the file with the rows of the two models.
+
+With this file the directory is about 3.0 MB (the limit of 2 MB is for a single file).

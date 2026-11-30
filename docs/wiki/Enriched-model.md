@@ -23,7 +23,7 @@ Every field is optional: a getter returns `null` when the information is not ava
 | Getter | Meaning |
 |--------|---------|
 | `getPdbId()` | The structure identifier that the tool reports |
-| `getModelId()` | The model number |
+| `getModelId()` | The model number: `1` without a reference; the `modelNumber` of the reference with one |
 | `getAuthAsymId()` | The author chain |
 | `getAuthSeqId()` | The author number; `null` for a residue of the reference without coordinates |
 | `getInsertionCode()` | The insertion code |
