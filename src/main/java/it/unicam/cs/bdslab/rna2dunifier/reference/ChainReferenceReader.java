@@ -55,7 +55,9 @@ import org.slf4j.LoggerFactory;
  * </ol>
  *
  * <p>The chain is selected by its <em>author</em> name ({@code auth_asym_id}, {@code Chain.getName()}), never by
- * {@code label_asym_id}: in 5LZA the id "A" is the 16S rRNA while the name "A" is the 23S rRNA.
+ * {@code label_asym_id}: in 5LZA the id "A" is the 16S rRNA while the name "A" is the 23S rRNA. For an mmCIF file
+ * the {@code label_asym_id} of the chain ({@code Chain.getId()}) is kept in {@link ChainReference#labelAsymId()};
+ * a PDB file has none.
  *
  * <p><strong>Provisional rule for the nucleotide residues</strong> (cases 1 and 2, which count residues with atoms):
  * a group is a nucleotide residue if its BioJava type is {@code NUCLEOTIDE}, or if it is {@code HETATM} and contains
@@ -181,11 +183,12 @@ public final class ChainReferenceReader {
         Chain chain = matching.get(0);
 
         if (mmcif && !chain.getSeqResGroups().isEmpty()) {
-            return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain));
+            return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain), chain.getId());
         }
         List<ReferenceResidue> residues = fromAtoms(chain);
         if (!mmcif) {
-            return new ChainReference(authChainId, modelNr, ReferenceSource.PDB, residues);
+            // a PDB file has no label_asym_id
+            return new ChainReference(authChainId, modelNr, ReferenceSource.PDB, residues, null);
         }
         if (residues.isEmpty()) {
             throw new IllegalArgumentException(
@@ -198,7 +201,7 @@ public final class ChainReferenceReader {
             file.getName(),
             residues.size()
         );
-        return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues);
+        return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues, chain.getId());
     }
 
     /** Case 3: one position per SEQRES group, in {@code _entity_poly_seq} order. */
