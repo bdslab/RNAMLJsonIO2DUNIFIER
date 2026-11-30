@@ -9,7 +9,36 @@ InputStream rawStream = mySource.openStream();
 BufferedInputStream bis = new BufferedInputStream(rawStream);
  
 RnaUnifier unifier = new RnaUnifier();
-String result = unifier.process(bis, ToolType.FR3D, true);
+String result = unifier.process(bis, ToolType.FR3D, OutputFormat.BPSEQE);
+```
+ 
+---
+ 
+## Using a Reference Structure
+ 
+When the tool output uses a numbering that is not the one of the full chain, give a reference and get the positions of the reference sequence. The reference can be downloaded from RCSB or be a local file, and the methods that return a model (`parse`, `parseLocal`) let you inspect the result before any export:
+ 
+```java
+RnaUnifier unifier = new RnaUnifier();
+ 
+// Local mmCIF or PDB file, chain B, model 1
+EnrichedRNASecondaryStructure model = unifier.parseLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, new File("4PLX.cif"), "B");
+ 
+// The author number of the first residue of every base pair
+model.getBasePairInteractions().forEach(bp ->
+    System.out.println(bp.getFirstResidue().getAuthSeqId()));
+ 
+// The same, selecting the second model of the reference
+String json = unifier.processLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, OutputFormat.JSON, new File("4PLX.cif"), "B", 2);
+```
+ 
+To avoid the network in tests, give the facade your own `CifDownloader`, which returns a local file for a PDB ID (the facade deletes it after use):
+ 
+```java
+CifDownloader downloader = pdbId -> File.createTempFile("reference", ".cif"); // copy a fixture into it
+RnaUnifier unifier = new RnaUnifier(new BpseqExporter(), downloader);
 ```
  
 ---
@@ -60,18 +89,21 @@ structure.getPairs().stream()
  
 ## Custom Exporter
  
-If you need a different output format, extend `BpseqExporter` and inject your implementation:
+If you need a different BPSEQ output, extend `BpseqExporter` and inject your implementation:
  
 ```java
 public class MyExporter extends BpseqExporter {
     @Override
     public String printExtendedBPSEQ(ExtendedRNASecondaryStructure s) {
         // your custom logic
+        return super.printExtendedBPSEQ(s);
     }
 }
  
 RnaUnifier unifier = new RnaUnifier(new MyExporter());
 ```
+ 
+The custom exporter is used for `OutputFormat.BPSEQ` and `OutputFormat.BPSEQE`; `OutputFormat.JSON` and `OutputFormat.RNAML` always use `JsonExporter` and `RnamlExporter`.
  
 ---
  

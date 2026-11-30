@@ -2,30 +2,94 @@
  
 ## RnaUnifier
  
-`RnaUnifier` is the main facade class. Instantiate it with the default constructor or inject a custom `BpseqExporter`.
+`RnaUnifier` is the main facade class. Instantiate it with the default constructor, inject a custom `BpseqExporter`, or also a custom `CifDownloader` (for instance in tests, to avoid the network).
  
 ```java
 // Default usage
 RnaUnifier unifier = new RnaUnifier();
  
 // With custom exporter
-RnaUnifier unifier = new RnaUnifier(myCustomExporter);
+RnaUnifier withExporter = new RnaUnifier(myCustomExporter);
+ 
+// With custom exporter and custom downloader of the reference mmCIF files
+RnaUnifier withDownloader = new RnaUnifier(myCustomExporter, myDownloader);
 ```
  
-### Methods
+### OutputFormat
+ 
+Every method takes an `OutputFormat` (package `it.unicam.cs.bdslab.rna2dunifier`) that selects the result:
+ 
+| Constant | Result |
+|----------|--------|
+| `BPSEQ` | Canonical BPSEQ: one row per position, with the partner of the canonical (cWW) pair, or `0` if unpaired. |
+| `BPSEQE` | Extended BPSEQ: a header and, for every position, the partners of each of the 12 Leontis–Westhof families. |
+| `JSON` | JSON document (schema version `0.4.0`). |
+| `RNAML` | RNAML document. |
+ 
+### Methods without a reference
+ 
+The positions are those that the tool output gives.
  
 | Method | Description |
 |--------|-------------|
-| `String process(File, ToolType, boolean)` | Parse `File` using the specified tool parser. `boolean` selects extended (`true`) or canonical (`false`) BPSEQ. |
-| `String process(File, boolean)` | Same as above but auto-detects the tool type from the file content. |
-| `String process(InputStream, ToolType, boolean)` | Parse from an `InputStream` with explicit tool type. |
-| `String process(InputStream, boolean)` | Parse from a mark/reset-capable `InputStream` with auto-detection. |
-| `void processToFile(File, ToolType, File, boolean)` | Parse and write the result directly to an output file. |
-| `void processToFile(File, File, boolean)` | Same, with auto-detection of tool type. |
+| `String process(File, ToolType, OutputFormat)` | Parse `File` using the specified tool parser. |
+| `String process(File, OutputFormat)` | Same as above but auto-detects the tool type from the file content. |
+| `String process(InputStream, ToolType, OutputFormat)` | Parse from an `InputStream` with explicit tool type. |
+| `String process(InputStream, OutputFormat)` | Parse from an `InputStream` with auto-detection (the stream is wrapped in a `BufferedInputStream`). |
+| `void processToFile(File, ToolType, File, OutputFormat)` | Parse and write the result directly to an output file. |
+| `void processToFile(File, File, OutputFormat)` | Same, with auto-detection of tool type. |
  
-> **Note on `boolean extended`:**  
-> Pass `true` to obtain the full extended BPSEQ (all 12 Leontis–Westhof columns).  
-> Pass `false` to obtain canonical BPSEQ only (Watson–Crick pairs; positions with no canonical partner are omitted).
+### Methods with a reference
+ 
+The reference is an mmCIF file downloaded from RCSB for a PDB ID, or a local mmCIF (`.cif`) or PDB (`.pdb`, `.ent`) file. The index of every output format is then the position of the residue in the full sequence of the reference chain (`_entity_poly_seq.num`, from 1, residues without coordinates included). Four methods exist, and each of them has eight overloads:
+ 
+| Method (shortest overload) | Description |
+|----------------------------|-------------|
+| `String process(File, ToolType, OutputFormat, String pdbId, String authChainId)` | Downloads the mmCIF file of `pdbId` from RCSB, aligns the tool output to the chain `authChainId` and returns the requested format. The downloaded file is temporary and is always deleted. |
+| `String processLocal(File, ToolType, OutputFormat, File referenceFile, String authChainId)` | Same, with a local reference file. |
+| `EnrichedRNASecondaryStructure parse(File, ToolType, String pdbId, String authChainId)` | As `process`, but returns the enriched model instead of a string. |
+| `EnrichedRNASecondaryStructure parseLocal(File, ToolType, File referenceFile, String authChainId)` | As `processLocal`, but returns the enriched model instead of a string. |
+ 
+The eight overloads of each method are obtained by combining:
+ 
+- the tool output as a `File` or as an `InputStream`;
+- the `ToolType` present, or omitted (the tool is then detected automatically);
+- an optional trailing `int modelNumber`: the 1-based model of the reference (`1` when omitted).
+ 
+```java
+String json = unifier.processLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, OutputFormat.JSON, new File("4PLX.cif"), "B");
+ 
+// Auto-detection of the tool, model 2 of the reference
+String bpseq = unifier.processLocal(
+    new File("4PLX_B.out"), OutputFormat.BPSEQ, new File("4PLX.cif"), "B", 2);
+```
+ 
+How the reference is used:
+ 
+- The tool output must describe a **single chain**; `authChainId` is the author chain identifier (`auth_asym_id`) of the chain **of the reference**.
+- A pair is discarded, with a `WARN` log, when one of its residues belongs to a different chain, is not in the reference or has no coordinates.
+- The reference is read offline (no network access is needed to read it). Only `process` and `parse` with a PDB ID download a file.
+- The way the positions are obtained depends on the reference:
+ 
+| Reference | Positions |
+|-----------|-----------|
+| mmCIF with `_entity_poly_seq` for the chain | `_entity_poly_seq.num`, including the residues without coordinates. |
+| PDB file | The ordinal (from 1) among the residues with atoms. |
+| mmCIF chain without `_entity_poly_seq` | As for a PDB file; a `WARN` is logged. |
+ 
+- The nucleotide letter of a modified residue is the one of its parent, as given by `_pdbx_struct_mod_residue` in an mmCIF reference (only if the parent is exactly A, C, G or U); otherwise it is `N`. The residue name is not changed.
+ 
+Errors:
+ 
+| Exception | When |
+|-----------|------|
+| `NullPointerException` | An argument is `null` (thrown before anything is read or downloaded). |
+| `IllegalArgumentException` | `authChainId` is blank, `modelNumber` is below 1, the PDB ID is not valid, the chain or the model is not in the reference, the reference type is unknown, the tool cannot be detected, or (RNApolis) the lengths do not match. |
+| `IOException` | The tool output or the reference cannot be read or downloaded. |
+| `ParseException` | The tool output does not conform to the expected format. |
+ 
+> **Note on `OutputFormat`:** `BPSEQE` gives the full extended BPSEQ (all 12 Leontis–Westhof columns); `BPSEQ` gives the canonical BPSEQ (one row per position, with the cWW partner or `0`).
  
 ---
  
@@ -66,14 +130,14 @@ Auto-detection reads the first 4 096 bytes of the stream and looks for format-sp
 | 1 | Contains `BEGIN_base-pair` | `RNAVIEW` |
 | 2 | Contains `Residue conformations` | `MCANNOTATE` |
 | 3 | Contains `>` **and** `seq ` | `RNAPOLIS` |
-| 4 | JSON with key `"annotations"` | `FR3D` |
-| 5 | JSON with key `"pairs"` | `X3DNA` |
-| 6 | Lines matching `N_INT_INT N_INT_INT XXc` pattern | `BARNABA` |
+| 4 | Contains `# sequence ` | `BARNABA` |
+| 5 | JSON (starting with `{` or `[`) with key `"annotations"` | `FR3D` |
+| 6 | JSON (starting with `{` or `[`) with key `"pairs"` | `X3DNA` |
 | 7 | Lines with `?` separator and `W:WC`-style tokens | `BPNET` |
  
 If no signature matches, an `IllegalArgumentException` is thrown.
  
-> **Important:** the stream passed to `detectTool` must support `mark()`/`reset()`. Wrap a plain `FileInputStream` in a `BufferedInputStream` before calling this method.
+> **Important:** the stream passed to `ParserFactory.detectTool` must support `mark()`/`reset()`. Wrap a plain `FileInputStream` in a `BufferedInputStream` before calling this method. The `RnaUnifier` methods that detect the tool do this for you.
  
 ---
  
@@ -94,7 +158,7 @@ You do not normally need to use the concrete parsers directly — `ParserFactory
  
 ## ExtendedRNASecondaryStructure
  
-The central domain model. Build instances through the nested **Builder**.
+The domain model returned by the parsers. Build instances through the nested **Builder**.
  
 ### Builder usage
  
@@ -115,16 +179,32 @@ ExtendedRNASecondaryStructure structure =
 |--------|---------|-------------|
 | `getSequence()` | `String` | The RNA nucleotide sequence (A, C, G, U, N). |
 | `getPairs()` | `List<Pair>` | All base pairs including non-canonical and stacking. |
-| `getCanonical()` | `List<Pair>` | Only canonical pairs (cWW or tWW). |
+| `getCanonical()` | `List<Pair>` | Only canonical pairs (cWW). |
 | `getHeaderInfo()` | `Map<String,String>` | Metadata such as PDB ID, Chain ID (unmodifiable). |
  
-> **Builder note:** `addPair(Pair)` automatically adds the pair to both the full list and — if `pair.getType().isCanonical()` is true — to the canonical list. Use `setPairs()` / `setCanonical()` only when you want to replace the lists wholesale.
+> **Builder note:** `addPair(Pair)` automatically adds the pair to both the full list and — if `pair.getType().isCanonical()` is true (cWW only) — to the canonical list. Use `setPairs()` / `setCanonical()` only when you want to replace the lists wholesale.
+ 
+---
+ 
+## EnrichedRNASecondaryStructure
+ 
+The model that the JSON and RNAML exporters write, and that `parse` and `parseLocal` return. It wraps an `ExtendedRNASecondaryStructure` and adds the interactions, the residue identities and the provenance of the analysis. Instances are immutable.
+ 
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getSource()` | `ExtendedRNASecondaryStructure` | The structure that was enriched. |
+| `getBasePairInteractions()` | `List<BasePairInteraction>` | The base pairs, with edges, strand orientation and Saenger classification. |
+| `getStackingInteractions()` | `List<StackingInteraction>` | The stackings. |
+| `getBaseTripleInteractions()` | `List<BaseTripleInteraction>` | The base triples (derived from the pairs). |
+| `getResidueByPosition()` | `SortedMap<Integer, ResidueId>` | The identity (author number, residue name, …) of the residues that take part in an interaction, by **zero-based** position (add 1 for the BPSEQ index). |
+| `getReferenceResidues()` | `SortedMap<Integer, ResidueId>` | With a reference: one entry for every position of the reference chain (zero-based keys); empty without a reference. |
+| `getProvenance()` | `AnalysisProvenance` | Tool, tool version (when reported) and execution date. |
  
 ---
  
 ## Pair
  
-Represents a single base-pair interaction. Instances are immutable. Two `Pair` objects are equal if they share the same unordered position pair and bond type (i.e., swapping pos1/pos2 still yields the same pair).
+Represents a single base-pair interaction. Instances are immutable. Two `Pair` objects are equal if they share the same unordered position pair, the same bond type and the same unordered nucleotide labels (i.e., swapping pos1/pos2, together with their nucleotides, still yields the same pair).
  
 ### Constructors
  
@@ -133,10 +213,10 @@ Represents a single base-pair interaction. Instances are immutable. Two `Pair` o
 Pair pair = new Pair(0, 29, BondType.LEONTIS_WESTHOF_cWW);
  
 // With nucleotide labels
-Pair pair = new Pair(0, 29, "G", "C", BondType.LEONTIS_WESTHOF_cWW);
+Pair labelled = new Pair(0, 29, "G", "C", BondType.LEONTIS_WESTHOF_cWW);
  
 // Via Builder
-Pair pair = new Pair.Builder()
+Pair built = new Pair.Builder()
     .setPos1(0)
     .setPos2(29)
     .setNucleotide1("G")
@@ -155,7 +235,7 @@ Pair pair = new Pair.Builder()
 | `getNucleotide1()` | `String` | Nucleotide label at pos1 (may be `null`). |
 | `getNucleotide2()` | `String` | Nucleotide label at pos2 (may be `null`). |
  
-> **Positions are zero-based internally.** The exporter converts them to 1-based indices in the BPSEQ output.
+> **Positions are zero-based internally.** The exporters convert them to 1-based indices in the BPSEQ output.
  
 ---
  
@@ -166,11 +246,11 @@ An enum covering all Leontis–Westhof families plus special types.
 ```java
 // Get a BondType from a string label (case-insensitive)
 BondType type = BondType.fromString("cWW");   // → LEONTIS_WESTHOF_cWW
-BondType type = BondType.fromString("tHS");   // → LEONTIS_WESTHOF_tHS
-BondType type = BondType.fromString(null);    // → UNKNOWN
+BondType other = BondType.fromString("tHS");  // → LEONTIS_WESTHOF_tHS
+BondType none = BondType.fromString(null);    // → UNKNOWN
  
 // Query the type
-type.isCanonical();   // true for cWW and tWW
+type.isCanonical();   // true for cWW only
 type.isCis();         // true for all cXX types
 type.isTrans();       // true for all tXX types
 type.getInfo();       // e.g. "cWW", "tHS", "stacking", "unknown"
@@ -192,7 +272,7 @@ List<BondType> lwFamilies = BondType.getLeontisWesthofFamily();
  
 ## BpseqExporter
  
-Converts an `ExtendedRNASecondaryStructure` into a string.
+Converts an `ExtendedRNASecondaryStructure` into a string. `RnaUnifier` uses it for `OutputFormat.BPSEQ` and `OutputFormat.BPSEQE`.
  
 ```java
 BpseqExporter exporter = new BpseqExporter();
@@ -200,30 +280,45 @@ BpseqExporter exporter = new BpseqExporter();
 // Full extended BPSEQ (12 LW columns)
 String extended = exporter.printExtendedBPSEQ(structure);
  
-// Canonical BPSEQ only (positions without a canonical partner are omitted)
+// Canonical BPSEQ (cWW pairs only; a position without a canonical partner has partner 0)
 String canonical = exporter.printCanonicalBPSEQ(structure);
 ```
  
 ### Extended BPSEQ output structure
  
 ```
-Index   Nucleotide   cWW   tWW   cWH   tWH   cWS   tWS   cHH   tHH   cHS   tHS   cSS   tSS
-1       G            29    0     0     0     0     0     0     0     0     0     0     0
-2       G            28    0     0     0     0     0     0     0     0     0     0     0
+id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
+1  G  29  0   0   0   0   0   0   0   0   0   0   0
+2  G  28  0   0   0   0   0   0   0   0   0   0   0
 ...
 ```
  
-If a nucleotide has multiple partners of the same type (e.g., two cWH interactions), the partners are comma-separated: `3,17`.
+The columns are separated and aligned with spaces. If a nucleotide has multiple partners of the same type (e.g., two cWH interactions), the partners are comma-separated: `3,17`.
  
 ### Canonical BPSEQ output structure
  
 ```
-1   G   29
-2   G   28
+1 G 29
+2 G 28
 ...
+7 U 0
 ```
  
-> Positions with no canonical partner are **not** included in the canonical output.
+> Every position of the sequence has a row; a position with no canonical partner has partner `0`. When a position is in several cWW pairs, only one pair is kept (see [[Output Formats]]).
+ 
+---
+ 
+## JsonExporter and RnamlExporter
+ 
+Both take an `EnrichedRNASecondaryStructure` and return the document as a string with `export`. They are used by `RnaUnifier` for `OutputFormat.JSON` and `OutputFormat.RNAML`.
+ 
+```java
+EnrichedRNASecondaryStructure enriched =
+    unifier.parseLocal(new File("4PLX_B.out"), ToolType.BPNET, new File("4PLX.cif"), "B");
+ 
+String json = new JsonExporter().export(enriched);
+String rnaml = new RnamlExporter().export(enriched);
+```
  
 ---
  

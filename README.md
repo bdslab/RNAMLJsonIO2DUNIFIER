@@ -10,6 +10,8 @@ It is designed for researchers and developers who need a reliable, tool-agnostic
 
 For detailed documentation please visit the [**RNA2DUnifier Wiki**](https://github.com/bdslab/RNA2DUnifier/wiki).
 
+The same pages are also available in this repository, in the [`docs/wiki/`](docs/wiki/Home.md) folder.
+
 ---
 
 ## 🧬 Overview
@@ -19,9 +21,9 @@ RNA secondary structure annotation tools (FR3D, RNAview, RNApolis, mc-annotate, 
 
 - Automatically **detect the source tool** from file content
 - **Parse** the tool-specific output using ANTLR4-based grammars
-- **Convert** annotations into a unified extended BPSEQ format
-- Classify all interactions according to the **Leontis–Westhof** geometric nomenclature
-- Export either a **canonical** or **extended** BPSEQ representation
+- **Convert** annotations into a unified model, classifying every interaction according to the **Leontis–Westhof** geometric nomenclature
+- Optionally **align** the positions to a **reference structure** (an mmCIF or PDB file, downloaded from RCSB by PDB ID or given as a local file): the index of every output is then the position of the residue in the full sequence of the reference chain
+- Export the result as **canonical BPSEQ**, **extended BPSEQ**, **JSON** or **RNAML**
 
 The library uses an **ANTLR4-based parser** for each supported tool, ensuring robust and formal parsing of all supported formats.
 
@@ -33,7 +35,7 @@ The library uses an **ANTLR4-based parser** for each supported tool, ensuring ro
 |------|--------------|
 | **FR3D** | JSON (`"annotations"` key) |
 | **RNAview** | Plain text (`BEGIN_base-pair` block) |
-| **RNApolis** | FASTA header + tabular pairs |
+| **RNApolis** | FASTA header, `seq` line and one dot-bracket line per interaction family |
 | **mc-annotate** | Plain text (`Residue conformations` section) |
 | **Barnaba** | Tabular residue–pair annotations |
 | **bpnet (BPFIND)** | Tabular pairs with `?` separator |
@@ -45,6 +47,8 @@ The library uses an **ANTLR4-based parser** for each supported tool, ensuring ro
 
 - Java **21+**
 - Maven **3.8+**
+- Libraries: ANTLR 4 runtime 4.13.2, SLF4J 2.0.17 with Logback 1.5.32, Jackson Databind 2.22.3 and BioJava (`biojava-structure`) 6.0.0 — Maven brings them all as transitive dependencies of the library, so there is nothing to add by hand
+- Network access **only** for the methods that take a PDB ID (`process` and `parse`, which download the mmCIF file from RCSB); every other method works offline, including the reading of a local reference file
 
 ---
 
@@ -78,7 +82,7 @@ RnaUnifier unifier = new RnaUnifier();
 String result = unifier.process(
     new File("barnaba_output.out"),
     ToolType.BARNABA,
-    true   // true = extended BPSEQ, false = canonical only
+    OutputFormat.BPSEQE   // BPSEQ (canonical), BPSEQE (extended), JSON or RNAML
 );
 
 System.out.println(result);
@@ -92,7 +96,7 @@ System.out.println(result);
 RnaUnifier unifier = new RnaUnifier();
 
 // Tool type is inferred automatically from the file content
-String result = unifier.process(new File("rnaview_output.txt"), true);
+String result = unifier.process(new File("rnaview_output.txt"), OutputFormat.BPSEQE);
 ```
 
 ---
@@ -104,7 +108,7 @@ unifier.processToFile(
     new File("fr3d_output.json"),
     ToolType.FR3D,
     new File("out.bpseq"),
-    true
+    OutputFormat.BPSEQE
 );
 ```
 
@@ -113,34 +117,77 @@ unifier.processToFile(
 ### Parse from an InputStream
 
 ```java
-try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(myFile))) {
-    String result = unifier.process(bis, ToolType.RNAPOLIS, true);
+try (InputStream is = new FileInputStream(myFile)) {
+    String result = unifier.process(is, ToolType.RNAPOLIS, OutputFormat.BPSEQE);
 }
 ```
 
 ---
 
+### Align to a Reference Structure
+
+With a reference, the index of every output format is the position of the residue in the **full sequence of the reference chain** (`_entity_poly_seq.num`, counted from 1, residues without coordinates included), instead of the numbering of the tool output. The tool output must describe a single chain, and `authChainId` is the author chain identifier (`auth_asym_id`) of the chain of the reference.
+
+```java
+// The reference is the mmCIF file of a PDB ID, downloaded from RCSB (and deleted after use)
+String bpseq = unifier.process(
+    new File("4PLX_B.out"), ToolType.BPNET, OutputFormat.BPSEQ, "4PLX", "B");
+
+// The reference is a local mmCIF (.cif) or PDB (.pdb, .ent) file
+String json = unifier.processLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, OutputFormat.JSON, new File("4PLX.cif"), "B");
+
+// The enriched model, before any export (use parse for a PDB ID, parseLocal for a local file)
+EnrichedRNASecondaryStructure model = unifier.parseLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, new File("4PLX.cif"), "B");
+```
+
+- Every method also exists without the `ToolType` (it is then detected automatically), with an `InputStream` instead of a `File`, and with a trailing `int modelNumber` (1-based, `1` when omitted) to select the model of the reference.
+- Only the methods that take a PDB ID use the network.
+- A pair is discarded, with a `WARN` log, when one of its residues belongs to a different chain, is not in the reference or has no coordinates.
+- The letter of a modified nucleotide is the one of its parent, as given by the `_pdbx_struct_mod_residue` category of an mmCIF reference; without it (and for a PDB reference) it is `N`.
+- A PDB reference, or an mmCIF chain without `_entity_poly_seq` (a `WARN` is logged), has no full sequence: the positions are the ordinal among the residues with atoms.
+
+---
+
 ## 📄 Output Format
 
-RNA2DUnifier produces two output variants:
+RNA2DUnifier produces four output formats, selected with the `OutputFormat` enum:
 
-**Extended BPSEQ** — one row per nucleotide, one column per Leontis–Westhof family:
+| `OutputFormat` | Output |
+|----------------|--------|
+| `BPSEQ` | Canonical BPSEQ: one row per position, with the partner of the canonical (cWW) pair, or `0` |
+| `BPSEQE` | Extended BPSEQ: a header and, for every position, the partners of each Leontis–Westhof family |
+| `JSON` | JSON document (schema version `0.4.0`) |
+| `RNAML` | RNAML document |
+
+**Canonical BPSEQ** — classic three-column format (`index nucleotide partner`), one row for every position of the sequence; `0` means unpaired. Only **cWW** pairs are canonical:
+
+```
+1 G 29
+2 G 28
+3 G 27
+4 C 26
+5 U 25
+6 G 24
+7 U 0
+8 U 0
+```
+
+The canonical BPSEQ is one-to-one. When a position appears in more than one cWW pair, the pairs are sorted by their first position and a pair is kept only if neither of its positions is already used; a discarded pair is reported with a `WARN` log.
+
+**Extended BPSEQ** — the columns `id nt` followed by one column per Leontis–Westhof family, aligned with spaces:
 
 ```
 id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
 1  G  29  0   0   0   0   0   0   0   0   0   0   0
 2  G  28  0   0   0   0   0   0   0   0   0   0   0
-5  U  25  0   0   0   0   0   0   0   0   35  0   0
+3  G  27  0   0   0   0   0   0   0   0   0   0   0
 ```
 
-**Canonical BPSEQ** — classic three-column format, Watson–Crick pairs only:
+> `0` means no partner of that type. Multiple partners of the same type at one position are comma-separated (e.g., `3,17`).
 
-```
-1 G 29
-2 G 28
-```
-
-> `0` means no partner of that type. Multiple partners at one position are comma-separated (e.g., `3,17`).
+**JSON** and **RNAML** carry more than the BPSEQ formats. The JSON document lists every base pair with its family, edges, strand orientation and Saenger classification, plus the stackings, the base triples and a table of the residues; the RNAML document lists the base pairs and the stackings (no base triples). Both carry the provenance of the analysis (tool, tool version when the tool reports it, execution date). Without a reference the JSON residue table lists only the residues that take part in an interaction; with a reference it has one entry for every position of the chain, and a residue without coordinates has a `null` `authSeqId`. The structure of both documents is described in the design specifications: [JSON schema](docs/design/json-export/json-schema-spec.md) and [RNAML mapping](docs/design/rnaml-export/rnaml-mapping-spec.md).
 
 ---
 
@@ -157,7 +204,7 @@ All base-pair interactions are classified into the 12 geometric families:
 | cHS / tHS | Hoogsteen / Sugar Edge | cis / trans |
 | cSS / tSS | Sugar Edge / Sugar Edge | cis / trans |
 
-Canonical Watson–Crick pairs (A–U, G–C) are classified as **cWW**. The **tWW** type is also considered canonical by the library.
+Canonical Watson–Crick pairs (A–U, G–C) are classified as **cWW**. **cWW is the only canonical family** for the library: the canonical BPSEQ contains cWW pairs only, while **tWW** and the other ten families appear in the extended BPSEQ, JSON and RNAML.
 
 ---
 
@@ -165,17 +212,21 @@ Canonical Watson–Crick pairs (A–U, G–C) are classified as **cWW**. The **t
 
 When no `ToolType` is provided, RNA2DUnifier scans the first 4 096 bytes of the input for format-specific signatures:
 
+The signals are checked in this order:
+
 | Signal in content | Detected tool |
 |-------------------|--------------|
 | `BEGIN_base-pair` | RNAview |
 | `Residue conformations` | mc-annotate |
 | `>` **and** `seq ` | RNApolis |
-| JSON with `"annotations"` | FR3D |
-| JSON with `"pairs"` | x3dna-DSSR |
-| `N_INT_INT` residue pattern + LW annotation | Barnaba |
+| `# sequence ` | Barnaba |
+| JSON (starting with `{` or `[`) with `"annotations"` | FR3D |
+| JSON (starting with `{` or `[`) with `"pairs"` | x3dna-DSSR |
 | `?` separator + `W:WC`-style tokens | bpnet |
 
-> The stream must support `mark()`/`reset()`. Use `BufferedInputStream` when passing raw streams.
+If no signature matches, an `IllegalArgumentException` is thrown.
+
+> The `RnaUnifier` methods wrap the input in a `BufferedInputStream` themselves. Only a direct call to `ParserFactory.detectTool(InputStream)` needs a stream that supports `mark()`/`reset()`.
 
 ---
 
@@ -188,7 +239,9 @@ The library uses **SLF4J + Logback**. All parsing listeners emit structured log 
 | `TRACE` | Residue-to-index mapping details |
 | `DEBUG` | Entry/exit of parse sections |
 | `INFO` | End-of-parse summaries (sequence length, pair count) |
-| `WARN` | Skipped residues, malformed tokens, unresolvable pairs |
+| `WARN` | Skipped residues, malformed tokens, unresolvable pairs, pairs discarded by the reference alignment or by the canonical BPSEQ |
+
+The library does not ship a `logback.xml`, so without one Logback logs everything from `DEBUG` up. The BioJava library, which reads the reference structure, is very verbose at that level (hundreds of `DEBUG` lines for a single chain): when you use a reference, keep `org.biojava` at `WARN`.
 
 Place a `logback.xml` on the classpath to configure verbosity:
 
@@ -199,6 +252,7 @@ Place a `logback.xml` on the classpath to configure verbosity:
             <pattern>%d{HH:mm:ss} %-5level %logger{36} – %msg%n</pattern>
         </encoder>
     </appender>
+    <logger name="org.biojava" level="WARN"/>
     <logger name="it.unicam.cs.bdslab.rna2dunifier" level="WARN"/>
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>
@@ -222,9 +276,13 @@ Place a `logback.xml` on the classpath to configure verbosity:
 
 - Auto-detection reads only the first **4 096 bytes** — very short files may not be identified
 - Nucleotide positions are **zero-based** internally; output is **1-based** (BPSEQ convention)
-- Stacking interactions are parsed and stored but are **not exported** to BPSEQ
-- Formats without explicit sequence data result in **`N` placeholders** in the output sequence
-- Auto-detection requires a stream that supports **mark/reset** (`BufferedInputStream`)
+- Stacking interactions are parsed and stored but are **not exported** to BPSEQ and extended BPSEQ (they are in the JSON and RNAML documents)
+- Without a reference, formats without explicit sequence data result in **`N` placeholders** in the output sequence; with a reference the sequence is the one of the reference, and a modified nucleotide gets the letter of its parent only when the mmCIF reference says it (`_pdbx_struct_mod_residue`), otherwise `N`
+- The canonical BPSEQ keeps **one partner per position**: when a position is in several cWW pairs, only the first pair, in the order described in the Output Format section, is kept
+- With a reference, the tool output must describe a **single chain**, and the pairs with a residue that is not in the reference or has no coordinates are discarded
+- The methods that take a PDB ID need **network access** to RCSB
+- Base triples are written to the JSON document only
+- A direct call to `ParserFactory.detectTool` requires a stream that supports **mark/reset** (`BufferedInputStream`); the `RnaUnifier` methods wrap the input themselves
 
 ---
 
@@ -232,6 +290,7 @@ Place a `logback.xml` on the classpath to configure verbosity:
 
 ```text
 RnaUnifier                    ← Main facade
+OutputFormat                  ← Enum: BPSEQ, BPSEQE, RNAML, JSON
 
 parser/
   ToolType                    ← Enum of supported tools
@@ -241,22 +300,35 @@ parser/
 
 listeners/                    ← ANTLR tree-walk listeners (one per tool)
 
+reference/                    ← Reference structure (mmCIF / PDB) and alignment
+  ChainReferenceReader        ← Reads one chain of a reference file (BioJava, offline)
+  ReferenceReindexer          ← Moves the tool positions onto the reference positions
+  CifDownloader               ← PDB ID → temporary mmCIF file (RcsbCifDownloader: RCSB)
+
+enrichment/
+  RnaModelEnricher            ← ExtendedRNASecondaryStructure → EnrichedRNASecondaryStructure
+
 models/
   ExtendedRNASecondaryStructure
+  EnrichedRNASecondaryStructure
   Pair
   BondType
+  ResidueId, Interaction, AnalysisProvenance, …
 
 exporter/
   BpseqExporter               ← Converts model → BPSEQ / extended BPSEQ
+  JsonExporter                ← Enriched model → JSON
+  RnamlExporter               ← Enriched model → RNAML
 ```
 
 ---
 
 ## ❗ Error Handling
 
-- `IOException` → file or stream could not be read
+- `IOException` → file or stream could not be read, or the reference could not be read or downloaded
 - `ParseException` → input does not conform to the expected grammar
-- `IllegalArgumentException` → tool type cannot be auto-detected
+- `IllegalArgumentException` → tool type cannot be auto-detected; with a reference, also a blank chain identifier, a `modelNumber` below 1, an invalid PDB ID, or a chain or model that is not in the reference
+- `NullPointerException` → a `null` argument (thrown before anything is read)
 
 ---
 

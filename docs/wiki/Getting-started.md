@@ -4,6 +4,26 @@
 - **Maven 3.8+**
 ---
  
+## Dependencies
+ 
+The libraries that RNA2DUnifier needs are declared in its `pom.xml` and reach your project as transitive Maven dependencies: there is nothing to add by hand.
+ 
+| Library | Version | Used for |
+|---------|---------|----------|
+| ANTLR 4 runtime (`org.antlr:antlr4-runtime`) | 4.13.2 | The parsers of the tool outputs |
+| SLF4J API (`org.slf4j:slf4j-api`) | 2.0.17 | Logging façade |
+| Logback Classic (`ch.qos.logback:logback-classic`) | 1.5.32 | Logging backend (see [[Logging]]) |
+| Jackson Databind (`com.fasterxml.jackson.core:jackson-databind`) | 2.22.3 | JSON export |
+| BioJava Structure (`org.biojava:biojava-structure`) | 6.0.0 | Reading of the reference structure (mmCIF and PDB) |
+ 
+BioJava brings its own dependencies as well. All together the runtime dependencies are 32 jar files, about 14 MB (measured with `mvn dependency:build-classpath`, without the RNA2DUnifier jar).
+ 
+- BioJava reads the reference structure **offline**: no definition of the chemical components is downloaded while a file is read.
+- BioJava 6.0.0 declares Log4j 2 (`log4j-core`, `log4j-api` and the `log4j-slf4j-impl` binding). These modules are excluded in the `pom.xml`, because the library logs with SLF4J and Logback only.
+- The network is needed **only** for the methods that take a PDB ID (`process` and `parse`), which download the mmCIF file from RCSB. Every other method works offline, including the reading of a local reference file.
+- JUnit 5 and `json-schema-validator` are used only to test the project and are not transitive.
+---
+ 
 ## Build
  
 Clone the repository and build with Maven:

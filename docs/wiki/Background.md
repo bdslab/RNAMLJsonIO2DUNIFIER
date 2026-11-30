@@ -46,7 +46,7 @@ The 12 geometric families describe base pairs in terms of the interacting edges 
 | cSS  | S / S | cis |
 | tSS  | S / S | trans |
  
-Canonical Watson–Crick base pairs (A–U, G–C) are classified as **cWW**. The **tWW** type is also considered canonical by the library.
+Canonical Watson–Crick base pairs (A–U, G–C) are classified as **cWW**. **cWW is the only canonical family** for the library: the canonical BPSEQ contains cWW pairs only, while **tWW** and the other ten families appear in the extended BPSEQ, JSON and RNAML.
  
 ---
  

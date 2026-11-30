@@ -1,4 +1,4 @@
- Logging
+# Logging
  
 RNA2DUnifier uses **SLF4J** as its logging façade, backed at runtime by **Logback** (included as a compile-scope dependency). All listener classes emit structured log messages during parsing.
  
@@ -11,7 +11,7 @@ RNA2DUnifier uses **SLF4J** as its logging façade, backed at runtime by **Logba
 | `TRACE` | Fine-grained mapping of individual residues to zero-based indices. |
 | `DEBUG` | Entry/exit of parse sections (residue block, stacking lines, pair lines). |
 | `INFO` | Summary messages at the end of parsing (sequence length, total pairs counted). |
-| `WARN` | Non-fatal anomalies: malformed tokens, skipped uncommon residues, residue number gaps, unrecognised bond strings, pairs whose residues cannot be resolved. |
+| `WARN` | Non-fatal anomalies: malformed tokens, skipped uncommon residues, residue number gaps, unrecognised bond strings, pairs whose residues cannot be resolved, pairs discarded by the alignment to a reference (residue of another chain, not in the reference, or without coordinates), canonical pairs discarded because a position already has a partner, an mmCIF chain without `_entity_poly_seq` used as a PDB file. |
  
 ---
  
@@ -46,6 +46,32 @@ To enable detailed `TRACE` output for a specific parser (e.g., mc-annotate):
  
 ---
  
+## BioJava Logging
+ 
+The library does not ship a `logback.xml`. Without a configuration file Logback logs everything from `DEBUG` up to the console, and BioJava, which reads the reference structure, is very verbose at that level: about 640 `DEBUG` lines for a single chain. When you use a reference, set the level of `org.biojava` to `WARN`:
+ 
+```xml
+<configuration>
+ 
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+ 
+    <!-- BioJava reads the reference structure: at DEBUG it writes hundreds of lines -->
+    <logger name="org.biojava" level="WARN"/>
+    <logger name="it.unicam.cs.bdslab.rna2dunifier" level="INFO"/>
+ 
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+ 
+</configuration>
+```
+ 
+---
+ 
 ## Using a Different Backend
  
 Because RNA2DUnifier depends only on `slf4j-api`, you can replace Logback with any SLF4J-compatible implementation. If your project already uses Log4j 2, add the `log4j-slf4j2-impl` bridge and exclude `logback-classic`:
@@ -75,8 +101,12 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.slf4j.LoggerFactory;
  
-Logger root = (Logger) LoggerFactory.getLogger("it.unicam.cs.bdslab.rna2dunifier");
-root.setLevel(Level.OFF);
+Logger unifierLogger = (Logger) LoggerFactory.getLogger("it.unicam.cs.bdslab.rna2dunifier");
+unifierLogger.setLevel(Level.OFF);
+ 
+// and the BioJava messages written while a reference is read
+Logger biojavaLogger = (Logger) LoggerFactory.getLogger("org.biojava");
+biojavaLogger.setLevel(Level.OFF);
 ```
  
 ---
