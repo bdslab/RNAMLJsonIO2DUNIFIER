@@ -100,19 +100,19 @@ public final class ChainReferenceReader {
      *
      * @param structureFile the {@code .cif}, {@code .pdb} or {@code .ent} file (extension case-insensitive)
      * @param authChainId   the author chain identifier ({@code auth_asym_id})
-     * @param modelNr       the 1-based model number
+     * @param modelNumber       the 1-based model number
      * @return the reference of the chain
      * @throws IOException              if the file does not exist, cannot be read, BioJava cannot parse it, or it holds no model
-     * @throws IllegalArgumentException if the extension is unknown, {@code modelNr} is out of range (the message
+     * @throws IllegalArgumentException if the extension is unknown, {@code modelNumber} is out of range (the message
      *                                  gives the number of models), or the chain is not a polymer chain of the model
      *                                  (the message lists the author chains available)
      */
-    public static ChainReference read(File structureFile, String authChainId, int modelNr) throws IOException {
+    public static ChainReference read(File structureFile, String authChainId, int modelNumber) throws IOException {
         Objects.requireNonNull(structureFile, "structureFile");
         Objects.requireNonNull(authChainId, "authChainId");
         boolean mmcif = isMmcif(structureFile);
-        if (modelNr < 1) {
-            throw new IllegalArgumentException("modelNr must be >= 1: " + modelNr);
+        if (modelNumber < 1) {
+            throw new IllegalArgumentException("modelNumber must be >= 1: " + modelNumber);
         }
 
         synchronized (BIOJAVA_LOCK) {
@@ -120,7 +120,7 @@ public final class ChainReferenceReader {
             ChemCompGroupFactory.setChemCompProvider(new ReducedChemCompProvider());
             try {
                 Structure structure = parse(structureFile, mmcif);
-                return extract(structure, structureFile, authChainId, modelNr, mmcif);
+                return extract(structure, structureFile, authChainId, modelNumber, mmcif);
             } finally {
                 ChemCompGroupFactory.setChemCompProvider(previous);
             }
@@ -154,24 +154,24 @@ public final class ChainReferenceReader {
         }
     }
 
-    private static ChainReference extract(Structure structure, File file, String authChainId, int modelNr, boolean mmcif)
+    private static ChainReference extract(Structure structure, File file, String authChainId, int modelNumber, boolean mmcif)
         throws IOException {
         if (structure.nrModels() == 0) {
             // BioJava's PDB parser does not fail on a file with no usable record: it returns an empty structure
             throw new IOException("No model found in " + file.getName() + ": not a readable structure file");
         }
-        if (modelNr > structure.nrModels()) {
+        if (modelNumber > structure.nrModels()) {
             throw new IllegalArgumentException(
-                "Model " + modelNr + " not available in " + file.getName() + ": the structure has " + structure.nrModels() + " model(s)"
+                "Model " + modelNumber + " not available in " + file.getName() + ": the structure has " + structure.nrModels() + " model(s)"
             );
         }
-        int modelIdx = modelNr - 1;
+        int modelIdx = modelNumber - 1;
         List<Chain> polyChains = structure.getPolyChains(modelIdx);
         List<Chain> matching = polyChains.stream().filter(c -> authChainId.equals(c.getName())).toList();
         if (matching.isEmpty()) {
             List<String> available = polyChains.stream().map(Chain::getName).distinct().toList();
             throw new IllegalArgumentException(
-                "Author chain '" + authChainId + "' is not a polymer chain of " + file.getName() + " (model " + modelNr
+                "Author chain '" + authChainId + "' is not a polymer chain of " + file.getName() + " (model " + modelNumber
                     + "). Author chains available: " + available
             );
         }
@@ -183,12 +183,12 @@ public final class ChainReferenceReader {
         Chain chain = matching.get(0);
 
         if (mmcif && !chain.getSeqResGroups().isEmpty()) {
-            return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain), chain.getId());
+            return new ChainReference(authChainId, modelNumber, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain), chain.getId());
         }
         List<ReferenceResidue> residues = fromAtoms(chain);
         if (!mmcif) {
             // a PDB file has no label_asym_id
-            return new ChainReference(authChainId, modelNr, ReferenceSource.PDB, residues, null);
+            return new ChainReference(authChainId, modelNumber, ReferenceSource.PDB, residues, null);
         }
         if (residues.isEmpty()) {
             throw new IllegalArgumentException(
@@ -201,7 +201,7 @@ public final class ChainReferenceReader {
             file.getName(),
             residues.size()
         );
-        return new ChainReference(authChainId, modelNr, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues, chain.getId());
+        return new ChainReference(authChainId, modelNumber, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues, chain.getId());
     }
 
     /** Case 3: one position per SEQRES group, in {@code _entity_poly_seq} order. */
