@@ -1,19 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:rna2dunifier:schema:structure:0.3.0",
-  "title": "RNA2DUnifier unified RNA structure (0.3.0)",
-  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter (Task 17, revised Task 19). Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
+  "$id": "urn:rna2dunifier:schema:structure:0.4.0",
+  "title": "RNA2DUnifier unified RNA structure (0.4.0)",
+  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter (Task 17, revised Task 19 and Task 40). Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "structure", "residues", "basePairs", "stackings", "baseTriples"],
   "properties": {
     "schemaVersion": {
       "description": "Version of this schema; bumped on any change to the set of keys or to their types.",
-      "const": "0.3.0"
+      "const": "0.4.0"
     },
     "structure": { "$ref": "#/$defs/structure" },
     "residues": {
-      "description": "Residue table: one entry per distinct residue referenced by at least one interaction, sorted by position. Interactions refer to entries of this table by 'position'.",
+      "description": "Residue table, sorted by position. Without a reference: one entry per distinct residue referenced by at least one interaction. With a reference (mmCIF or PDB): one entry for every position 1..N of the reference chain, with no gaps, including the residues without coordinates (authSeqId null). Interactions refer to entries of this table by 'position'.",
       "type": "array",
       "items": { "$ref": "#/$defs/residue" }
     },
@@ -35,7 +35,7 @@
   },
   "$defs": {
     "position": {
-      "description": "1-based ordinal of a residue in the model's internal numbering (Pair.pos + 1, the same index used by the BPSEQ export). Not the tool-reported residue number (that is residues[].authSeqId). Sparse for tools that report no sequence.",
+      "description": "1-based position of a residue in the numbering of the document (Pair.pos + 1, the same index used by the BPSEQ export). With a reference it is the position in the full reference sequence (1..N, no gaps in residues[]; for an mmCIF reference with the full sequence it equals labelSeqId). Without a reference it is the model's internal ordinal, sparse for tools that report no sequence. Never the tool-reported residue number (that is residues[].authSeqId).",
       "type": "integer",
       "minimum": 1
     },
@@ -46,7 +46,7 @@
     "structure": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pdbId", "sequence", "header", "modelId", "authAsymId", "provenance"],
+      "required": ["pdbId", "sequence", "header", "modelId", "authAsymId", "labelAsymId", "provenance"],
       "properties": {
         "pdbId": {
           "description": "Structure identifier verbatim from the tool header ('PDB ID'): reported by FR3D (e.g. '1YMO_A') and by the full x3dna-DSSR JSON variant (e.g. '1YMO'); null otherwise.",
@@ -54,7 +54,7 @@
           "minLength": 1
         },
         "sequence": {
-          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. When present, sequence[position-1] is the nucleotide at 'position'.",
+          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. With a reference it is the reference sequence (N letters, 'N' for the modified residues). When present, sequence[position-1] is the nucleotide at 'position'.",
           "type": ["string", "null"],
           "pattern": "^[A-Za-z]+$"
         },
@@ -64,12 +64,16 @@
           "additionalProperties": { "type": "string" }
         },
         "modelId": {
-          "description": "Model number, promoted here (relator decision, post-14/09 meeting) instead of being repeated on every residue: a document is one tool's analysis of one structure, so it is uniform across every residue referenced by the document. Always 1 with today's tools (the only invented default authorised in the project, relator decision 2026-09-07); null only if the document has no interaction at all (no residue to read it from).",
+          "description": "Model number, promoted here (relator decision, post-14/09 meeting) instead of being repeated on every residue: a document is one tool's analysis of one structure, so it is uniform across every residue referenced by the document. Always 1 with today's tools (the only invented default authorised in the project, relator decision 2026-09-07); null only if the document has no interaction and no reference (no residue to read it from).",
           "type": ["integer", "null"],
           "minimum": 1
         },
         "authAsymId": {
-          "description": "Chain identifier as used by the tool (auth_asym_id), promoted here for the same reason as modelId: uniform across every residue referenced by the document (single-chain in every one of the 54 real sample files; see the design doc for the multi-chain caveat). null for Barnaba and RNApolis, or if the document has no interaction at all.",
+          "description": "Chain identifier as used by the tool (auth_asym_id), promoted here for the same reason as modelId: uniform across every residue referenced by the document (single-chain in every one of the 54 real sample files; see the design doc for the multi-chain caveat). null for Barnaba and RNApolis without a reference (with a reference, RNApolis gets the author chain of the reference), or if the document has no interaction and no reference.",
+          "type": ["string", "null"]
+        },
+        "labelAsymId": {
+          "description": "Chain identifier in the entity model of the mmCIF reference (label_asym_id), which can differ from authAsymId (in 5LZA the 16S rRNA is label 'A' and author 'a'). Promoted here like authAsymId: uniform across every residue of the document. null without a reference, with a PDB reference (a PDB file has no such identifier), or if the document has no interaction and no reference.",
           "type": ["string", "null"]
         },
         "provenance": { "$ref": "#/$defs/provenance" }
@@ -78,20 +82,25 @@
     "residue": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["position", "authSeqId", "insertionCode", "residueName"],
+      "required": ["position", "authSeqId", "insertionCode", "residueName", "labelSeqId"],
       "properties": {
         "position": { "$ref": "#/$defs/position" },
         "authSeqId": {
-          "description": "Residue number. Tool-reported for RNAview, mc-annotate, bpnet, x3dna-DSSR; for FR3D, Barnaba and RNApolis the current model falls back to position (see SPEC, open question Q1).",
-          "type": "integer"
+          "description": "Author residue number. Without a reference: tool-reported for RNAview, mc-annotate, bpnet, x3dna-DSSR; for FR3D, Barnaba and RNApolis the model falls back to position (see SPEC, open question Q1). With a reference: the tool's number for the residues of the interactions and the reference's own number for the others. null means the residue has no coordinates in the reference (it is in the reference sequence, so it has a labelSeqId); there is no other flag for it. The fallback to position applies only without a reference.",
+          "type": ["integer", "null"]
         },
         "insertionCode": {
-          "description": "PDB insertion code. Only bpnet fills it, always with its own literal '?' (see SPEC, open question Q2).",
+          "description": "PDB insertion code. No tool reports a real one (bpnet's column always holds '?', meaning none, and it is not stored): it is null for the residues of the interactions; with a reference, the residues without interactions take the insertion code of the reference, if it has one (see SPEC, open question Q2).",
           "type": ["string", "null"]
         },
         "residueName": {
-          "description": "Residue code exactly as reported (not normalised to 'N'), e.g. 'A', 'GTP', 'A23', lower-case 'a' for RNAview modified bases.",
+          "description": "Residue code exactly as reported (not normalised to 'N'), e.g. 'A', 'GTP', 'A23', lower-case 'a' for RNAview modified bases. With a reference, for the residues without interactions it is the code of the reference.",
           "type": ["string", "null"]
+        },
+        "labelSeqId": {
+          "description": "Position of the residue in the full reference sequence (label_seq_id = _entity_poly_seq.num, from 1). Present only with an mmCIF reference that has the full sequence; null without a reference, with a PDB reference, and with an mmCIF reference without the full sequence.",
+          "type": ["integer", "null"],
+          "minimum": 1
         }
       }
     },

@@ -1,0 +1,982 @@
+{
+  "schemaVersion": "0.4.0",
+  "structure": {
+    "pdbId": null,
+    "sequence": "NGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAN",
+    "header": { },
+    "modelId": 1,
+    "authAsymId": "B",
+    "labelAsymId": "B",
+    "provenance": {
+      "toolName": "BPNET",
+      "toolVersion": null,
+      "executionDate": "2026-11-30T00:00:00Z"
+    }
+  },
+  "residues": [
+    {
+      "position": 1,
+      "authSeqId": 1,
+      "insertionCode": null,
+      "residueName": "GTP",
+      "labelSeqId": 1
+    },
+    {
+      "position": 2,
+      "authSeqId": 2,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 2
+    },
+    {
+      "position": 3,
+      "authSeqId": 3,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 3
+    },
+    {
+      "position": 4,
+      "authSeqId": 4,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 4
+    },
+    {
+      "position": 5,
+      "authSeqId": 5,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 5
+    },
+    {
+      "position": 6,
+      "authSeqId": 6,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 6
+    },
+    {
+      "position": 7,
+      "authSeqId": 7,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 7
+    },
+    {
+      "position": 8,
+      "authSeqId": 8,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 8
+    },
+    {
+      "position": 9,
+      "authSeqId": 9,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 9
+    },
+    {
+      "position": 10,
+      "authSeqId": 10,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 10
+    },
+    {
+      "position": 11,
+      "authSeqId": 11,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 11
+    },
+    {
+      "position": 12,
+      "authSeqId": 12,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 12
+    },
+    {
+      "position": 13,
+      "authSeqId": 13,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 13
+    },
+    {
+      "position": 14,
+      "authSeqId": 14,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 14
+    },
+    {
+      "position": 15,
+      "authSeqId": 15,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 15
+    },
+    {
+      "position": 16,
+      "authSeqId": 16,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 16
+    },
+    {
+      "position": 17,
+      "authSeqId": 17,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 17
+    },
+    {
+      "position": 18,
+      "authSeqId": 18,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 18
+    },
+    {
+      "position": 19,
+      "authSeqId": 19,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 19
+    },
+    {
+      "position": 20,
+      "authSeqId": 20,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 20
+    },
+    {
+      "position": 21,
+      "authSeqId": 21,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 21
+    },
+    {
+      "position": 22,
+      "authSeqId": 22,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 22
+    },
+    {
+      "position": 23,
+      "authSeqId": 23,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 23
+    },
+    {
+      "position": 24,
+      "authSeqId": 24,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 24
+    },
+    {
+      "position": 25,
+      "authSeqId": 25,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 25
+    },
+    {
+      "position": 26,
+      "authSeqId": 26,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 26
+    },
+    {
+      "position": 27,
+      "authSeqId": 27,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 27
+    },
+    {
+      "position": 28,
+      "authSeqId": 28,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 28
+    },
+    {
+      "position": 29,
+      "authSeqId": 29,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 29
+    },
+    {
+      "position": 30,
+      "authSeqId": 30,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 30
+    },
+    {
+      "position": 31,
+      "authSeqId": 31,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 31
+    },
+    {
+      "position": 32,
+      "authSeqId": 32,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 32
+    },
+    {
+      "position": 33,
+      "authSeqId": 33,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 33
+    },
+    {
+      "position": 34,
+      "authSeqId": 34,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 34
+    },
+    {
+      "position": 35,
+      "authSeqId": 35,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 35
+    },
+    {
+      "position": 36,
+      "authSeqId": 36,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 36
+    },
+    {
+      "position": 37,
+      "authSeqId": 37,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 37
+    },
+    {
+      "position": 38,
+      "authSeqId": 38,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 38
+    },
+    {
+      "position": 39,
+      "authSeqId": 39,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 39
+    },
+    {
+      "position": 40,
+      "authSeqId": 40,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 40
+    },
+    {
+      "position": 41,
+      "authSeqId": 41,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 41
+    },
+    {
+      "position": 42,
+      "authSeqId": 42,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 42
+    },
+    {
+      "position": 43,
+      "authSeqId": 43,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 43
+    },
+    {
+      "position": 44,
+      "authSeqId": 44,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 44
+    },
+    {
+      "position": 45,
+      "authSeqId": 45,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 45
+    },
+    {
+      "position": 46,
+      "authSeqId": 46,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 46
+    },
+    {
+      "position": 47,
+      "authSeqId": 47,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 47
+    },
+    {
+      "position": 48,
+      "authSeqId": 48,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 48
+    },
+    {
+      "position": 49,
+      "authSeqId": 49,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 49
+    },
+    {
+      "position": 50,
+      "authSeqId": 50,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 50
+    },
+    {
+      "position": 51,
+      "authSeqId": 51,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 51
+    },
+    {
+      "position": 52,
+      "authSeqId": 52,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 52
+    },
+    {
+      "position": 53,
+      "authSeqId": 53,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 53
+    },
+    {
+      "position": 54,
+      "authSeqId": 54,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 54
+    },
+    {
+      "position": 55,
+      "authSeqId": 55,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 55
+    },
+    {
+      "position": 56,
+      "authSeqId": null,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 56
+    },
+    {
+      "position": 57,
+      "authSeqId": null,
+      "insertionCode": null,
+      "residueName": "U",
+      "labelSeqId": 57
+    },
+    {
+      "position": 58,
+      "authSeqId": null,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 58
+    },
+    {
+      "position": 59,
+      "authSeqId": 59,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 59
+    },
+    {
+      "position": 60,
+      "authSeqId": 60,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 60
+    },
+    {
+      "position": 61,
+      "authSeqId": 61,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 61
+    },
+    {
+      "position": 62,
+      "authSeqId": 62,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 62
+    },
+    {
+      "position": 63,
+      "authSeqId": 63,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 63
+    },
+    {
+      "position": 64,
+      "authSeqId": 64,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 64
+    },
+    {
+      "position": 65,
+      "authSeqId": 65,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 65
+    },
+    {
+      "position": 66,
+      "authSeqId": 66,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 66
+    },
+    {
+      "position": 67,
+      "authSeqId": 67,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 67
+    },
+    {
+      "position": 68,
+      "authSeqId": 68,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 68
+    },
+    {
+      "position": 69,
+      "authSeqId": 69,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 69
+    },
+    {
+      "position": 70,
+      "authSeqId": 70,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 70
+    },
+    {
+      "position": 71,
+      "authSeqId": 71,
+      "insertionCode": null,
+      "residueName": "G",
+      "labelSeqId": 71
+    },
+    {
+      "position": 72,
+      "authSeqId": 72,
+      "insertionCode": null,
+      "residueName": "C",
+      "labelSeqId": 72
+    },
+    {
+      "position": 73,
+      "authSeqId": 73,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 73
+    },
+    {
+      "position": 74,
+      "authSeqId": 74,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 74
+    },
+    {
+      "position": 75,
+      "authSeqId": 75,
+      "insertionCode": null,
+      "residueName": "A",
+      "labelSeqId": 75
+    },
+    {
+      "position": 76,
+      "authSeqId": 76,
+      "insertionCode": null,
+      "residueName": "A23",
+      "labelSeqId": 76
+    }
+  ],
+  "basePairs": [
+    {
+      "firstResidue": 51,
+      "secondResidue": 64,
+      "normalizedFamily": "cSS",
+      "cisTransOrientation": "cis",
+      "firstEdge": "S",
+      "secondEdge": "S",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 8,
+      "secondResidue": 67,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 16,
+      "secondResidue": 76,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 40,
+      "secondResidue": 73,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 24,
+      "secondResidue": 29,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 43,
+      "secondResidue": 70,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 11,
+      "secondResidue": 70,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 13,
+      "secondResidue": 73,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 2,
+      "secondResidue": 54,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 76,
+      "secondResidue": 16,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "H",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 18,
+      "secondResidue": 35,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 19,
+      "secondResidue": 34,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 22,
+      "secondResidue": 31,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 38,
+      "secondResidue": 75,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 5,
+      "secondResidue": 51,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 4,
+      "secondResidue": 52,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 37,
+      "secondResidue": 76,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 42,
+      "secondResidue": 71,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 9,
+      "secondResidue": 68,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 46,
+      "secondResidue": 67,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 14,
+      "secondResidue": 74,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 41,
+      "secondResidue": 72,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 6,
+      "secondResidue": 65,
+      "normalizedFamily": "tSS",
+      "cisTransOrientation": "trans",
+      "firstEdge": "S",
+      "secondEdge": "S",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 10,
+      "secondResidue": 69,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 45,
+      "secondResidue": 68,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 23,
+      "secondResidue": 30,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 12,
+      "secondResidue": 71,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 39,
+      "secondResidue": 74,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 6,
+      "secondResidue": 50,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 20,
+      "secondResidue": 33,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 15,
+      "secondResidue": 75,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 21,
+      "secondResidue": 32,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 44,
+      "secondResidue": 69,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 76,
+      "secondResidue": 37,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 17,
+      "secondResidue": 36,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    }
+  ],
+  "stackings": [ ],
+  "baseTriples": [
+    {
+      "residues": [
+        6,
+        50,
+        65
+      ]
+    },
+    {
+      "residues": [
+        5,
+        51,
+        64
+      ]
+    },
+    {
+      "residues": [
+        8,
+        46,
+        67
+      ]
+    },
+    {
+      "residues": [
+        9,
+        45,
+        68
+      ]
+    },
+    {
+      "residues": [
+        10,
+        44,
+        69
+      ]
+    },
+    {
+      "residues": [
+        11,
+        43,
+        70
+      ]
+    },
+    {
+      "residues": [
+        12,
+        42,
+        71
+      ]
+    },
+    {
+      "residues": [
+        13,
+        40,
+        73
+      ]
+    },
+    {
+      "residues": [
+        14,
+        39,
+        74
+      ]
+    },
+    {
+      "residues": [
+        15,
+        38,
+        75
+      ]
+    },
+    {
+      "residues": [
+        16,
+        37,
+        76
+      ]
+    }
+  ]
+}

@@ -709,7 +709,7 @@ public class RnaUnifier {
         Objects.requireNonNull(pdbId, "pdbId");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, null, pdbId, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -752,7 +752,7 @@ public class RnaUnifier {
         Objects.requireNonNull(pdbId, "pdbId");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, null, pdbId, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -798,7 +798,7 @@ public class RnaUnifier {
         Objects.requireNonNull(pdbId, "pdbId");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, null, pdbId, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -841,7 +841,7 @@ public class RnaUnifier {
         Objects.requireNonNull(pdbId, "pdbId");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, null, pdbId, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     // ------------------------------------------------------------------ //
@@ -898,7 +898,7 @@ public class RnaUnifier {
         Objects.requireNonNull(referenceFile, "referenceFile");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, referenceFile, null, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -941,7 +941,7 @@ public class RnaUnifier {
         Objects.requireNonNull(referenceFile, "referenceFile");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, referenceFile, null, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -987,7 +987,7 @@ public class RnaUnifier {
         Objects.requireNonNull(referenceFile, "referenceFile");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, referenceFile, null, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     /**
@@ -1030,7 +1030,7 @@ public class RnaUnifier {
         Objects.requireNonNull(referenceFile, "referenceFile");
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, referenceFile, null, authChainId, modelNumber);
-        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+        return enrich(reindexed);
     }
 
     // ------------------------------------------------------------------ //
@@ -1041,7 +1041,7 @@ public class RnaUnifier {
     private record ToolInput(File file, InputStream stream) {}
 
     /** A structure aligned to the reference, with the tool it comes from (detected, when it was not given). */
-    private record Reindexed(ExtendedRNASecondaryStructure structure, ToolType toolType) {}
+    private record Reindexed(ExtendedRNASecondaryStructure structure, ToolType toolType, ChainReference reference) {}
 
     /**
      * The single path every method with a reference goes through: validation, reference, parsing, alignment.
@@ -1104,7 +1104,7 @@ public class RnaUnifier {
             in = buffered;
         }
         ExtendedRNASecondaryStructure parsed = ParserFactory.getParser(type).parse(in);
-        return new Reindexed(ReferenceReindexer.reindex(parsed, type, reference), type);
+        return new Reindexed(ReferenceReindexer.reindex(parsed, type, reference), type, reference);
     }
 
     private String export(Reindexed reindexed, OutputFormat format) {
@@ -1112,8 +1112,13 @@ public class RnaUnifier {
         return switch (format) {
             case BPSEQ -> this.exporter.printCanonicalBPSEQ(structure);
             case BPSEQE -> this.exporter.printExtendedBPSEQ(structure);
-            case JSON -> this.jsonExporter.export(RnaModelEnricher.enrich(structure, reindexed.toolType()));
-            case RNAML -> this.rnamlExporter.export(RnaModelEnricher.enrich(structure, reindexed.toolType()));
+            case JSON -> this.jsonExporter.export(enrich(reindexed));
+            case RNAML -> this.rnamlExporter.export(enrich(reindexed));
         };
+    }
+
+    /** Enriches an aligned structure, with the reference it was aligned to (so the residue table is complete). */
+    private static EnrichedRNASecondaryStructure enrich(Reindexed reindexed) {
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType(), reindexed.reference());
     }
 }

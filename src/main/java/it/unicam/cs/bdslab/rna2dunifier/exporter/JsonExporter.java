@@ -47,6 +47,12 @@ import java.util.SortedMap;
  * <p>Every key defined by the schema is always written; a value the source tool does not report
  * is an explicit JSON {@code null}, never an omitted key.
  *
+ * <p>With a reference (an enriched structure whose
+ * {@link EnrichedRNASecondaryStructure#getReferenceResidues()} is not empty), {@code residues[]} has one
+ * row for every position {@code 1..N} of the reference, with no gaps: the residues without coordinates are in it,
+ * recognised only by {@code authSeqId} equal to {@code null} together with a {@code labelSeqId}. Without a
+ * reference, {@code residues[]} has only the positions referenced by an interaction, as before.
+ *
  * @author Leonardo Castignani
  * @see EnrichedRNASecondaryStructure
  * @see BpseqExporter
@@ -54,7 +60,7 @@ import java.util.SortedMap;
 public class JsonExporter {
 
     /** Version of the JSON export schema this exporter produces (design doc §9 versioning). */
-    public static final String SCHEMA_VERSION = "0.3.0";
+    public static final String SCHEMA_VERSION = "0.4.0";
 
     private final ObjectMapper mapper;
     private final DefaultPrettyPrinter prettyPrinter;
@@ -137,11 +143,17 @@ public class JsonExporter {
     private ObjectNode buildStructure(EnrichedRNASecondaryStructure enriched) {
         ExtendedRNASecondaryStructure source = enriched.getSource();
         SortedMap<Integer, ResidueId> byPosition = enriched.getResidueByPosition();
-        // Document = one tool on one structure, so modelId/authAsymId are uniform across every
-        // residue the document references (verified on all 54 real sample files, none
+        // Document = one tool on one structure, so modelId/authAsymId/labelAsymId are uniform across
+        // every residue the document references (verified on all 54 real sample files, none
         // multi-chain — see design doc §4/R8): the first entry in position order is as
-        // representative as any other. Empty only if the structure has no interaction at all.
+        // representative as any other. Without any interaction there is none: then, with a reference,
+        // the first residue of the reference table stands for the document (so modelId, authAsymId and
+        // labelAsymId are written even for a document with zero interactions); without a reference
+        // they are null.
         ResidueId representative = byPosition.isEmpty() ? null : byPosition.get(byPosition.firstKey());
+        if (representative == null && !enriched.getReferenceResidues().isEmpty()) {
+            representative = enriched.getReferenceResidues().get(enriched.getReferenceResidues().firstKey());
+        }
 
         ObjectNode node = mapper.createObjectNode();
         node.put("pdbId", source.getHeaderInfo().get("PDB ID"));
@@ -152,6 +164,7 @@ public class JsonExporter {
         node.set("header", header);
         node.put("modelId", representative != null ? representative.getModelId() : null);
         node.put("authAsymId", representative != null ? representative.getAuthAsymId() : null);
+        node.put("labelAsymId", representative != null ? representative.getLabelAsymId() : null);
         node.set("provenance", buildProvenance(enriched.getProvenance()));
         return node;
     }
@@ -164,15 +177,25 @@ public class JsonExporter {
         return node;
     }
 
+    /**
+     * The residue table: every position of the reference when there is one (including the residues
+     * without coordinates, which have {@code authSeqId = null}), otherwise only the positions that an
+     * interaction references. Both tables hold the same {@link ResidueId} instances for the positions with
+     * interactions, so the position index built from {@code getResidueByPosition()} stays valid.
+     */
     private ArrayNode buildResidues(EnrichedRNASecondaryStructure enriched) {
+        SortedMap<Integer, ResidueId> table = enriched.getReferenceResidues().isEmpty()
+            ? enriched.getResidueByPosition()
+            : enriched.getReferenceResidues();
         ArrayNode array = mapper.createArrayNode();
-        for (Map.Entry<Integer, ResidueId> entry : enriched.getResidueByPosition().entrySet()) {
+        for (Map.Entry<Integer, ResidueId> entry : table.entrySet()) {
             ResidueId residue = entry.getValue();
             ObjectNode node = mapper.createObjectNode();
             node.put("position", entry.getKey() + 1);
             node.put("authSeqId", residue.getAuthSeqId());
             node.put("insertionCode", residue.getInsertionCode());
             node.put("residueName", residue.getResidueName());
+            node.put("labelSeqId", residue.getLabelSeqId());
             array.add(node);
         }
         return array;

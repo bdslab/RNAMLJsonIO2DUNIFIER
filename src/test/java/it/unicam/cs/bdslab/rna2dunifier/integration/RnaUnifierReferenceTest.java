@@ -634,4 +634,66 @@ class RnaUnifierReferenceTest {
             assertEquals(1, partner[28], entry);
         }
     }
+
+    // -------------------------------------------------------------------------
+    // task #40: JSON with a reference has the complete residue table
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("task #40: process/processLocal/parse con riferimento: il JSON ha la tabella completa 1..76 con i non modellati; RNAML invariato")
+    void jsonWithReferenceHasTheCompleteTable() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        File tool = file(BPNET_4PLX_B);
+        File ref = file(REF_4PLX);
+
+        String local = unifier.processLocal(tool, ToolType.BPNET, OutputFormat.JSON, ref, "B");
+        JsonNode root = mapper.readTree(local);
+        assertEquals("0.4.0", root.get("schemaVersion").asText());
+        assertEquals(76, root.get("residues").size());
+        List<Integer> unmodelled = new ArrayList<>();
+        for (JsonNode r : root.get("residues")) {
+            assertEquals(r.get("position").asInt(), r.get("labelSeqId").asInt());
+            if (r.get("authSeqId").isNull()) unmodelled.add(r.get("position").asInt());
+        }
+        // the three residues of 4PLX chain B without coordinates (script on _pdbx_poly_seq_scheme)
+        assertEquals(List.of(56, 57, 58), unmodelled);
+        assertEquals("B", root.get("structure").get("labelAsymId").asText());
+
+        // the same through the download path and the fake downloader (only the execution date differs)
+        JsonNode viaDownload = mapper.readTree(unifier.process(tool, ToolType.BPNET, OutputFormat.JSON, "4PLX", "B"));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) root.get("structure").get("provenance")).remove("executionDate");
+        ((com.fasterxml.jackson.databind.node.ObjectNode) viaDownload.get("structure").get("provenance")).remove("executionDate");
+        assertEquals(root, viaDownload);
+
+        // parse / parseLocal: the enriched structure carries the table
+        assertEquals(76, unifier.parseLocal(tool, ToolType.BPNET, ref, "B").getReferenceResidues().size());
+        assertEquals(76, unifier.parse(tool, ToolType.BPNET, "4PLX", "B").getReferenceResidues().size());
+        assertEquals(76, unifier.parse(tool, "4PLX", "B", 1).getReferenceResidues().size());
+
+        // without a reference: the table is empty and the JSON has only the residues with interactions
+        assertTrue(RnaModelEnricherHolder.noReference(tool).getReferenceResidues().isEmpty());
+
+        // RNAML is not changed by the table: numbering-table 1..76 and no label field
+        String rnaml = unifier.processLocal(tool, ToolType.BPNET, OutputFormat.RNAML, ref, "B");
+        assertFalse(rnaml.contains("labelSeqId"));
+        assertFalse(rnaml.contains("labelAsymId"));
+        String table = rnaml.substring(rnaml.indexOf("<numbering-table"), rnaml.indexOf("</numbering-table>"));
+        table = table.substring(table.indexOf('>') + 1).trim().replaceAll("\\s+", " ");
+        StringBuilder expected = new StringBuilder();
+        for (int i = 1; i <= 76; i++) expected.append(i > 1 ? " " : "").append(i);
+        assertEquals(expected.toString(), table);
+    }
+
+    /** The structure enriched without a reference, through the old path. */
+    private static final class RnaModelEnricherHolder {
+
+        static it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure noReference(File tool) throws Exception {
+            try (InputStream is = new FileInputStream(tool)) {
+                return it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher.enrich(
+                    ParserFactory.getParser(ToolType.BPNET).parse(is),
+                    ToolType.BPNET
+                );
+            }
+        }
+    }
 }

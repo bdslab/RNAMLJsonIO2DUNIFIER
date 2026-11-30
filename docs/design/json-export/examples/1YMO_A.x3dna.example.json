@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "structure": {
     "pdbId": "1YMO",
     "sequence": null,
@@ -8,6 +8,7 @@
     },
     "modelId": 1,
     "authAsymId": "A",
+    "labelAsymId": null,
     "provenance": {
       "toolName": "X3DNA",
       "toolVersion": null,
@@ -19,229 +20,267 @@
       "position": 1,
       "authSeqId": 1,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 2,
       "authSeqId": 2,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 3,
       "authSeqId": 3,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 4,
       "authSeqId": 4,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 5,
       "authSeqId": 5,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 6,
       "authSeqId": 6,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 7,
       "authSeqId": 7,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 8,
       "authSeqId": 8,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 9,
       "authSeqId": 9,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 10,
       "authSeqId": 10,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 11,
       "authSeqId": 15,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 12,
       "authSeqId": 16,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 13,
       "authSeqId": 17,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 14,
       "authSeqId": 18,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 15,
       "authSeqId": 19,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 16,
       "authSeqId": 20,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 17,
       "authSeqId": 21,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 18,
       "authSeqId": 22,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 19,
       "authSeqId": 23,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 20,
       "authSeqId": 24,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 21,
       "authSeqId": 25,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 22,
       "authSeqId": 26,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 23,
       "authSeqId": 27,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 24,
       "authSeqId": 28,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 25,
       "authSeqId": 29,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 26,
       "authSeqId": 33,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 27,
       "authSeqId": 35,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 28,
       "authSeqId": 36,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 29,
       "authSeqId": 37,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 30,
       "authSeqId": 38,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 31,
       "authSeqId": 39,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 32,
       "authSeqId": 40,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 33,
       "authSeqId": 41,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 34,
       "authSeqId": 42,
       "insertionCode": null,
-      "residueName": "U"
+      "residueName": "U",
+      "labelSeqId": null
     },
     {
       "position": 35,
       "authSeqId": 43,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     },
     {
       "position": 36,
       "authSeqId": 44,
       "insertionCode": null,
-      "residueName": "A"
+      "residueName": "A",
+      "labelSeqId": null
     },
     {
       "position": 37,
       "authSeqId": 45,
       "insertionCode": null,
-      "residueName": "G"
+      "residueName": "G",
+      "labelSeqId": null
     },
     {
       "position": 38,
       "authSeqId": 46,
       "insertionCode": null,
-      "residueName": "C"
+      "residueName": "C",
+      "labelSeqId": null
     }
   ],
   "basePairs": [

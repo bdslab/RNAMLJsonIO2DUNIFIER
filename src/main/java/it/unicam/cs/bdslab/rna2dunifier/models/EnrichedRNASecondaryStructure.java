@@ -48,6 +48,7 @@ public final class EnrichedRNASecondaryStructure {
     private final List<StackingInteraction> stackingInteractions;
     private final List<BaseTripleInteraction> baseTripleInteractions;
     private final SortedMap<Integer, ResidueId> residueByPosition;
+    private final SortedMap<Integer, ResidueId> referenceResidues;
     private final AnalysisProvenance provenance;
 
     private EnrichedRNASecondaryStructure(Builder builder) {
@@ -56,6 +57,7 @@ public final class EnrichedRNASecondaryStructure {
         this.stackingInteractions = List.copyOf(builder.stackingInteractions);
         this.baseTripleInteractions = List.copyOf(builder.baseTripleInteractions);
         this.residueByPosition = Collections.unmodifiableSortedMap(new TreeMap<>(builder.residueByPosition));
+        this.referenceResidues = Collections.unmodifiableSortedMap(new TreeMap<>(builder.referenceResidues));
         this.provenance = builder.provenance;
     }
 
@@ -128,6 +130,29 @@ public final class EnrichedRNASecondaryStructure {
     }
 
     /**
+     * Returns the table of all the residues of the reference sequence, one for every position
+     * {@code 1..N} of the reference chain, or an empty map when the structure was enriched without
+     * a reference.
+     *
+     * <p>Keys follow the same convention as {@link #getResidueByPosition()}: the 0‑based position
+     * (the 1‑based position of the reference minus one). The map is sorted by position, ascending, and
+     * has no gaps. It includes the residues of the reference that have no coordinates: for them
+     * {@link ResidueId#getAuthSeqId()} is {@code null} and {@link ResidueId#getLabelSeqId()} is
+     * the position (when the reference has the full sequence).
+     *
+     * <p>For every position that is also in {@link #getResidueByPosition()}, the value is the exact
+     * same {@link ResidueId} instance, so an exporter that looks residues up by reference equality
+     * (see {@link #getResidueByPosition()}) works the same with this table. {@link #getResidueByPosition()}
+     * keeps its meaning: it covers only the positions referenced by an interaction.
+     *
+     * @return an unmodifiable, position‑ascending map from 0‑based position to {@link ResidueId};
+     *         empty without a reference
+     */
+    public SortedMap<Integer, ResidueId> getReferenceResidues() {
+        return referenceResidues;
+    }
+
+    /**
      * Returns the document‑level provenance for this enriched structure: which tool produced it,
      * which version (if reported), and when the unification pipeline processed it.
      *
@@ -156,6 +181,7 @@ public final class EnrichedRNASecondaryStructure {
         private List<StackingInteraction> stackingInteractions = List.of();
         private List<BaseTripleInteraction> baseTripleInteractions = List.of();
         private Map<Integer, ResidueId> residueByPosition = Map.of();
+        private Map<Integer, ResidueId> referenceResidues = Map.of();
         private AnalysisProvenance provenance;
 
         /**
@@ -210,6 +236,18 @@ public final class EnrichedRNASecondaryStructure {
          */
         public Builder setResidueByPosition(Map<Integer, ResidueId> residueByPosition) {
             this.residueByPosition = residueByPosition;
+            return this;
+        }
+
+        /**
+         * Sets the table of the residues of the reference sequence (see {@link #getReferenceResidues()}).
+         * Not setting it means no reference: the table is empty.
+         *
+         * @param referenceResidues 0‑based position → {@link ResidueId}, for every position of the reference
+         * @return this builder
+         */
+        public Builder setReferenceResidues(Map<Integer, ResidueId> referenceResidues) {
+            this.referenceResidues = referenceResidues;
             return this;
         }
 

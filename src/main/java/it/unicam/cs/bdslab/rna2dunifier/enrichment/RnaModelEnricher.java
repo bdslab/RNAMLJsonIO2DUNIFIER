@@ -26,6 +26,9 @@ import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import it.unicam.cs.bdslab.rna2dunifier.models.StackingInteraction;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceResidue;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -110,6 +113,66 @@ public final class RnaModelEnricher {
         ToolType toolType,
         String executionDate
     ) {
+        return enrichInternal(structure, toolType, null, executionDate);
+    }
+
+    /**
+     * Enriches a structure that was aligned to a reference (see {@code ReferenceReindexer}), generating the
+     * execution timestamp at call time. Besides what {@link #enrich(ExtendedRNASecondaryStructure, ToolType)}
+     * gives, the result has the table of all the residues of the reference
+     * ({@link EnrichedRNASecondaryStructure#getReferenceResidues()}).
+     *
+     * @param structure the already‑parsed and aligned structure to enrich
+     * @param toolType  the tool that produced {@code structure}
+     * @param reference the reference the structure was aligned to
+     * @return the enriched view of {@code structure}, with the residues of the reference
+     * @see #enrich(ExtendedRNASecondaryStructure, ToolType, ChainReference, String)
+     */
+    public static EnrichedRNASecondaryStructure enrich(
+        ExtendedRNASecondaryStructure structure,
+        ToolType toolType,
+        ChainReference reference
+    ) {
+        return enrich(structure, toolType, reference, Instant.now().toString());
+    }
+
+    /**
+     * Enriches a structure that was aligned to a reference, with an explicit execution timestamp.
+     *
+     * <p>The residue table of the result has one entry for every position {@code 1..N} of the reference
+     * (key = position − 1). For a position that an interaction references, the entry is the very same
+     * {@link ResidueId} instance that {@link EnrichedRNASecondaryStructure#getResidueByPosition()} holds. For any
+     * other position, a new {@link ResidueId} is built from the reference residue
+     * ({@link ReferenceReindexer#residueIdBuilder(ReferenceResidue, ChainReference)}): author chain, author number
+     * and insertion code of the reference ({@code authSeqId} is {@code null} for a residue without coordinates, and
+     * there is no {@code pos + 1} fallback, which applies only to the residues of the pairs without a reference),
+     * residue name, label fields, plus {@code pdbId} from the structure header and {@code modelId} like the
+     * other residues of the document (the model of the first residue with interactions, otherwise the default).
+     *
+     * @param structure     the already‑parsed and aligned structure to enrich
+     * @param toolType      the tool that produced {@code structure}
+     * @param reference     the reference the structure was aligned to
+     * @param executionDate the timestamp to record in every produced {@link AnalysisProvenance}
+     * @return the enriched view of {@code structure}, with the residues of the reference
+     */
+    public static EnrichedRNASecondaryStructure enrich(
+        ExtendedRNASecondaryStructure structure,
+        ToolType toolType,
+        ChainReference reference,
+        String executionDate
+    ) {
+        if (reference == null) {
+            throw new NullPointerException("reference");
+        }
+        return enrichInternal(structure, toolType, reference, executionDate);
+    }
+
+    private static EnrichedRNASecondaryStructure enrichInternal(
+        ExtendedRNASecondaryStructure structure,
+        ToolType toolType,
+        ChainReference reference,
+        String executionDate
+    ) {
         Map<String, String> headerInfo = structure.getHeaderInfo();
         String toolVersion = headerInfo.get(TOOL_VERSION_HEADER);
 
@@ -184,8 +247,42 @@ public final class RnaModelEnricher {
             .setStackingInteractions(stackingInteractions)
             .setBaseTripleInteractions(baseTripleInteractions)
             .setResidueByPosition(residueByPosition)
+            .setReferenceResidues(reference == null ? Map.of() : referenceResidues(reference, residueByPosition, headerInfo))
             .setProvenance(documentProvenance)
             .build();
+    }
+
+    /**
+     * The residue table of a reference: one {@link ResidueId} for every position, the same instance as in
+     * {@code residueByPosition} where an interaction references the position.
+     */
+    private static Map<Integer, ResidueId> referenceResidues(
+        ChainReference reference,
+        Map<Integer, ResidueId> residueByPosition,
+        Map<String, String> headerInfo
+    ) {
+        // Same rule as the residues of the pairs: the model of the document is the one of the residues
+        // already resolved, the default when there is none
+        Integer modelId = DEFAULT_MODEL_ID;
+        if (!residueByPosition.isEmpty()) {
+            // residueByPosition is sorted by position: the first value is the first residue with interactions
+            Integer first = residueByPosition.values().iterator().next().getModelId();
+            if (first != null) modelId = first;
+        }
+        String pdbId = headerInfo.get(PDB_ID_HEADER);
+
+        Map<Integer, ResidueId> table = new TreeMap<>();
+        for (ReferenceResidue residue : reference.residues()) {
+            int key = residue.position() - 1;
+            ResidueId interactionResidue = residueByPosition.get(key);
+            table.put(
+                key,
+                interactionResidue != null
+                    ? interactionResidue
+                    : ReferenceReindexer.residueIdBuilder(residue, reference).setPdbId(pdbId).setModelId(modelId).build()
+            );
+        }
+        return table;
     }
 
     /**

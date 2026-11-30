@@ -277,28 +277,54 @@ public final class ReferenceReindexer {
         ChainReference reference,
         boolean fromReference
     ) {
-        ResidueId.Builder b = new ResidueId.Builder();
+        ResidueId.Builder b = fromReference ? residueIdBuilder(refResidue, reference) : new ResidueId.Builder();
         if (original != null) {
             b.setPdbId(original.getPdbId()).setModelId(original.getModelId());
+            if (!fromReference) {
+                b
+                    .setAuthAsymId(original.getAuthAsymId())
+                    .setAuthSeqId(original.getAuthSeqId())
+                    .setInsertionCode(original.getInsertionCode())
+                    .setResidueName(original.getResidueName());
+            }
         }
-        if (fromReference) {
-            b
-                .setAuthAsymId(reference.authChainId())
-                .setAuthSeqId(refResidue.authSeqId())
-                .setInsertionCode(refResidue.insertionCode())
-                .setResidueName(refResidue.residueName());
-        } else if (original != null) {
-            b
-                .setAuthAsymId(original.getAuthAsymId())
-                .setAuthSeqId(original.getAuthSeqId())
-                .setInsertionCode(original.getInsertionCode())
-                .setResidueName(original.getResidueName());
+        if (!fromReference) {
+            setLabels(b, refResidue, reference);
         }
+        return b.build();
+    }
+
+    /**
+     * Returns a {@link ResidueId.Builder} already filled with what the reference says about a residue: the author
+     * chain of the reference, the author number and insertion code of the residue ({@code null} if it has no
+     * coordinates), its residue name, and the label fields ({@code labelSeqId} is the position only for
+     * {@link ReferenceSource#MMCIF_WITH_SEQRES}). The caller can add what the reference does not know
+     * ({@code pdbId}, {@code modelId}) and build it.
+     *
+     * <p>It is the single place where a {@link ResidueId} is built from a {@link ReferenceResidue}: the reindexer
+     * uses it for RNApolis, and the enrichment uses it for the residues of the reference without interactions.
+     *
+     * @param residue   the residue of the reference
+     * @param reference the reference the residue belongs to
+     * @return a builder with the fields above set
+     */
+    public static ResidueId.Builder residueIdBuilder(ReferenceResidue residue, ChainReference reference) {
+        Objects.requireNonNull(residue, "residue");
+        Objects.requireNonNull(reference, "reference");
+        ResidueId.Builder b = new ResidueId.Builder()
+            .setAuthAsymId(reference.authChainId())
+            .setAuthSeqId(residue.authSeqId())
+            .setInsertionCode(residue.insertionCode())
+            .setResidueName(residue.residueName());
+        setLabels(b, residue, reference);
+        return b;
+    }
+
+    private static void setLabels(ResidueId.Builder b, ReferenceResidue residue, ChainReference reference) {
         // The label position exists only when the reference has the full sequence (_entity_poly_seq)
         b
-            .setLabelSeqId(reference.source() == ReferenceSource.MMCIF_WITH_SEQRES ? refResidue.position() : null)
+            .setLabelSeqId(reference.source() == ReferenceSource.MMCIF_WITH_SEQRES ? residue.position() : null)
             .setLabelAsymId(reference.labelAsymId());
-        return b.build();
     }
 
     private static void checkLetter(String toolNucleotide, ReferenceResidue refResidue, ToolType toolType) {
