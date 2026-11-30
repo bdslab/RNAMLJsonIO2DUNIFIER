@@ -734,4 +734,54 @@ class ChainReferenceReaderTest {
             }
         }
     }
+
+    // ------------------------------------------------------------------ //
+    //  13. labelAsymId (task #37)                                         //
+    // ------------------------------------------------------------------ //
+
+    /** label_asym_id of the polymer atoms of an author chain, from _atom_site of the file text (no BioJava). */
+    private static String labelAsymIdInFile(String resource, String authChain) throws IOException {
+        for (Map<String, String> r : new MiniCif(resource).rows("_atom_site")) {
+            if (r.get("auth_asym_id").equals(authChain) && !r.get("label_seq_id").equals(".")) {
+                return r.get("label_asym_id");
+            }
+        }
+        throw new IllegalStateException("no polymer atom for chain " + authChain + " in " + resource);
+    }
+
+    @Test
+    @DisplayName("13. labelAsymId(): label_asym_id per i CIF (5LZA a -> A, v -> V), null per il PDB e per un riferimento costruito a mano")
+    void labelAsymId() throws IOException {
+        // The expected values are read from _atom_site of each fixture (polymer atoms of the author chain), and are
+        // also those of the checks on _struct_asym done with a script on the downloaded files: 4PLX A,B,C are label
+        // A,B,C; 2K95 A is label A; 5LZA author "a" is label "A" and author "v" is label "V".
+        assertEquals("B", labelAsymIdInFile(F_4PLX, "B"));
+        assertEquals("B", ChainReferenceReader.read(file(F_4PLX), "B").labelAsymId());
+        assertEquals("A", labelAsymIdInFile(F_4PLX, "A"));
+        assertEquals("A", ChainReferenceReader.read(file(F_4PLX), "A").labelAsymId());
+        assertEquals("C", labelAsymIdInFile(F_4PLX, "C"));
+        assertEquals("C", ChainReferenceReader.read(file(F_4PLX), "C").labelAsymId());
+        assertEquals("A", labelAsymIdInFile(F_2K95, "A"));
+        assertEquals("A", ChainReferenceReader.read(file(F_2K95), "A").labelAsymId());
+        assertEquals("A", labelAsymIdInFile(F_5LZA_A, "a"));
+        assertEquals("A", ChainReferenceReader.read(file(F_5LZA_A), "a").labelAsymId());
+        assertEquals("V", labelAsymIdInFile(F_5LZA_V, "v"));
+        assertEquals("V", ChainReferenceReader.read(file(F_5LZA_V), "v").labelAsymId());
+        // the author name and the label id differ in 5LZA
+        assertNotEquals("a", ChainReferenceReader.read(file(F_5LZA_A), "a").labelAsymId());
+
+        // mmCIF without SEQRES: the label id is there too
+        assertEquals("B", labelAsymIdInFile(F_NO_SEQRES, "B"));
+        ChainReference noSeqres = ChainReferenceReader.read(file(F_NO_SEQRES), "B");
+        assertEquals(ReferenceSource.MMCIF_WITHOUT_SEQRES, noSeqres.source());
+        assertEquals("B", noSeqres.labelAsymId());
+
+        // PDB: no label id (the file has no such column)
+        assertNull(ChainReferenceReader.read(file(F_PDB), "B").labelAsymId());
+
+        // built by hand: the four-argument constructor has no label id, the five-argument one keeps it
+        List<ReferenceResidue> one = List.of(new ReferenceResidue(1, "G", 'G', true, 1, null));
+        assertNull(new ChainReference("A", 1, ReferenceSource.PDB, one).labelAsymId());
+        assertEquals("X", new ChainReference("A", 1, ReferenceSource.MMCIF_WITH_SEQRES, one, "X").labelAsymId());
+    }
 }
