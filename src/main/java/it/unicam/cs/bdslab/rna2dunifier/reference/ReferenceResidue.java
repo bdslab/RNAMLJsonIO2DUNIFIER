@@ -33,8 +33,9 @@ import java.util.Objects;
  * @param residueName   the residue name as BioJava returns it: the mmCIF component code of 1-3 characters
  *                      (for example {@code "G"}, {@code "GTP"}, {@code "2MG"})
  * @param letter        {@code A}, {@code C}, {@code G} or {@code U} when the residue is one of the four standard
- *                      ones, {@code N} otherwise. The letter of the parent of a modified residue is not resolved
- *                      here: that is a later task (#42)
+ *                      ones; for a modified residue, the letter of its parent when the mmCIF file gives it in
+ *                      {@code _pdbx_struct_mod_residue} (see {@link ChainReferenceReader}); {@code N} otherwise. It is
+ *                      never deduced from the name, and {@code residueName} keeps the original name
  * @param modelled      whether the residue has coordinates ({@code Group.has3D()}); always {@code true} for
  *                      {@link ReferenceSource#PDB} and {@link ReferenceSource#MMCIF_WITHOUT_SEQRES}
  * @param authSeqId     the author residue number, {@code null} if the residue is not modelled

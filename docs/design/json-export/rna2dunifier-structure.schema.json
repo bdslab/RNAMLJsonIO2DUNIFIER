@@ -54,7 +54,7 @@
           "minLength": 1
         },
         "sequence": {
-          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. With a reference it is the reference sequence (N letters, 'N' for the modified residues). When present, sequence[position-1] is the nucleotide at 'position'.",
+          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. With a reference it is the reference sequence (N letters): a modified residue has the letter of its parent when the mmCIF reference gives it in _pdbx_struct_mod_residue, 'N' otherwise (always 'N' with a PDB reference). When present, sequence[position-1] is the nucleotide at 'position'.",
           "type": ["string", "null"],
           "pattern": "^[A-Za-z]+$"
         },

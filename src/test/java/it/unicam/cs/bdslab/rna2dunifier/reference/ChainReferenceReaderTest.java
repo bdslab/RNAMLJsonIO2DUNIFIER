@@ -143,8 +143,9 @@ class ChainReferenceReaderTest {
             ReferenceResidue r = ref.residueAt(pos);
             assertEquals(pos, r.position());
             assertEquals(monIds.get(pos - 1), r.residueName(), "name at " + pos);
-            assertEquals(letterOf(monIds.get(pos - 1)), r.letter(), "letter at " + pos);
-            letters.append(letterOf(monIds.get(pos - 1)));
+            char expected = expectedLetter(cif, labelAsymId, pos, monIds.get(pos - 1));
+            assertEquals(expected, r.letter(), "letter at " + pos);
+            letters.append(expected);
             if (auth.containsKey(pos)) {
                 assertTrue(r.modelled(), "modelled at " + pos);
                 assertEquals(auth.get(pos), r.authSeqId(), "auth at " + pos);
@@ -155,6 +156,24 @@ class ChainReferenceReaderTest {
             }
         }
         assertEquals(letters.toString(), ref.sequence());
+    }
+
+    /**
+     * The letter a residue must have, read from the file text: the name if it is A, C, G or U; for any other name the
+     * parent of the row of {@code _pdbx_struct_mod_residue} with that {@code label_asym_id} and {@code label_seq_id},
+     * if it is exactly A, C, G or U; otherwise N.
+     */
+    private static char expectedLetter(MiniCif cif, String labelAsymId, int position, String monId) {
+        if (List.of("A", "C", "G", "U").contains(monId)) {
+            return monId.charAt(0);
+        }
+        for (Map<String, String> row : cif.rows("_pdbx_struct_mod_residue")) {
+            if (row.get("label_asym_id").equals(labelAsymId) && row.get("label_seq_id").equals(String.valueOf(position))) {
+                String parent = row.get("parent_comp_id");
+                return List.of("A", "C", "G", "U").contains(parent) ? parent.charAt(0) : 'N';
+            }
+        }
+        return 'N';
     }
 
     private static List<Integer> unmodelledPositions(ChainReference ref) {
@@ -245,7 +264,7 @@ class ChainReferenceReaderTest {
     }
 
     @Test
-    @DisplayName("4. 5LZA catena a (16S): 1539 posizioni, numero d'autore = posizione + 1, 11 residui modificati con lettera N")
+    @DisplayName("4. 5LZA catena a (16S): 1539 posizioni, numero d'autore = posizione + 1, 11 residui modificati con la lettera del padre")
     void mmcif5lzaChainA() throws IOException {
         ChainReference ref = ChainReferenceReader.read(file(F_5LZA_A), "a");
         assertEquals(ReferenceSource.MMCIF_WITH_SEQRES, ref.source());
@@ -265,21 +284,42 @@ class ChainReferenceReaderTest {
         assertEquals("U", ref.residueAt(1539).residueName());
 
         // The modified residues are those of _pdbx_struct_mod_residue (script on the downloaded file: PSU 515->516,
-        // G7M 526->527, 2MG 965->966 ...): name as in the file, letter N, author number as in the file.
+        // G7M 526->527, 2MG 965->966 ...): name as in the file, letter of the parent given by the file (task #41),
+        // author number as in the file.
         List<Map<String, String>> mods = cif.rows("_pdbx_struct_mod_residue");
         assertEquals(11, mods.size());
         for (Map<String, String> m : mods) {
             ReferenceResidue r = ref.residueAt(Integer.parseInt(m.get("label_seq_id")));
-            assertEquals(m.get("label_comp_id"), r.residueName());
-            assertEquals('N', r.letter());
+            assertEquals(m.get("label_comp_id"), r.residueName(), "the name is not changed");
+            assertEquals(m.get("parent_comp_id").charAt(0), r.letter(), "parent of " + m.get("label_comp_id"));
             assertEquals(Integer.parseInt(m.get("auth_seq_id")), r.authSeqId());
             assertTrue(r.modelled());
         }
+        // the 11 rows of the fixture, checked with a script on the downloaded 5LZA.cif: position -> name, parent
+        Map<Integer, String> expected = new TreeMap<>();
+        expected.put(515, "PSU:U");
+        expected.put(526, "G7M:G");
+        expected.put(965, "2MG:G");
+        expected.put(966, "5MC:C");
+        expected.put(1206, "2MG:G");
+        expected.put(1401, "4OC:C");
+        expected.put(1406, "5MC:C");
+        expected.put(1497, "UR3:U");
+        expected.put(1515, "2MG:G");
+        expected.put(1517, "MA6:A");
+        expected.put(1518, "MA6:A");
+        for (Map.Entry<Integer, String> e : expected.entrySet()) {
+            ReferenceResidue r = ref.residueAt(e.getKey());
+            assertEquals(e.getValue(), r.residueName() + ":" + r.letter(), "position " + e.getKey());
+        }
+        assertEquals(11, expected.size());
         assertEquals("PSU", ref.residueAt(515).residueName());
         assertEquals(516, ref.residueAt(515).authSeqId());
         assertEquals("G7M", ref.residueAt(526).residueName());
         assertEquals(527, ref.residueAt(526).authSeqId());
-        assertEquals(11, ref.residues().stream().filter(r -> r.letter() == 'N').count());
+        // no residue is left with N: the 11 modified ones have the letter of the parent, the others are A, C, G, U
+        assertEquals(0, ref.residues().stream().filter(r -> r.letter() == 'N').count());
+        assertEquals(ref.residues().stream().filter(r -> r.residueName().length() == 1).count(), 1539 - 11);
     }
 
     @Test
@@ -317,10 +357,18 @@ class ChainReferenceReaderTest {
         assertEquals(List.of(19), ref.findAllByAuthSeqId(18).stream().map(ReferenceResidue::position).toList());
         assertEquals(List.of(), ref.findAllByAuthSeqId(500));
 
-        // the modified residues of the chain (_pdbx_struct_mod_residue: 4SU 8, H2U 21, 5MU 55, PSU 56) are N
+        // the modified residues of the chain (_pdbx_struct_mod_residue, script on the downloaded file: 4SU 8, H2U 21,
+        // 5MU 55, PSU 56, all with parent U) have the letter of the parent (task #41); the name is not changed
+        for (int[] pos : new int[][] { { 8 }, { 21 }, { 55 }, { 56 } }) {
+            assertEquals('U', ref.residueAt(pos[0]).letter(), "position " + pos[0]);
+        }
         assertEquals("4SU", ref.residueAt(8).residueName());
-        assertEquals('N', ref.residueAt(8).letter());
-        assertEquals(4, ref.residues().stream().filter(r -> r.letter() == 'N').count());
+        assertEquals("H2U", ref.residueAt(21).residueName());
+        assertEquals("5MU", ref.residueAt(55).residueName());
+        assertEquals("PSU", ref.residueAt(56).residueName());
+        // the rows of the category for this chain (label_asym_id V) are exactly these four
+        assertEquals(4, cif.rows("_pdbx_struct_mod_residue").stream().filter(r -> r.get("label_asym_id").equals("V")).count());
+        assertEquals(0, ref.residues().stream().filter(r -> r.letter() == 'N').count());
     }
 
     // ------------------------------------------------------------------ //
@@ -783,5 +831,167 @@ class ChainReferenceReaderTest {
         List<ReferenceResidue> one = List.of(new ReferenceResidue(1, "G", 'G', true, 1, null));
         assertNull(new ChainReference("A", 1, ReferenceSource.PDB, one).labelAsymId());
         assertEquals("X", new ChainReference("A", 1, ReferenceSource.MMCIF_WITH_SEQRES, one, "X").labelAsymId());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  14. Letter of the parent of the modified residues (task #41)       //
+    // ------------------------------------------------------------------ //
+
+    private static final String MOD_RESIDUE_HEADER =
+        "loop_\n" +
+        "_pdbx_struct_mod_residue.id\n" +
+        "_pdbx_struct_mod_residue.label_asym_id\n" +
+        "_pdbx_struct_mod_residue.label_comp_id\n" +
+        "_pdbx_struct_mod_residue.label_seq_id\n" +
+        "_pdbx_struct_mod_residue.auth_asym_id\n" +
+        "_pdbx_struct_mod_residue.auth_comp_id\n" +
+        "_pdbx_struct_mod_residue.auth_seq_id\n" +
+        "_pdbx_struct_mod_residue.PDB_ins_code\n" +
+        "_pdbx_struct_mod_residue.parent_comp_id\n" +
+        "_pdbx_struct_mod_residue.details\n";
+
+    /**
+     * A copy of a fixture with a {@code _pdbx_struct_mod_residue} block appended (or, if the fixture has the category,
+     * not allowed: the fixtures used here do not have it). Each row is given as the eight values that follow the id (the details column is added).
+     */
+    private static Path withModResidues(Path dir, String fixture, String name, String... rows) throws IOException {
+        String text;
+        try (InputStream is = open(fixture)) {
+            text = new String(is.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        }
+        assertFalse(text.contains("_pdbx_struct_mod_residue"), fixture + " must not have the category yet");
+        Path out = dir.resolve(name);
+        Files.writeString(out, text + modResidueBlock(rows));
+        return out;
+    }
+
+    private static String modResidueBlock(String... rows) {
+        StringBuilder block = new StringBuilder(MOD_RESIDUE_HEADER);
+        int id = 1;
+        for (String row : rows) {
+            block.append(id++).append(' ').append(row).append(" 'modified residue'\n");
+        }
+        block.append("#\n");
+        return block.toString();
+    }
+
+    @Test
+    @DisplayName("14a. Senza _pdbx_struct_mod_residue (4PLX, 4PLX senza SEQRES, 2K95) e con un PDB i modificati restano N: la sequenza è quella della regola precedente")
+    void withoutTheCategoryModifiedResiduesStayN() throws IOException {
+        // Checked on the files: 4PLX.cif, 4PLX_no_seqres.cif and 2K95_model1.cif have no _pdbx_struct_mod_residue; a
+        // PDB file cannot have it. GTP (position 1) and A23 (position 76) of 4PLX are modified residues.
+        for (String fixture : List.of(F_4PLX, F_NO_SEQRES, F_2K95)) {
+            assertFalse(new MiniCif(fixture).has("_pdbx_struct_mod_residue"), fixture);
+        }
+        for (String chain : List.of("A", "B", "C")) {
+            ChainReference ref = ChainReferenceReader.read(file(F_4PLX), chain);
+            assertEquals('N', ref.residueAt(1).letter());
+            assertEquals("GTP", ref.residueAt(1).residueName());
+            assertEquals('N', ref.residueAt(76).letter());
+            assertEquals("A23", ref.residueAt(76).residueName());
+            // the rule before the task: the name if it is A, C, G or U, otherwise N, for every position
+            StringBuilder before = new StringBuilder();
+            for (String mon : entityPolySeq(new MiniCif(F_4PLX), "1")) before.append(letterOf(mon));
+            assertEquals(before.toString(), ref.sequence());
+        }
+        ChainReference noSeqres = ChainReferenceReader.read(file(F_NO_SEQRES), "B");
+        assertEquals('N', noSeqres.residueAt(1).letter());
+        assertEquals('N', noSeqres.residueAt(noSeqres.length()).letter());
+        // the PDB file: GTP first and A23 last, always N
+        ChainReference pdb = ChainReferenceReader.read(file(F_PDB), "B");
+        assertEquals("GTP", pdb.residueAt(1).residueName());
+        assertEquals('N', pdb.residueAt(1).letter());
+        assertEquals("A23", pdb.residueAt(pdb.length()).residueName());
+        assertEquals('N', pdb.residueAt(pdb.length()).letter());
+        // 2K95 has no modified residue at all
+        assertTrue(ChainReferenceReader.read(file(F_2K95), "A").sequence().chars().noneMatch(c -> c == 'N'));
+    }
+
+    @Test
+    @DisplayName("14b. Solo un padre A, C, G o U esatto dà la lettera: '?', '.', DA, un amminoacido, T, 'a' minuscolo o due lettere lasciano N; i nomi A, C, G, U non cambiano")
+    void onlyAnExactRnaParentGivesTheLetter(@TempDir Path dir) throws IOException {
+        // 4PLX chain B: position 76 is A23 (checked on _entity_poly_seq), position 2 is G
+        for (String parent : List.of("?", ".", "DA", "ALA", "T", "a", "AA", "N", "X")) {
+            Path cif = withModResidues(dir, F_4PLX, "parent-" + parent.hashCode() + ".cif", "B A23 76 B A23 76 ? " + parent);
+            ChainReference ref = ChainReferenceReader.read(cif.toFile(), "B");
+            assertEquals("A23", ref.residueAt(76).residueName(), "parent " + parent);
+            assertEquals('N', ref.residueAt(76).letter(), "parent '" + parent + "' gives no letter");
+        }
+        for (String parent : List.of("A", "C", "G", "U")) {
+            Path cif = withModResidues(dir, F_4PLX, "ok-" + parent + ".cif", "B A23 76 B A23 76 ? " + parent);
+            ChainReference ref = ChainReferenceReader.read(cif.toFile(), "B");
+            assertEquals(parent.charAt(0), ref.residueAt(76).letter(), "parent " + parent);
+            assertEquals("A23", ref.residueAt(76).residueName(), "the name is not changed");
+            assertEquals(76, ref.residueAt(76).authSeqId());
+            // the other chains have no row: A23 stays N there (the key has the chain)
+            assertEquals('N', ChainReferenceReader.read(cif.toFile(), "A").residueAt(76).letter());
+            assertEquals('N', ChainReferenceReader.read(cif.toFile(), "C").residueAt(76).letter());
+        }
+        // a row for a residue that is already G (position 2): the letter is the name, not the parent
+        Path cif = withModResidues(dir, F_4PLX, "standard.cif", "B G 2 B G 2 ? C");
+        assertEquals("G", ChainReferenceReader.read(cif.toFile(), "B").residueAt(2).residueName());
+        assertEquals('G', ChainReferenceReader.read(cif.toFile(), "B").residueAt(2).letter());
+        // and the same file without the rows gives the same sequence
+        assertEquals(ChainReferenceReader.read(file(F_4PLX), "B").sequence(), ChainReferenceReader.read(cif.toFile(), "B").sequence());
+    }
+
+    @Test
+    @DisplayName("14c. Senza _entity_poly_seq la riga si abbina per auth_asym_id + auth_seq_id + codice d'inserzione (non per label)")
+    void withoutSeqresTheRowIsMatchedByAuthorIdentifiers(@TempDir Path dir) throws IOException {
+        // 4PLX_no_seqres.cif, chain B: GTP is author number 1 (position 1) and A23 is author number 76 (position 73,
+        // the 73 residues with atoms). Checked on the file: no insertion codes in _atom_site (all "?").
+        Path cif = withModResidues(
+            dir,
+            F_NO_SEQRES,
+            "no-seqres.cif",
+            // GTP: a wrong label_seq_id (999) on purpose: only the author identifiers count here
+            "B GTP 999 B GTP 1 ? G",
+            // A23: label says 76 but the row has the insertion code A, which the residue does not have: no match
+            "B A23 76 B A23 76 A A"
+        );
+        ChainReference ref = ChainReferenceReader.read(cif.toFile(), "B");
+        assertEquals(ReferenceSource.MMCIF_WITHOUT_SEQRES, ref.source());
+        assertEquals("GTP", ref.residueAt(1).residueName());
+        assertEquals('G', ref.residueAt(1).letter());
+        assertEquals("A23", ref.residueAt(73).residueName());
+        assertEquals('N', ref.residueAt(73).letter(), "a row with another insertion code is not this residue");
+
+        // the same row without the code (written as "?") is this residue
+        Path matching = withModResidues(dir, F_NO_SEQRES, "no-seqres-2.cif", "B A23 76 B A23 76 ? A");
+        assertEquals('A', ChainReferenceReader.read(matching.toFile(), "B").residueAt(73).letter());
+        // another chain: no row, so N
+        assertEquals('N', ChainReferenceReader.read(matching.toFile(), "A").residueAt(ChainReferenceReader.read(matching.toFile(), "A").length()).letter());
+    }
+
+    @Test
+    @DisplayName("14d. Un residuo modificato senza coordinate prende comunque la lettera del padre, per posizione label_seq_id")
+    void unmodelledModifiedResidueGetsTheParentLetter(@TempDir Path dir) throws IOException {
+        // 4PLX chain B has no coordinates for 56, 57, 58 (script on the downloaded file) and _entity_poly_seq has U at 57.
+        // The copy renames that row to the modified residue PSU, then says its parent is U for chain B only.
+        String text;
+        try (InputStream is = open(F_4PLX)) {
+            text = new String(is.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        }
+        java.util.regex.Matcher row = java.util.regex.Pattern.compile("^(1\\s+57\\s+)U(\\s+n\\s*)$", java.util.regex.Pattern.MULTILINE).matcher(text);
+        assertTrue(row.find(), "the _entity_poly_seq row of position 57");
+        String renamed = text.substring(0, row.start()) + row.group(1) + "PSU" + row.group(2) + text.substring(row.end());
+        assertFalse(row.find(), "only one such row");
+        // the row of the residue without coordinates: label identifiers only, author ones unknown ("?")
+        Files.writeString(dir.resolve("psu57-mod.cif"), renamed + modResidueBlock("B PSU 57 ? ? ? ? U"));
+
+        ChainReference ref = ChainReferenceReader.read(dir.resolve("psu57-mod.cif").toFile(), "B");
+        ReferenceResidue r = ref.residueAt(57);
+        assertEquals("PSU", r.residueName());
+        assertFalse(r.modelled(), "no coordinates");
+        assertNull(r.authSeqId());
+        assertEquals('U', r.letter(), "the letter of the parent applies to a residue without coordinates");
+        // the neighbours are untouched
+        assertEquals('U', ref.residueAt(56).letter());
+        assertEquals('A', ref.residueAt(58).letter());
+        // chain A has the same entity but its residue 57 has coordinates, and BioJava names a residue with coordinates
+        // after its atoms (U): the row of chain B does not apply to it, and the name is its own, standard, one
+        ChainReference a = ChainReferenceReader.read(dir.resolve("psu57-mod.cif").toFile(), "A");
+        assertEquals("U", a.residueAt(57).residueName());
+        assertEquals('U', a.residueAt(57).letter());
     }
 }
