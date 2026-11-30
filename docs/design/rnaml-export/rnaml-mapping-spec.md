@@ -3,15 +3,15 @@
 | | |
 |---|---|
 | **Stato** | **Implementato** — `RnamlExporter` (Task 18), sul DTD reale (§1) e sulle decisioni dei relatori (§2) |
-| **Versione mapping** | `0.2.0` |
-| **Data** | 2026-10-02 |
-| **Base** | `dev` @ `555f02f` (include `JsonExporter` 0.2.0 del Task 17) |
+| **Versione mapping** | `0.3.0` |
+| **Data** | 2026-11-30 |
+| **Base** | `dev` @ `9432674` (include `RnaUnifier` con riferimento mmCIF/PDB, Task #38) |
 | **Inventario dei campi** | quello di [`json-schema-spec.md`, §2](../json-export/json-schema-spec.md#2-inventario-completo-dei-campi-del-modello), riusato senza modifiche |
 | **File collegati** | [`RnamlExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporter.java), fac-simile [mc-annotate](examples/1YMO_A.mcannotate.example.rnaml.xml) e [x3dna-DSSR](examples/1YMO_A.x3dna.example.rnaml.xml) (stessi dati degli [esempi JSON](../json-export/examples/)), test: [`RnamlExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterTest.java), [`RnamlExporterWellFormednessTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterWellFormednessTest.java); punti aperti storici in [`../open-questions.md`](../open-questions.md) |
 
 Formato di riferimento: RNAML (Waugh et al. 2002, *RNA* 8:707-717). Se questo documento e i fac-simile divergono, prevale questo documento.
 
-Questa versione (0.2.0) sostituisce integralmente la proposta 0.1.0 (Task 15): da allora è stato trovato il PDF col **DTD reale**, trascritto per intero in appendice (§10). Non ci sono più ipotesi non verificate sui nomi degli elementi o sul loro annidamento — solo, in pochi punti dichiarati, piccole deroghe pragmatiche al *tipo* dichiarato di un elemento (§4), dato che il DTD stesso non vincola oltre CDATA/PCDATA e non c'è comunque un validatore DTD a disposizione (§8).
+La versione 0.2.0 ha sostituito integralmente la proposta 0.1.0 (Task 15): da allora è stato trovato il PDF col **DTD reale**, trascritto per intero in appendice (§10). Non ci sono più ipotesi non verificate sui nomi degli elementi o sul loro annidamento. La versione 0.3.0 (Task #39) cambia solo la costruzione della numerazione della molecola (§4): un solo `numbering-system` con una `numbering-table` di soli interi 1…N, e nessuna deroga al *tipo* dichiarato dal DTD. Non c'è comunque un validatore DTD a disposizione (§8).
 
 ---
 
@@ -28,8 +28,18 @@ Questa versione (0.2.0) sostituisce integralmente la proposta 0.1.0 (Task 15): d
 | `analysis`/`database-entry` senza attributo `id` | Entrambi richiedono un **attributo `id` (XML `ID`) obbligatorio**: assegnato (`an1`, `db1`) e collegato dalla `molecule` tramite `analysis-ids`/`database-ids` (M10) |
 | `executionDate` nel `comment` di `analysis` | **Slot nativo confermato**: `analysis/date/(day,month,year)`, interi separati — non una stringa ISO-8601 libera. `executionDate` viene parsato |
 | `bond-orientation` ipotizzato `cis`/`trans` | **`c`/`t`**, confermato: il DTD lo dichiara `CDATA` (stringa libera, non enumerazione), e il writer reale di RNAView usa proprio `c`/`t` |
-| ID numerici (`id="1"`) | Tutti gli ID generati sono **Name XML validi** (`mol1`, `num1`, `num2`, `model1`, `an1`, `db1`): un `ID` XML non può iniziare con una cifra |
+| ID numerici (`id="1"`) | Tutti gli ID generati sono **Name XML validi** (`mol1`, `num1`, `num2` (solo nella 0.2.0, vedi §0.1), `model1`, `an1`, `db1`): un `ID` XML non può iniziare con una cifra |
 | `interChain`/collocazione in `interactions` | **Non applicabile**: il concetto è stato rimosso dal modello Java a monte (Task 16); con una sola `molecule` per documento non c'è comunque una seconda molecola verso cui essere "inter-catena" |
+
+### 0.1 Cosa cambia dalla 0.2.0 alla 0.3.0 (Task #39)
+
+| Punto 0.2.0 | Ora (0.3.0) |
+|---|---|
+| Due `numbering-system`: `num1` con `numbering-range` 1…L, `num2` con la `numbering-table`, entrambi `used-in-file="false"` | **Un solo `numbering-system` `num1`, `used-in-file="true"`**, con **una `numbering-table length="N"` di soli interi `1 2 … N`** (alternativa 3, approvata dai relatori). Nessun `numbering-range` |
+| `?` nella `numbering-table` per le posizioni non note, con deroga al tipo «space delimited integers» | **Nessun `?` e nessuna deroga**: la tabella ha solo interi, come dichiara il DTD |
+| Numero d'autore (`authSeqId`) nella `numbering-table` | **Non più scritto in RNAML**: resta solo nel JSON. La tabella porta la posizione di riferimento: con un riferimento mmCIF/PDB, la posizione nella sequenza completa (`_entity_poly_seq`, con i residui non modellati inclusi); senza riferimento, la posizione ordinale del modello, quella già usata da BPSEQ e JSON |
+| Dipendenza da Q1 (`authSeqId` di FR3D, Barnaba e RNApolis = posizione+1, finiva nella tabella) | **Eliminata** per l'RNAML: il numero d'autore non è più nel file |
+| — | La variante «`?` per le posizioni non modellate» **non è adottata**: è in attesa di conferma del relatore Federico. Se verrà adottata, si applica in un solo punto di `RnamlExporter` (`numberingTableTokens`) |
 
 ---
 
@@ -56,7 +66,7 @@ Abbiamo il testo del DTD ma non un validatore DTD configurato nella pipeline Jav
 | M1 | Un documento = un'analisi di un tool su una struttura; **una sola `molecule` per documento** (non più una per catena) | coerente con la promozione di `authAsymId` a `structure` nel JSON (Task 17); semplifica, nessun campione reale è multi-catena |
 | M2 | Un valore non riportato **non si scrive** (nessun elemento, nessun attributo); niente segnaposto | XML non ha `null`; convenzione **diversa da quella JSON**, di proposito (§3) |
 | M3 | **Nessun meccanismo di estensione**: solo gli slot nativi del DTD reale vengono popolati | decisione dei relatori (§0); i campi senza slot nativo restano solo nel JSON (§6) |
-| M4 | **Molecola a lunghezza piena**, posizioni = ordinali del modello (le stesse del JSON e del BPSEQ); posizioni non note marcate `N` in `seq-data` e `?` in `numbering-table` | confermata dai relatori; unica costruzione uguale per tutti i tool e coerente col JSON; costo dichiarato in §4 |
+| M4 | **Molecola a lunghezza piena**, posizioni = posizione di riferimento 1…N (con un riferimento, la posizione in `_entity_poly_seq`; senza, l'ordinale del modello: le stesse del JSON e del BPSEQ); posizioni non note marcate `N` in `seq-data`; `numbering-table` con i soli interi 1…N, senza `?` | confermata dai relatori (alternativa 3 per la numerazione, 0.3.0); unica costruzione uguale per tutti i tool e coerente col JSON; costo dichiarato in §4 |
 | M5 | `base-id-5p`/`base-id-3p` = residuo con posizione minore/maggiore; le edge seguono il proprio residuo | i nomi `5p`/`3p` affermano una polarità che il modello non garantisce; il DTD non impone quale sia 5p (§5.3) |
 | M6 | `normalizedFamily` **non viene scritta**: si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo per la famiglia Leontis-Westhof già nominata; verificato: 0 eccezioni su 4.103 coppie reali (§5.3) |
 | M7 | `strandOrientation` **è** uno slot nativo (`<strand-orientation>`), scritta come elemento reale quando riportata | confermato dal DTD reale (non più un'ipotesi, §0) |
@@ -74,7 +84,7 @@ Nel JSON (Task 14/17) le chiavi sono sempre presenti e un valore assente è `nul
 2. In XML l'idioma per un dato opzionale assente è **non scrivere l'elemento**; è ciò che un lettore RNAML si aspetta, ed è ciò che il DTD reale rende possibile ovunque (quasi tutti gli elementi di `base-pair`/`base-stack`/`analysis` sono opzionali, `?` o `*`).
 3. La policy "nessun dato inventato" è rispettata allo stesso modo: **assente = il tool non lo riporta**. Nessun segnaposto (`?`, `!`, `n/a`, `--`, `0`) viene mai scritto per rappresentare un valore mancante.
 
-**Le due uniche eccezioni ai segnaposto**, imposte dal formato e non scelte, sono descritte nel §4: `N` in `seq-data` e `?` in `numbering-table`, per le posizioni della molecola che il modello non conosce.
+**L'unica eccezione ai segnaposto**, imposta dal formato e non scelta, è descritta nel §4: `N` in `seq-data`, per le posizioni della molecola che il modello non conosce. (La 0.2.0 ne aveva una seconda, `?` in `numbering-table`: dalla 0.3.0 non esiste più.)
 
 ---
 
@@ -85,17 +95,17 @@ Nel JSON (Task 14/17) le chiavi sono sempre presenti e un valore assente è `nul
 **La regola, confermata dai relatori.**
 
 1. **Lunghezza** `L` = lunghezza di `structure.sequence` se il tool la riporta, altrimenti la massima posizione referenziata da un'interazione (`residueByPosition.lastKey() + 1`). È la stessa regola che `BpseqExporter` usa per la sua sequenza.
-2. **Posizioni**: la posizione RNAML è la `position` del modello (1-based, la stessa del JSON e del BPSEQ), **senza rinumerare**. `numbering-range` va da 1 a `L`.
-3. **Due `<numbering-system>` separati, non uno** — correzione rispetto alla proposta 0.1.0 (§1.2): il DTD vincola il contenuto di un singolo `numbering-system` a **o** `numbering-range*` **o** `numbering-table`, mai entrambi. Il primo porta `numbering-range` (l'estensione 1..`L`); il secondo porta `numbering-table` (il numero di residuo per posizione). Nessuno dei due dichiara `used-in-file="true"`: la numerazione usata ovunque nel documento (`base-id/position`) è l'ordinale di default 1..`L` che il DTD assume quando nessun `numbering-system` lo rivendica.
-4. **`numbering-table`**: `authSeqId` per ogni posizione presente in `residueByPosition`, **`?`** per le altre. **Deroga dichiarata**: il DTD descrive il tipo come "space delimited integers", e `?` non è un intero. È una scelta pragmatica, non un errore: il DTD vincola comunque solo `(#PCDATA)` (CDATA), quindi non c'è nulla che la rifiuti formalmente, e non esiste un'alternativa che eviti sia il segnaposto sia l'invenzione di un numero. I token restano separati da spazi/a-capo in gruppi di 10 per leggibilità: è sicuro perché la tokenizzazione per spazi bianchi non cambia il valore (nessun accoppiamento di significato fra una riga e la successiva).
+2. **Posizioni**: la posizione RNAML è la `position` del modello (1-based, la stessa del JSON e del BPSEQ), **senza rinumerare**. Con un riferimento mmCIF/PDB (`RnaUnifier.processLocal` e i metodi collegati) quella posizione è già la posizione nella sequenza completa del riferimento (`_entity_poly_seq`, con i residui non modellati inclusi); senza riferimento è l'ordinale del modello.
+3. **Un solo `<numbering-system>`** (alternativa 3, approvata dai relatori; nella 0.2.0 erano due): `id="num1"`, con dentro una sola `numbering-table length="N"`. Il DTD vincola il contenuto di un `numbering-system` a **o** `numbering-range*` **o** `numbering-table`, mai entrambi: si usa la tabella e nessun `numbering-range`. Dichiara **`used-in-file="true"`**: i `base-id/position` del documento (in `seq-annotation` e in `structure`) usano esattamente questa numerazione.
+4. **`numbering-table`**: i soli interi `1 2 … N`, separati da spazi e a capo ogni 10 token per leggibilità (sicuro perché la tokenizzazione per spazi bianchi non cambia il valore). **Nessun `?` e nessun numero d'autore**: il tipo dichiarato dal DTD («space delimited integers») è rispettato per intero, senza deroghe. Il numero d'autore (`authSeqId`) non si scrive in RNAML, resta solo nel JSON. **La variante con `?` per le posizioni non modellate non è adottata**: è in attesa di conferma del relatore Federico; se verrà adottata, andrà applicata in un solo punto, `RnamlExporter.numberingTableTokens`.
 5. **`seq-data`**: la `structure.sequence` del tool se c'è, verbatim, **senza interruzioni di riga o spazi aggiunti** (a differenza di `numbering-table`, qui *ogni* carattere di `#PCDATA` è dato: uno spazio o un a-capo cosmetico corromperebbe la sequenza per un lettore che non sappia impliciamente di doverli rimuovere — un difetto reale della proposta 0.1.0, corretto qui). Altrimenti, per ogni posizione, la lettera di `residueName` se è esattamente `A`/`C`/`G`/`U`, altrimenti **`N`** (residuo non standard o posizione non referenziata da alcuna interazione). **`N` non è un'invenzione**: il DTD elenca esplicitamente i codici IUPAC ammessi in `seq-data`, e `N` vi compare come "`G|A|U|C`" — cioè "base non specificata", esattamente la semantica che serve qui. (La proposta 0.1.0 portava comunque questo stesso caso con un flag `"sequenceReported":false` nel `comment`, ora impossibile per M3; non serve più: `N` da solo è già un valore IUPAC legittimo, non un segnaposto fuori vocabolario.)
 6. **`modification`**: per ogni residuo con `residueName` diverso da `A`/`C`/`G`/`U` (confronto esatto, maiuscole incluse), un `<seq-annotation><modification>` con `base-id/position` e `modified-type` = `residueName` verbatim. Invariata rispetto alla 0.1.0.
 
 **Verificato sui 54 file reali** (stesse cifre della proposta 0.1.0, dato che derivano dagli stessi parser/enricher, non dal mapping XML): la lettera di `seq-data` coincide con `residueName` per tutti i residui standard (0 conflitti); i residui non standard dei campioni (bpnet `A23`, FR3D `A23`, RNAView `a`, x3dna `GTP`) ricevono tutti lettera `N` dove la sequenza del tool esiste, coerentemente con la regola.
 
-**Il costo, misurato** (invariato: dipende dai dati, non dal formato di export). Le posizioni che nessuna interazione tocca ricevono `N`/`?`. Nei documenti completi sono poche (mc-annotate 1YMO_A: 3 su 47; x3dna: 0 su tutti i campioni), ma con file molto sparsi diventano molte: il file Barnaba di solo stacking di `3J6B` referenzia 866 residui su 2.712, quindi 1.846 `?` nella `numbering-table`.
+**Il costo, misurato** (nella 0.2.0; dipende dai dati, non dal formato di export). Le posizioni che nessuna interazione tocca ricevono `N` in `seq-data` quando il tool non riporta la sequenza; nella 0.2.0 ricevevano anche `?` in `numbering-table`, ora no: la tabella è sempre 1…N, qualunque cosa referenzino le interazioni. Nei documenti completi sono poche (mc-annotate 1YMO_A: 3 su 47; x3dna: 0 su tutti i campioni).
 
-**Dipendenza da Q1 del JSON** (ancora aperta, non toccata da questo task). Per FR3D, Barnaba e RNApolis `authSeqId` è oggi il fallback posizione+1, e finirebbe in `numbering-table`. Il difetto è più visibile qui perché lo slot è nativo e confermato.
+**Dipendenza da Q1 del JSON** (eliminata dalla 0.3.0). Nella 0.2.0, per FR3D, Barnaba e RNApolis `authSeqId` era il fallback posizione+1 e finiva in `numbering-table`. Ora il numero d'autore non è più scritto in RNAML, quindi Q1 non incide più su questo formato (incide ancora sul JSON).
 
 **Limite dichiarato: multi-catena.** Nessuno dei 54 campioni è multi-catena. Con una sola `molecule` per documento (M1), un documento multi-catena richiederebbe una revisione di questa intera sezione (più catene nella stessa molecola, o più molecole collegate da `<interactions>`): non implementato, perché non necessario oggi e perché il modello Java stesso promuove un solo `authAsymId` per documento dal Task 17.
 
@@ -117,10 +127,10 @@ Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/jso
 | `ResidueId.pdbId` | `database-entry` (`<database>PDB</database>`, `<entry>{valore}</entry>`) | solo se non `null`; valore verbatim (FR3D dà `"1YMO_A"`, non un vero PDB ID — R9, ancora aperto) |
 | `ResidueId.modelId` | attributo `model/@id` (valore fisso `"model1"`, un solo `model`) | sempre `1` nel modello; qui è la presenza di un solo `<model>`, non un numero scritto in chiaro |
 | `ResidueId.authAsymId` | **non scritta** | nessuno slot nativo per la lettera di catena (il writer reale di RNAView non la scrive neppure lui); niente più `comment` (M3). Resta solo nel JSON (`structure.authAsymId`) |
-| `ResidueId.authSeqId` | `molecule/sequence/numbering-system[2]/numbering-table` | slot nativo confermato. `?` per posizioni non note. Fallback F/P/B: Q1, ancora aperta |
+| `ResidueId.authSeqId` | **non scritto in RNAML** | solo JSON (`residues[].authSeqId`). La `numbering-table` (`molecule/sequence/numbering-system/numbering-table`) contiene invece la posizione 1…N (§4): dalla 0.3.0 non c'è più il numero d'autore e non c'è mai un `?` |
 | `ResidueId.insertionCode` | **non scritta** | nessuno slot nativo appropriato (il `<base>/<insertion>` del DTD è per codici di inserzione in strutture 3D con coordinate, fuori scopo qui, §5.6); niente più `comment` (M3). Resta solo nel JSON. Raro (solo bpnet, sempre `"?"`) |
 | `ResidueId.residueName` | lettera in `seq-data`; se non standard anche `seq-annotation/modification/modified-type` | vedi §4 |
-| posizione interna (`Pair.pos + 1`, JSON `position`) | `base-id/position` | uguale al JSON/BPSEQ (M4) |
+| posizione interna (`Pair.pos + 1`, JSON `position`) | `base-id/position` | uguale al JSON/BPSEQ (M4); è anche il valore della `numbering-table` alla stessa posizione |
 
 ### 5.2 Provenienza (`EnrichedRNASecondaryStructure.getProvenance()`, unica per documento dal Task 17)
 
@@ -175,6 +185,7 @@ Conseguenza diretta di M3 (nessun meccanismo di estensione): questi campi del mo
 | `insertionCode` | lo slot apparentemente più vicino (`base/insertion`) appartiene alla sezione di struttura 3D con coordinate, fuori scopo qui (§5.6) |
 | `headerInfo` (mappa verbatim) | nessuno slot per una mappa chiave-valore arbitraria |
 | `confirmedByTool`, `derivedFromPairs`, e le triple stesse | **esclusione decisa dai relatori** (M9), non solo mancanza di slot |
+| `authSeqId` | non è mancanza di slot: lo slot `numbering-table` esiste, ma la scelta dei relatori (alternativa 3, 0.3.0) è scriverci la posizione 1…N e non il numero d'autore (§4) |
 
 `originalLabel` non compare più in questa tabella: non è un campo "solo JSON", è stato **rimosso del tutto** dal modello (Task #19, decisione del relatore 07/10/2026) — non esiste più nemmeno nel JSON.
 
@@ -187,9 +198,9 @@ Stessi dati degli esempi JSON (Task 17), così i due formati si confrontano a fi
 | Fac-simile | Cosa mostra |
 |---|---|
 | [`1YMO_A.mcannotate.example.rnaml.xml`](examples/1YMO_A.mcannotate.example.rnaml.xml) | sequenza riportata dal tool (`seq-data` piena); coppie con `strand-orientation` nativo valorizzato; `base-stack` per ogni stacking di mc-annotate; nessun `database-entry` (mc-annotate non riporta il PDB ID) |
-| [`1YMO_A.x3dna.example.rnaml.xml`](examples/1YMO_A.x3dna.example.rnaml.xml) | sequenza non riportata (`seq-data` ricostruita, con `N` dove non nota); `numbering-table` con alcuni `?`; `database-entry` con `1YMO`; nessuno stacking; nessuna `strand-orientation` (x3dna non la riporta) |
+| [`1YMO_A.x3dna.example.rnaml.xml`](examples/1YMO_A.x3dna.example.rnaml.xml) | sequenza non riportata (`seq-data` ricostruita, con `N` dove non nota); `numbering-table` 1…N; `database-entry` con `1YMO`; nessuno stacking; nessuna `strand-orientation` (x3dna non la riporta) |
 
-Entrambi generati con l'exporter vero (non a mano), con uno script temporaneo non versionato poi eliminato (stessa convenzione del Task 17).
+Entrambi generati con l'exporter vero (non a mano), con uno script temporaneo non versionato poi eliminato (stessa convenzione del Task 17). Rigenerati con la 0.3.0 il 2026-11-30, con gli stessi input (mc-annotate `1YMO_A.txt`, x3dna `1YMO_A.json`): cambiano la sezione `sequence`, con un solo `numbering-system`, e la data di esecuzione.
 
 Come leggerli accanto al JSON — la stessa coppia (1,25) dell'esempio x3dna:
 
@@ -220,7 +231,12 @@ A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal re
 | `molecule` collegata via `analysis-ids`/`database-ids` | `RnamlExporterTest#moleculeLinksAnalysisAndDatabaseEntry` | passa |
 | Nessun `pdbId` → nessun `database-entry`, nessun attributo `database-ids` | `RnamlExporterTest#noDatabaseEntryWhenPdbIdAbsent` | passa |
 | Residuo non standard → `<modification>`; `seq-data` con fallback `N` | `RnamlExporterTest#modificationAndSeqDataFallback` | passa |
-| Posizione non referenziata → `?` in `numbering-table`, `N` in `seq-data` | `RnamlExporterTest#gapPositionBecomesQuestionMarkAndN` | passa |
+| Posizione non referenziata → ordinale in `numbering-table`, `N` in `seq-data` | `RnamlExporterTest#gapPositionGetsItsOrdinalAndN` | passa |
+| `authSeqId` nullo → la tabella non cambia (1…N, senza `?`), mai la stringa «null» | `RnamlExporterTest#nullAuthSeqIdDoesNotAppearInNumberingTable` | passa |
+| Un solo `numbering-system` (`num1`, `used-in-file="true"`), nessun `numbering-range` | `RnamlExporterTest#oneNumberingSystemAndNoRange` | passa |
+| `numbering-table` = 1…N, con N = lunghezza di `seq-data`, per ciascuno dei sette tool, senza `?` | `RnamlExporterTest#numberingTableIsOneToNForEveryTool` | passa |
+| Con un riferimento (4PLX catena B): tabella 1…76, `seq-data` di 76 lettere, nessun `base-id` nelle posizioni non modellate 56-58; senza riferimento: 1…73 | `RnamlExporterTest#numberingTableWithAndWithoutReference` | passa |
+| Il documento resta ben formato e con DOCTYPE | `RnamlExporterTest#documentKeepsDoctypeAndIsWellFormed` | passa |
 | XML ben formato per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `RnamlExporterWellFormednessTest` (parametrizzato) | **54/54 ben formati** |
 
 **Non verificato** (invariato dalla 0.1.0, §1.3): la validità contro il DTD. Abbiamo il testo del DTD ma nessun validatore DTD configurato in questo progetto; la conformità è garantita per costruzione nel codice, non da una validazione a parte. Nessun campione multi-catena.
@@ -244,8 +260,9 @@ La maggior parte dei punti aperti della proposta 0.1.0 è stata chiusa da questo
 | **R7** — provenienza per-documento; `executionDate` | **Chiuso**: la provenienza è già unica per documento nel modello (Task 17); `executionDate` ha uno slot nativo confermato (`analysis/date`) |
 | **R8** — multi-catena | **Non affrontato** (invariato): con una sola `molecule` per documento (M1), un caso multi-catena richiederebbe rivedere l'intera costruzione della molecola; nessun campione reale lo esercita |
 | **R9** — `pdbId` di FR3D non è un vero PDB ID | **Ancora aperto, invariato**: tenuto verbatim, come nel JSON |
+| **R10** — variante «`?` per le posizioni non modellate» nella `numbering-table` | **Aperto, non implementato**: in attesa di conferma del relatore Federico. Adottata l'alternativa 3 (soli interi 1…N, senza `?`). Un'eventuale modifica va fatta in un solo punto, `RnamlExporter.numberingTableTokens` |
 
-Più i punti del design JSON non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis — il più importante, incide anche qui su `numbering-table`), **Q4** (duplicazione `header`/formato `pdbId`, non applicabile qui dato che `header` non si esporta in RNAML), **Q5** (confermato).
+Più i punti del design JSON non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis — il più importante per il JSON; dalla 0.3.0 non incide più sull'RNAML, che non scrive il numero d'autore), **Q4** (duplicazione `header`/formato `pdbId`, non applicabile qui dato che `header` non si esporta in RNAML), **Q5** (confermato).
 
 ---
 
