@@ -295,8 +295,8 @@ class RnamlExporterTest {
     }
 
     @Test
-    @DisplayName("a position referenced by no interaction gets '?' in numbering-table and 'N' in seq-data")
-    void gapPositionBecomesQuestionMarkAndN() throws Exception {
+    @DisplayName("a position referenced by no interaction gets its ordinal in numbering-table and 'N' in seq-data")
+    void gapPositionGetsItsOrdinalAndN() throws Exception {
         ResidueId a = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(1).setResidueName("G").build();
         ResidueId b = new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(2).setResidueName("C").build();
         // Positions 0,1 (1-based 1,2) are paired; position 2 (1-based 3) is skipped entirely;
@@ -315,14 +315,16 @@ class RnamlExporterTest {
         EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.BARNABA, "2026-01-01T00:00:00Z");
 
         Document doc = parse(exporter.export(enriched));
-        assertEquals("1 2 ? 4 5", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
+        // task #39 (alternative 3): the table holds the positions 1..5, also for the gap at 3; it used to hold the
+        // author numbers with "?" for the gap ("1 2 ? 4 5")
+        assertEquals("1 2 3 4 5", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
         assertEquals("GCNAU", text(doc, "//seq-data"));
         assertEquals("5", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
     }
 
     @Test
-    @DisplayName("a residue with a null authSeqId gets '?' in numbering-table, never the string 'null'")
-    void nullAuthSeqIdBecomesQuestionMark() throws Exception {
+    @DisplayName("a residue with a null authSeqId does not change numbering-table (1..N, no '?'), and the string 'null' is never written")
+    void nullAuthSeqIdDoesNotAppearInNumberingTable() throws Exception {
         // Built by hand: RnaModelEnricher always fills authSeqId (fallback pos + 1), so it can
         // never produce this input.
         ResidueId a = new ResidueId.Builder().setAuthAsymId("A").setResidueName("G").build();
@@ -349,7 +351,11 @@ class RnamlExporterTest {
 
         String xml = exporter.export(enriched);
         Document doc = parse(xml);
-        assertEquals("? 2", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
+        // task #39: the author number is not in the table any more, so a missing one changes nothing: "1 2"
+        // (it used to be "? 2")
+        String table = text(doc, "//numbering-table").trim().replaceAll("\\s+", " ");
+        assertEquals("1 2", table);
+        assertFalse(table.contains("?"), "no '?' in the numbering-table");
         assertEquals("2", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
         assertFalse(xml.contains("null"), "the string 'null' must never be written");
     }
@@ -362,5 +368,132 @@ class RnamlExporterTest {
     private NodeList nodes(Document doc, String relativeXpath, Node context) throws Exception {
         XPath xp = XPathFactory.newInstance().newXPath();
         return (NodeList) xp.evaluate(relativeXpath, context, XPathConstants.NODESET);
+    }
+
+    // -------------------------------------------------------------------------
+    // task #39: one numbering-system, with the positions 1..N (alternative 3)
+    // -------------------------------------------------------------------------
+
+    private static String expectedTable(int length) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= length; i++) {
+            if (i > 1) sb.append(' ');
+            sb.append(i);
+        }
+        return sb.toString();
+    }
+
+    private static String normalised(String tableText) {
+        return tableText.trim().replaceAll("\\s+", " ");
+    }
+
+    @Test
+    @DisplayName("task #39: exactly one numbering-system (num1, used-in-file true) and no numbering-range")
+    void oneNumberingSystemAndNoRange() throws Exception {
+        Document doc = parse(exporter.export(threeResidueStructure()));
+
+        assertEquals(1, doc.getElementsByTagName("numbering-system").getLength());
+        org.w3c.dom.Element system = (org.w3c.dom.Element) doc.getElementsByTagName("numbering-system").item(0);
+        assertEquals("num1", system.getAttribute("id"));
+        // the base-id of the document use exactly this numbering
+        assertEquals("true", system.getAttribute("used-in-file"));
+        assertEquals(0, doc.getElementsByTagName("numbering-range").getLength());
+        assertEquals(1, doc.getElementsByTagName("numbering-table").getLength());
+        assertEquals(1, nodes(doc, "//numbering-system/numbering-table").getLength());
+        // the table has the three positions of the structure (length 3 = A, B, C)
+        assertEquals("3", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
+        assertEquals("1 2 3", normalised(text(doc, "//numbering-table")));
+    }
+
+    /** A real output for each of the seven tools: tool and file under src/test/resources. */
+    private static final String[][] REAL_FILES = {
+        { "BARNABA", "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out" },
+        { "BPNET", "rna-output/bpnet/1YMO_A.1YMO_A.out" },
+        { "FR3D", "rna-output/fr3d/1YMO_A_A_basepair.json" },
+        { "MCANNOTATE", "rna-output/mc-annotate/txt/1YMO_A.txt" },
+        { "RNAPOLIS", "rna-output/rnapolis/1YMO_A.3db" },
+        { "RNAVIEW", "rna-output/rnaview/1YMO_A.pdb.out" },
+        { "X3DNA", "rna-output/x3dna-dssr/1YMO_A_dssr.json" },
+    };
+
+    @Test
+    @DisplayName("task #39: for each of the seven tools the numbering-table is 1..N, N = length of seq-data, with no '?'")
+    void numberingTableIsOneToNForEveryTool() throws Exception {
+        for (String[] entry : REAL_FILES) {
+            ToolType tool = ToolType.valueOf(entry[0]);
+            ExtendedRNASecondaryStructure structure;
+            try (java.io.InputStream is = getClass().getClassLoader().getResourceAsStream(entry[1])) {
+                assertNotNull(is, "Resource not found: " + entry[1]);
+                structure = it.unicam.cs.bdslab.rna2dunifier.parser.ParserFactory.getParser(tool).parse(is);
+            }
+            Document doc = parse(exporter.export(RnaModelEnricher.enrich(structure, tool, "2026-01-01T00:00:00Z")));
+
+            int seqLength = text(doc, "//seq-data").length();
+            assertTrue(seqLength > 0, entry[0]);
+            org.w3c.dom.Element table = (org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0);
+            assertEquals(String.valueOf(seqLength), table.getAttribute("length"), entry[0]);
+            // the expected string is generated here, not read back from the exporter
+            assertEquals(expectedTable(seqLength), normalised(text(doc, "//numbering-table")), entry[0]);
+            assertFalse(text(doc, "//numbering-table").contains("?"), entry[0] + ": no '?' in the table");
+            assertEquals(1, doc.getElementsByTagName("numbering-system").getLength(), entry[0]);
+            assertEquals(0, doc.getElementsByTagName("numbering-range").getLength(), entry[0]);
+        }
+    }
+
+    @Test
+    @DisplayName("task #39: with a reference the table is 1..76 and seq-data has 76 letters, with no base-id at the unmodelled 56-58; without it 1..73")
+    void numberingTableWithAndWithoutReference() throws Exception {
+        it.unicam.cs.bdslab.rna2dunifier.RnaUnifier unifier = new it.unicam.cs.bdslab.rna2dunifier.RnaUnifier();
+        java.io.File tool = resourceFile("rna-output/bpnet/4PLX_B.4PLX_B.out");
+        java.io.File reference = resourceFile("mmcif/4PLX.cif");
+
+        // With the reference of 4PLX chain B: 76 positions (script on the downloaded 4PLX.cif: _entity_poly_seq has 76
+        // rows for entity 1), of which 56, 57 and 58 have no coordinates.
+        String withReference = unifier.processLocal(
+            tool,
+            ToolType.BPNET,
+            it.unicam.cs.bdslab.rna2dunifier.OutputFormat.RNAML,
+            reference,
+            "B"
+        );
+        Document doc = parse(withReference);
+        assertEquals("76", ((org.w3c.dom.Element) doc.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
+        assertEquals(expectedTable(76), normalised(text(doc, "//numbering-table")));
+        assertEquals(76, text(doc, "//seq-data").length());
+        assertEquals(1, doc.getElementsByTagName("numbering-system").getLength());
+        assertFalse(text(doc, "//numbering-table").contains("?"));
+        NodeList positions = nodes(doc, "//base-id/position");
+        assertTrue(positions.getLength() > 0);
+        for (int i = 0; i < positions.getLength(); i++) {
+            int position = Integer.parseInt(positions.item(i).getTextContent().trim());
+            assertTrue(position >= 1 && position <= 76, "position " + position);
+            assertFalse(position >= 56 && position <= 58, "base-id at the unmodelled position " + position);
+        }
+
+        // Without a reference: the 73 residues of the bpnet file (raw file: the residue lines have the serial
+        // numbers 1..73), numbered by their ordinal.
+        String withoutReference = unifier.process(
+            tool,
+            ToolType.BPNET,
+            it.unicam.cs.bdslab.rna2dunifier.OutputFormat.RNAML
+        );
+        Document plain = parse(withoutReference);
+        assertEquals("73", ((org.w3c.dom.Element) plain.getElementsByTagName("numbering-table").item(0)).getAttribute("length"));
+        assertEquals(expectedTable(73), normalised(text(plain, "//numbering-table")));
+        assertEquals(73, text(plain, "//seq-data").length());
+    }
+
+    @Test
+    @DisplayName("task #39: the document stays well-formed and keeps its DOCTYPE")
+    void documentKeepsDoctypeAndIsWellFormed() throws Exception {
+        String xml = exporter.export(threeResidueStructure());
+        assertTrue(xml.contains("<!DOCTYPE rnaml SYSTEM \"rnaml.dtd\">"));
+        assertNotNull(parse(xml));
+    }
+
+    private java.io.File resourceFile(String path) throws Exception {
+        java.net.URL url = getClass().getClassLoader().getResource(path);
+        assertNotNull(url, "Resource not found: " + path);
+        return new java.io.File(url.toURI());
     }
 }

@@ -56,6 +56,15 @@ import org.w3c.dom.Element;
  * excluded entirely (relator decision), so {@link EnrichedRNASecondaryStructure#getBaseTripleInteractions()}
  * is not read by this class at all.
  *
+ * <p>Numbering (approved alternative 3): the {@code <seq-data>} has the full length N, and a single
+ * {@code <numbering-system>} holds one {@code <numbering-table length="N">} with the integers
+ * {@code 1 2 ... N}: the position of each residue in the numbering of the document. With a reference
+ * ({@code RnaUnifier.processLocal} and the related methods) that position is the one in the full reference sequence
+ * ({@code _entity_poly_seq}, with the residues without coordinates included); without a reference it is the
+ * ordinal position of the model, the same one used by the BPSEQ and JSON exports. The table has only integers, as the
+ * DTD requires: no {@code ?} is ever written there. The author residue number ({@code authSeqId}) is not written
+ * in RNAML at all, it is JSON-only.
+ *
  * @author Leonardo Castignani
  * @see EnrichedRNASecondaryStructure
  * @see JsonExporter
@@ -128,35 +137,19 @@ public class RnamlExporter {
 
         Element sequence = doc.createElement("sequence");
 
-        // Two separate <numbering-system> elements (DTD: sequence allows numbering-system*, but
-        // a single numbering-system's content is EITHER numbering-range* OR numbering-table, not
-        // both): one for the molecule's overall extent, one for the tool-reported residue
-        // numbers. Neither claims used-in-file="true": the numbering actually used throughout
-        // this document is the default 1..length ordinal ("position"), per the DTD's own stated
-        // default semantics for numbering-system.
-        Element rangeSystem = doc.createElement("numbering-system");
-        rangeSystem.setAttribute("id", "num1");
-        rangeSystem.setAttribute("used-in-file", "false");
-        Element range = doc.createElement("numbering-range");
-        range.appendChild(textElement(doc, "start", "1"));
-        range.appendChild(textElement(doc, "end", String.valueOf(length)));
-        rangeSystem.appendChild(range);
-        sequence.appendChild(rangeSystem);
-
-        Element tableSystem = doc.createElement("numbering-system");
-        tableSystem.setAttribute("id", "num2");
-        tableSystem.setAttribute("used-in-file", "false");
+        // Alternative 3, approved by the supervisors: one numbering-system with one numbering-table that
+        // holds 1..length. used-in-file="true" because the base-id of this document (in seq-annotation and in
+        // structure) are exactly these numbers, the position of the residue plus one.
+        Element system = doc.createElement("numbering-system");
+        system.setAttribute("id", "num1");
+        system.setAttribute("used-in-file", "true");
         Element table = doc.createElement("numbering-table");
         table.setAttribute("length", String.valueOf(length));
-        // Deviation from the DTD's declared type ("space delimited integers"): positions the
-        // tool does not report a residue number for are written as "?", not a token-shaped
-        // value we would otherwise have to invent. The DTD only declares numbering-table as
-        // CDATA (#PCDATA), so nothing validates the token type anyway — see the mapping spec,
-        // §4, for the full rationale. Wrapping every 10 tokens is purely cosmetic and safe here,
-        // since whitespace is only ever a token separator for this element (unlike seq-data).
-        table.appendChild(doc.createTextNode(wrapTokens(numberingTableTokens(byPosition, length), 10)));
-        tableSystem.appendChild(table);
-        sequence.appendChild(tableSystem);
+        // Wrapping every 10 tokens is purely cosmetic and safe here, since whitespace is only ever a token
+        // separator for this element (unlike seq-data).
+        table.appendChild(doc.createTextNode(wrapTokens(numberingTableTokens(length), 10)));
+        system.appendChild(table);
+        sequence.appendChild(system);
 
         Element seqData = doc.createElement("seq-data");
         // No cosmetic whitespace here (unlike numbering-table above): every character of
@@ -173,18 +166,19 @@ public class RnamlExporter {
         return sequence;
     }
 
-    /** One token per 1-based position 1..length: the tool-reported authSeqId, or "?" if unknown. */
-    private String numberingTableTokens(SortedMap<Integer, ResidueId> byPosition, int length) {
+    /**
+     * The tokens of the numbering-table: the integers 1..length, separated by a space.
+     *
+     * <p>This is the alternative 3 approved by the supervisors: the table holds only the position of the residue,
+     * never the author number and never a {@code ?}. The variant that writes {@code ?} for the positions without
+     * coordinates is waiting for confirmation and is not implemented; if it is adopted, this is the only place to
+     * change.
+     */
+    private String numberingTableTokens(int length) {
         StringBuilder sb = new StringBuilder();
         for (int position = 1; position <= length; position++) {
             if (position > 1) sb.append(' ');
-            ResidueId residue = byPosition.get(position - 1);
-            Integer authSeqId = residue != null ? residue.getAuthSeqId() : null;
-            if (authSeqId == null) {
-                sb.append('?');
-            } else {
-                sb.append(authSeqId);
-            }
+            sb.append(position);
         }
         return sb.toString();
     }
