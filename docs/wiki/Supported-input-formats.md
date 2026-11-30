@@ -11,13 +11,13 @@ Barnaba produces two output files per structure: a **pairing** file and a **stac
 # ./barnaba/bin/barnaba ANNOTATE --pdb /data/preprocessed/1YMO_A.pdb
 #RES1       RES2       ANNO
 # PDB 1YMO_A.pdb
-# sequence G_1_0-G_2_0-C_3_0-...
+# sequence G_1_0-G_2_0-G_3_0-C_4_0-U_5_0-G_6_0-...
 G_1_0      C_29_0      WCc
 G_2_0      C_28_0      WCc
-U_5_0      A_25_0      SHc
+G_3_0      C_27_0      WCc
 ```
  
-Each interaction line contains two residue identifiers (nucleotide + PDB number) and a Leontis–Westhof annotation in Barnaba's compact notation (e.g., `WCc` = Watson–Crick/cis).
+The `# sequence` header line lists the residues of the structure. Each interaction line contains two residue identifiers (`nucleotide_number_chain index`) and a Leontis–Westhof annotation in Barnaba's compact notation (e.g., `WCc` = Watson–Crick/cis). The `# sequence` line is also the signal used by [[Auto-Detection]].
  
 ---
  
@@ -73,12 +73,13 @@ A1-A29 : G-C Ww/Ww pairing antiparallel cis XIX
  
 ## RNApolis
  
-RNApolis output begins with a FASTA-style sequence header (`>...`) and includes a tabular listing of pairs with the keyword `seq`. The parser reconstructs the sequence from the header. It uses dot-bracket notation for base pairs.
+RNApolis output begins with a FASTA-style header (`>...`) that introduces a strand, followed by a `seq` line with the sequence and one dot-bracket line for each interaction family (`cWW`, `cWH`, ...). RNA2DUnifier reads the first strand of the file.
  
 ```
 >strand_A
 seq GGGCUGUUUUUCUCGCUGACUUUCAGCCCCAAACAAAAAAGUCAGCA
 cWW [[[[[[........((.((((((]]]]]]........)))))).)).
+cWH ......<{([..........................>})].......
 ```
  
 ---
@@ -97,7 +98,7 @@ The last field is the Saenger Classification (e.g., `XIX` = cWW in Leontis–Wes
  
 ## x3dna-DSSR
  
-x3dna-DSSR produces JSON. RNA2DUnifier identifies this format by the presence of the `"pairs"` key.
+x3dna-DSSR produces JSON. RNA2DUnifier identifies this format by the presence of the `"pairs"` key, and reads the top-level `pairs` array (the pair-only and the full DSSR JSON are both supported).
  
 ```json
 {

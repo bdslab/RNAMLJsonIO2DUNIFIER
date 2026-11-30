@@ -1,6 +1,6 @@
 # Auto-Detection of Tool Type
  
-When no `ToolType` is provided, `RnaUnifier` delegates to `ParserFactory.detectTool()`. This method peeks at the first 4 096 bytes of the stream and applies the following heuristics in priority order:
+When no `ToolType` is provided, `RnaUnifier` delegates to `ParserFactory.detectTool()`. This method peeks at the first 4 096 bytes of the stream and applies the following heuristics in priority order. The same detection is used by the methods with a reference (`process`, `processLocal`, `parse`, `parseLocal`) when the `ToolType` is omitted:
  
 | Priority | Signal | Detected tool |
 |----------|--------|---------------|
@@ -8,8 +8,8 @@ When no `ToolType` is provided, `RnaUnifier` delegates to `ParserFactory.detectT
 | 2 | Contains `Residue conformations` | `MCANNOTATE` |
 | 3 | Contains `>` **and** `seq ` | `RNAPOLIS` |
 | 4 | Contains `# sequence ` | `BARNABA` |
-| 5 | JSON with key `"annotations"` | `FR3D` |
-| 6 | JSON with key `"pairs"` | `X3DNA` |
+| 5 | JSON (content starting with `{` or `[`) with key `"annotations"` | `FR3D` |
+| 6 | JSON (content starting with `{` or `[`) with key `"pairs"` | `X3DNA` |
 | 7 | Lines with `?` separator and `W:WC`-style tokens | `BPNET` |
  
 If no signature matches, an `IllegalArgumentException` is thrown.
@@ -18,17 +18,17 @@ If no signature matches, an `IllegalArgumentException` is thrown.
  
 ## Stream Requirements
  
-The `InputStream` passed to `detectTool` (or to any auto-detecting `process` overload) **must support `mark()`/`reset()`**. A `BufferedInputStream` always satisfies this requirement.
+The `InputStream` passed directly to `ParserFactory.detectTool` **must support `mark()`/`reset()`**. A `BufferedInputStream` always satisfies this requirement.
  
 If you are passing a raw `FileInputStream`, wrap it first:
  
 ```java
 try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(myFile))) {
-    String result = unifier.process(bis, true);
+    ToolType tool = ParserFactory.detectTool(bis);
 }
 ```
  
-> **Note:** `RnaUnifier.process(File, boolean)` wraps the file internally, so you do not need to do this manually when passing a `File` object.
+> **Note:** the auto-detecting methods of `RnaUnifier` (for instance `process(File, OutputFormat)` and `process(InputStream, OutputFormat)`) wrap the input in a `BufferedInputStream` themselves, so you do not need to do this manually when you use the facade.
  
 ---
  
