@@ -35,6 +35,8 @@ import org.biojava.nbio.structure.chem.ReducedChemCompProvider;
 import org.biojava.nbio.structure.io.FileParsingParameters;
 import org.biojava.nbio.structure.io.PDBFileParser;
 import org.biojava.nbio.structure.io.cif.CifStructureConverter;
+import org.rcsb.cif.CifIO;
+import org.rcsb.cif.model.CifFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,6 +55,15 @@ import org.slf4j.LoggerFactory;
  *       for every group of {@code getSeqResGroups()}, that is {@code _entity_poly_seq.num}, with the
  *       {@link ReferenceResidue#modelled() modelled} flag ({@code Group.has3D()}).</li>
  * </ol>
+ *
+ * <p><strong>Letter of the modified residues.</strong> A residue named exactly A, C, G or U has that letter. For any
+ * other residue the letter is the one of its parent, only if the mmCIF file says it in
+ * {@code _pdbx_struct_mod_residue} ({@code parent_comp_id} exactly A, C, G or U); otherwise it is {@code N}. The row of the
+ * category is found by {@code label_asym_id} and {@code label_seq_id} (the position) when the chain has the full
+ * sequence, also for a residue without coordinates, and by {@code auth_asym_id}, {@code auth_seq_id} and insertion code
+ * for a chain without it. A PDB file has no such category: its modified residues are always {@code N}. The letter is
+ * never deduced from the name of the residue ({@code residueName} is not changed). BioJava does not give the parent
+ * when it reads offline, so the category is read with the CIF library it uses ({@link ModifiedResidueParents}).
  *
  * <p>The chain is selected by its <em>author</em> name ({@code auth_asym_id}, {@code Chain.getName()}), never by
  * {@code label_asym_id}: in 5LZA the id "A" is the 16S rRNA while the name "A" is the 23S rRNA. For an mmCIF file
@@ -119,8 +130,8 @@ public final class ChainReferenceReader {
             ChemCompProvider previous = ChemCompGroupFactory.getChemCompProvider();
             ChemCompGroupFactory.setChemCompProvider(new ReducedChemCompProvider());
             try {
-                Structure structure = parse(structureFile, mmcif);
-                return extract(structure, structureFile, authChainId, modelNumber, mmcif);
+                Parsed parsed = parse(structureFile, mmcif);
+                return extract(parsed.structure(), parsed.parents(), structureFile, authChainId, modelNumber, mmcif);
             } finally {
                 ChemCompGroupFactory.setChemCompProvider(previous);
             }
@@ -138,24 +149,35 @@ public final class ChainReferenceReader {
         throw new IllegalArgumentException("Unknown file type (expected .cif, .pdb or .ent): " + file.getName());
     }
 
-    private static Structure parse(File file, boolean mmcif) throws IOException {
+    /** The structure, and the parents of the modified residues (none for a PDB file). */
+    private record Parsed(Structure structure, ModifiedResidueParents parents) {}
+
+    private static Parsed parse(File file, boolean mmcif) throws IOException {
         FileParsingParameters params = new FileParsingParameters();
         try {
             if (mmcif) {
-                return CifStructureConverter.fromPath(file.toPath(), params);
+                // the file is read once: the same CifFile gives the structure and _pdbx_struct_mod_residue
+                CifFile cifFile = CifIO.readFromPath(file.toPath());
+                return new Parsed(CifStructureConverter.fromCifFile(cifFile, params), ModifiedResidueParents.from(cifFile));
             }
             PDBFileParser parser = new PDBFileParser();
             parser.setFileParsingParameters(params);
             try (InputStream is = new FileInputStream(file)) {
-                return parser.parsePDBFile(is);
+                return new Parsed(parser.parsePDBFile(is), ModifiedResidueParents.NONE);
             }
         } catch (RuntimeException e) {
             throw new IOException("Cannot parse " + file.getName() + ": " + e, e);
         }
     }
 
-    private static ChainReference extract(Structure structure, File file, String authChainId, int modelNumber, boolean mmcif)
-        throws IOException {
+    private static ChainReference extract(
+        Structure structure,
+        ModifiedResidueParents parents,
+        File file,
+        String authChainId,
+        int modelNumber,
+        boolean mmcif
+    ) throws IOException {
         if (structure.nrModels() == 0) {
             // BioJava's PDB parser does not fail on a file with no usable record: it returns an empty structure
             throw new IOException("No model found in " + file.getName() + ": not a readable structure file");
@@ -183,9 +205,9 @@ public final class ChainReferenceReader {
         Chain chain = matching.get(0);
 
         if (mmcif && !chain.getSeqResGroups().isEmpty()) {
-            return new ChainReference(authChainId, modelNumber, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain), chain.getId());
+            return new ChainReference(authChainId, modelNumber, ReferenceSource.MMCIF_WITH_SEQRES, fromSeqRes(chain, parents), chain.getId());
         }
-        List<ReferenceResidue> residues = fromAtoms(chain);
+        List<ReferenceResidue> residues = fromAtoms(chain, authChainId, parents);
         if (!mmcif) {
             // a PDB file has no label_asym_id
             return new ChainReference(authChainId, modelNumber, ReferenceSource.PDB, residues, null);
@@ -204,8 +226,11 @@ public final class ChainReferenceReader {
         return new ChainReference(authChainId, modelNumber, ReferenceSource.MMCIF_WITHOUT_SEQRES, residues, chain.getId());
     }
 
-    /** Case 3: one position per SEQRES group, in {@code _entity_poly_seq} order. */
-    private static List<ReferenceResidue> fromSeqRes(Chain chain) {
+    /**
+     * Case 3: one position per SEQRES group, in {@code _entity_poly_seq} order. The parent of a modified residue is
+     * found by {@code label_asym_id} and {@code label_seq_id} (= the position), whether the residue has coordinates or not.
+     */
+    private static List<ReferenceResidue> fromSeqRes(Chain chain, ModifiedResidueParents parents) {
         List<Group> seqRes = chain.getSeqResGroups();
         List<ReferenceResidue> residues = new ArrayList<>(seqRes.size());
         for (int i = 0; i < seqRes.size(); i++) {
@@ -219,13 +244,18 @@ public final class ChainReferenceReader {
                 insertionCode = insertionCodeOf(rn);
             }
             String name = g.getPDBName().trim();
-            residues.add(new ReferenceResidue(i + 1, name, letterOf(name), modelled, authSeqId, insertionCode));
+            Character parent = isStandardName(name) ? null : parents.byLabel(chain.getId(), i + 1);
+            residues.add(new ReferenceResidue(i + 1, name, letterOf(name, parent), modelled, authSeqId, insertionCode));
         }
         return residues;
     }
 
-    /** Cases 1 and 2: ordinal among the nucleotide residues with atoms, in file order. */
-    private static List<ReferenceResidue> fromAtoms(Chain chain) {
+    /**
+     * Cases 1 and 2: ordinal among the nucleotide residues with atoms, in file order. For a chain of an mmCIF file
+     * without the full sequence the parent of a modified residue is found by author chain, author number and insertion
+     * code; a PDB file has no parents ({@link ModifiedResidueParents#NONE}).
+     */
+    private static List<ReferenceResidue> fromAtoms(Chain chain, String authChainId, ModifiedResidueParents parents) {
         List<ReferenceResidue> residues = new ArrayList<>();
         for (Group g : chain.getAtomGroups()) {
             if (!isNucleotideResidue(g)) {
@@ -233,8 +263,10 @@ public final class ChainReferenceReader {
             }
             ResidueNumber rn = g.getResidueNumber();
             String name = g.getPDBName().trim();
+            String insertionCode = insertionCodeOf(rn);
+            Character parent = isStandardName(name) ? null : parents.byAuthor(authChainId, rn.getSeqNum(), insertionCode);
             residues.add(
-                new ReferenceResidue(residues.size() + 1, name, letterOf(name), true, rn.getSeqNum(), insertionCodeOf(rn))
+                new ReferenceResidue(residues.size() + 1, name, letterOf(name, parent), true, rn.getSeqNum(), insertionCode)
             );
         }
         return residues;
@@ -250,13 +282,18 @@ public final class ChainReferenceReader {
         return (c == null || c == ' ') ? null : String.valueOf(c);
     }
 
-    private static char letterOf(String residueName) {
-        return switch (residueName) {
-            case "A" -> 'A';
-            case "C" -> 'C';
-            case "G" -> 'G';
-            case "U" -> 'U';
-            default -> 'N';
-        };
+    private static boolean isStandardName(String residueName) {
+        return residueName.equals("A") || residueName.equals("C") || residueName.equals("G") || residueName.equals("U");
+    }
+
+    /**
+     * The letter of a residue: its own name if it is exactly A, C, G or U; otherwise the letter of the parent given by
+     * the file, or {@code N} when the file gives none.
+     */
+    private static char letterOf(String residueName, Character parent) {
+        if (isStandardName(residueName)) {
+            return residueName.charAt(0);
+        }
+        return parent != null ? parent : 'N';
     }
 }

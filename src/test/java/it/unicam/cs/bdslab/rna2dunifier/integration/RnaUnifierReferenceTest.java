@@ -696,4 +696,76 @@ class RnaUnifierReferenceTest {
             }
         }
     }
+
+    // -------------------------------------------------------------------------
+    // task #41: the letter of the parent of the modified residues, end to end
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("task #41: x3dna 5LZA catena a con la fixture: BPSEQ e JSON hanno la lettera del padre nei modificati, e il riallineatore non trova lettere discordanti")
+    void modifiedResiduesHaveTheParentLetterEndToEnd() throws Exception {
+        File tool = file("rna-output/x3dna-dssr/5LZA_a_1_dssr.json");
+        File ref = file("mmcif/5LZA_chain_a_C1prime.cif");
+
+        // The 11 rows of _pdbx_struct_mod_residue of the fixture, read from its text:
+        // "<id> A <comp> <label_seq> a <comp> <auth_seq> ? <parent> 'modified residue'"
+        java.util.Map<Integer, String> parents = new java.util.TreeMap<>();
+        java.util.Map<Integer, String> names = new java.util.TreeMap<>();
+        java.util.regex.Matcher m = Pattern.compile(
+            "^\\d+\\s+A\\s+(\\S+)\\s+(\\d+)\\s+a\\s+\\S+\\s+\\d+\\s+\\S+\\s+(\\S+)\\s+'modified residue'",
+            Pattern.MULTILINE
+        ).matcher(raw("mmcif/5LZA_chain_a_C1prime.cif"));
+        while (m.find()) {
+            names.put(Integer.parseInt(m.group(2)), m.group(1));
+            parents.put(Integer.parseInt(m.group(2)), m.group(3));
+        }
+        assertEquals(11, parents.size());
+        assertEquals("U", parents.get(515)); // PSU
+        assertEquals("G", parents.get(526)); // G7M
+        assertEquals("A", parents.get(1518)); // MA6
+
+        String bpseq = unifier.processLocal(tool, ToolType.X3DNA, OutputFormat.BPSEQ, ref, "a");
+        List<String> rows = bpseq.lines().toList();
+        assertEquals(1539, rows.size());
+        JsonNode json = new ObjectMapper().readTree(unifier.processLocal(tool, ToolType.X3DNA, OutputFormat.JSON, ref, "a"));
+        String jsonSequence = json.get("structure").get("sequence").asText();
+        assertEquals(1539, jsonSequence.length());
+        for (java.util.Map.Entry<Integer, String> e : parents.entrySet()) {
+            int position = e.getKey();
+            assertEquals(e.getValue(), rows.get(position - 1).split(" ")[1], "BPSEQ letter at " + position);
+            assertEquals(e.getValue().charAt(0), jsonSequence.charAt(position - 1), "JSON sequence at " + position);
+            // the name is the original one, and the author number is kept
+            JsonNode residue = json.get("residues").get(position - 1);
+            assertEquals(position, residue.get("position").asInt());
+            assertEquals(names.get(position), residue.get("residueName").asText());
+        }
+        assertFalse(jsonSequence.contains("N"), "no modified residue is left with N in this chain");
+
+        // The modified residues that a pair touches (x3dna names them 2MG, 5MC, PSU, ...): at least some, and every
+        // pair letter agrees with the reference letter when both are A, C, G or U (what checkLetter would warn about)
+        ChainReference reference = ChainReferenceReader.read(ref, "a");
+        ExtendedRNASecondaryStructure parsed;
+        try (InputStream is = resourceStream("rna-output/x3dna-dssr/5LZA_a_1_dssr.json")) {
+            parsed = ParserFactory.getParser(ToolType.X3DNA).parse(is);
+        }
+        ExtendedRNASecondaryStructure aligned = ReferenceReindexer.reindex(parsed, ToolType.X3DNA, reference);
+        java.util.Set<Integer> touched = new java.util.TreeSet<>();
+        int disagreements = 0;
+        for (var pair : aligned.getPairs()) {
+            for (int side = 1; side <= 2; side++) {
+                int position = (side == 1 ? pair.getPos1() : pair.getPos2()) + 1;
+                String toolLetter = side == 1 ? pair.getNucleotide1() : pair.getNucleotide2();
+                char referenceLetter = reference.residueAt(position).letter();
+                if (parents.containsKey(position)) touched.add(position);
+                if (toolLetter != null && toolLetter.length() == 1 && "ACGU".contains(toolLetter) && "ACGU".indexOf(referenceLetter) >= 0) {
+                    if (toolLetter.charAt(0) != referenceLetter) disagreements++;
+                }
+            }
+        }
+        assertEquals(0, disagreements, "the tool letter and the reference letter agree: no new warning of checkLetter");
+        assertFalse(touched.isEmpty(), "some modified residue is in a pair: " + touched);
+        for (int position : touched) {
+            assertNotEquals('N', reference.residueAt(position).letter());
+        }
+    }
 }
