@@ -44,7 +44,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Validates {@link JsonExporter}'s output against
- * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.3.0), on
+ * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.4.0), on
  * every one of the 54 real sample files used throughout the design doc for all 7 supported
  * tools (json-schema-spec.md §7: "Costruito un documento nella forma dello schema per ognuno
  * dei 54 file campione ... e validato con JSON Schema 2020-12").
@@ -177,5 +177,101 @@ class JsonExporterSchemaValidationTest {
         InputStream is = getClass().getClassLoader().getResourceAsStream(path);
         assertNotNull(is, "Resource not found: " + path);
         return is;
+    }
+
+    // -------------------------------------------------------------------------
+    // task #40: documents with a reference, and the examples in docs/
+    // -------------------------------------------------------------------------
+
+    private java.io.File resourceFile(String path) throws Exception {
+        java.net.URL url = getClass().getClassLoader().getResource(path);
+        assertNotNull(url, "Resource not found: " + path);
+        return new java.io.File(url.toURI());
+    }
+
+    private Set<ValidationMessage> validate(String json) throws Exception {
+        return loadSchema().validate(new ObjectMapper().readTree(json));
+    }
+
+    private static String messages(Set<ValidationMessage> errors) {
+        return errors.stream().map(ValidationMessage::getMessage).collect(Collectors.joining("\n"));
+    }
+
+    @Test
+    @DisplayName("task #40: documents with a reference (mmCIF with unmodelled residues, PDB, zero interactions) validate against the schema 0.4.0")
+    void documentsWithAReferenceAreValid() throws Exception {
+        var toolOutput = "rna-output/bpnet/4PLX_B.4PLX_B.out";
+        for (String referenceFile : List.of("mmcif/4PLX.cif", "mmcif/4PLX_chain_B.pdb", "mmcif/4PLX_no_seqres.cif")) {
+            var reference = it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(resourceFile(referenceFile), "B");
+            ExtendedRNASecondaryStructure parsed;
+            try (InputStream is = resource(toolOutput)) {
+                parsed = ParserFactory.getParser(ToolType.BPNET).parse(is);
+            }
+            ExtendedRNASecondaryStructure aligned = it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer.reindex(parsed, ToolType.BPNET, reference);
+            String json = new JsonExporter().export(RnaModelEnricher.enrich(aligned, ToolType.BPNET, reference, "2026-09-19T00:00:00Z"));
+            Set<ValidationMessage> errors = validate(json);
+            assertTrue(errors.isEmpty(), referenceFile + " produced an invalid document:\n" + messages(errors));
+        }
+
+        // zero interactions with a reference
+        var reference = it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(resourceFile("mmcif/4PLX.cif"), "B");
+        ExtendedRNASecondaryStructure empty = it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer.reindex(
+            new ExtendedRNASecondaryStructure.Builder().build(),
+            ToolType.BPNET,
+            reference
+        );
+        Set<ValidationMessage> errors = validate(new JsonExporter().export(RnaModelEnricher.enrich(empty, ToolType.BPNET, reference, "2026-09-19T00:00:00Z")));
+        assertTrue(errors.isEmpty(), "zero interactions with a reference:\n" + messages(errors));
+    }
+
+    @Test
+    @DisplayName("task #40: the schema 0.4.0 rejects a document that drops labelSeqId or structure.labelAsymId, or that has an unmodelled residue without labelSeqId")
+    void schemaRequiresTheNewKeys() throws Exception {
+        String valid = new JsonExporter().export(
+            RnaModelEnricher.enrich(
+                ParserFactory.getParser(ToolType.BPNET).parse(resource("rna-output/bpnet/1YMO_A.1YMO_A.out")),
+                ToolType.BPNET,
+                "2026-09-19T00:00:00Z"
+            )
+        );
+        assertTrue(validate(valid).isEmpty());
+        ObjectMapper mapper = new ObjectMapper();
+
+        com.fasterxml.jackson.databind.node.ObjectNode withoutLabelSeqId = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) withoutLabelSeqId.get("residues").get(0)).remove("labelSeqId");
+        assertFalse(loadSchema().validate(withoutLabelSeqId).isEmpty(), "labelSeqId is required");
+
+        com.fasterxml.jackson.databind.node.ObjectNode withoutLabelAsymId = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) withoutLabelAsymId.get("structure")).remove("labelAsymId");
+        assertFalse(loadSchema().validate(withoutLabelAsymId).isEmpty(), "structure.labelAsymId is required");
+
+        com.fasterxml.jackson.databind.node.ObjectNode oldVersion = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
+        oldVersion.put("schemaVersion", "0.3.0");
+        assertFalse(loadSchema().validate(oldVersion).isEmpty(), "schemaVersion is 0.4.0");
+
+        // authSeqId null is now allowed (a residue without coordinates), labelSeqId 0 is not
+        com.fasterxml.jackson.databind.node.ObjectNode nullAuth = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) nullAuth.get("residues").get(0)).putNull("authSeqId");
+        assertTrue(loadSchema().validate(nullAuth).isEmpty());
+        ((com.fasterxml.jackson.databind.node.ObjectNode) nullAuth.get("residues").get(0)).put("labelSeqId", 0);
+        assertFalse(loadSchema().validate(nullAuth).isEmpty(), "labelSeqId starts at 1");
+    }
+
+    @Test
+    @DisplayName("task #40: the three JSON examples in docs/design/json-export/examples validate against the schema")
+    void examplesInDocsAreValid() throws Exception {
+        Path dir = Path.of("docs/design/json-export/examples");
+        List<Path> examples;
+        try (var stream = Files.list(dir)) {
+            examples = stream.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
+        }
+        assertEquals(
+            List.of("1YMO_A.mcannotate.example.json", "1YMO_A.x3dna.example.json", "4PLX_B.bpnet.reference.example.json"),
+            examples.stream().map(p -> p.getFileName().toString()).toList()
+        );
+        for (Path example : examples) {
+            Set<ValidationMessage> errors = validate(Files.readString(example));
+            assertTrue(errors.isEmpty(), example + " is not valid:\n" + messages(errors));
+        }
     }
 }

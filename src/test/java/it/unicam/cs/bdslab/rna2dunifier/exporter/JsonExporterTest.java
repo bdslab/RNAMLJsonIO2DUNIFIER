@@ -32,8 +32,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link JsonExporter} (Task 17, revised Task 19), against the schema in
- * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.3.0).
+ * Tests for {@link JsonExporter} (Task 17, revised Task 19 and Task 40), against the schema in
+ * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.4.0).
  *
  * <p>{@link #threePairsSharingAResidue()} builds a small synthetic structure with two base
  * pairs and one stacking interaction sharing residues, specifically to exercise position
@@ -96,7 +96,8 @@ class JsonExporterTest {
     void threePairsSharingAResidue() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
-        assertEquals("0.3.0", root.get("schemaVersion").asText());
+        // task #40: 0.3.0 -> 0.4.0 (labelSeqId, structure.labelAsymId, nullable authSeqId)
+        assertEquals("0.4.0", root.get("schemaVersion").asText());
 
         JsonNode structure = root.get("structure");
         assertEquals("1ABC", structure.get("pdbId").asText());
@@ -171,10 +172,12 @@ class JsonExporterTest {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
         JsonNode residue = root.get("residues").get(0);
-        for (String key : new String[] { "position", "authSeqId", "insertionCode", "residueName" }) {
+        // task #40: labelSeqId is a new key of residues[], always written
+        for (String key : new String[] { "position", "authSeqId", "insertionCode", "residueName", "labelSeqId" }) {
             assertTrue(residue.has(key), "missing key: " + key);
         }
         assertTrue(residue.get("insertionCode").isNull(), "not set on the synthetic ResidueId, must be an explicit null");
+        assertTrue(residue.get("labelSeqId").isNull(), "not set on the synthetic ResidueId (no reference), must be an explicit null");
 
         JsonNode stacking = root.get("stackings").get(0);
         for (String key : new String[] { "firstResidue", "secondResidue", "topology" }) {
@@ -192,11 +195,14 @@ class JsonExporterTest {
 
         assertTrue(root.get("structure").has("modelId"));
         assertTrue(root.get("structure").has("authAsymId"));
+        assertTrue(root.get("structure").has("labelAsymId"), "task #40: new key of structure");
+        assertTrue(root.get("structure").get("labelAsymId").isNull(), "no reference: explicit null");
         assertTrue(root.get("structure").has("provenance"));
 
         for (JsonNode residue : root.get("residues")) {
             assertFalse(residue.has("modelId"), "modelId must not be repeated on residues[]");
             assertFalse(residue.has("authAsymId"), "authAsymId must not be repeated on residues[]");
+            assertFalse(residue.has("labelAsymId"), "labelAsymId must not be repeated on residues[]");
         }
         for (JsonNode bp : root.get("basePairs")) {
             assertFalse(bp.has("provenance"), "provenance must not be repeated on basePairs[]");
@@ -274,6 +280,7 @@ class JsonExporterTest {
         assertEquals("2026-01-01T00:00:00Z", structureNode.get("provenance").get("executionDate").asText());
         assertTrue(structureNode.get("modelId").isNull());
         assertTrue(structureNode.get("authAsymId").isNull());
+        assertTrue(structureNode.get("labelAsymId").isNull());
         assertEquals(0, root.get("residues").size());
         assertEquals(0, root.get("basePairs").size());
         assertEquals(0, root.get("stackings").size());

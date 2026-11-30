@@ -388,4 +388,119 @@ class RnaModelEnricherTest {
         assertNotEquals(Integer.valueOf(18), f.getLabelSeqId(), "not pos + 1");
         assertNotEquals(f.getAuthSeqId(), f.getLabelSeqId(), "not authSeqId");
     }
+
+    // -------------------------------------------------------------------------
+    // task #40: the residue table of a reference
+    // -------------------------------------------------------------------------
+
+    private static java.io.File mmcifFile(String name) throws Exception {
+        java.net.URL url = RnaModelEnricherTest.class.getClassLoader().getResource("mmcif/" + name);
+        assertNotNull(url, "Resource not found: " + name);
+        return new java.io.File(url.toURI());
+    }
+
+    private static ExtendedRNASecondaryStructure parseSample(ToolType tool, String path) throws Exception {
+        try (InputStream is = RnaModelEnricherTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(is, "Resource not found: " + path);
+            return it.unicam.cs.bdslab.rna2dunifier.parser.ParserFactory.getParser(tool).parse(is);
+        }
+    }
+
+    @Test
+    @DisplayName("task #40: with a reference the table has one ResidueId per position 1..N, and the very same instance where an interaction references the position")
+    void referenceTableReusesTheInteractionInstances() throws Exception {
+        it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
+            it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");
+        ExtendedRNASecondaryStructure aligned = it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer.reindex(
+            parseSample(ToolType.BPNET, "rna-output/bpnet/4PLX_B.4PLX_B.out"),
+            ToolType.BPNET,
+            reference
+        );
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(aligned, ToolType.BPNET, reference, "2026-01-01T00:00:00Z");
+
+        // 4PLX chain B has 76 positions (script on the downloaded file); keys are position - 1, with no gaps
+        assertEquals(76, enriched.getReferenceResidues().size());
+        assertEquals(0, enriched.getReferenceResidues().firstKey());
+        assertEquals(75, enriched.getReferenceResidues().lastKey());
+        assertFalse(enriched.getResidueByPosition().isEmpty());
+        for (java.util.Map.Entry<Integer, ResidueId> e : enriched.getResidueByPosition().entrySet()) {
+            assertSame(e.getValue(), enriched.getReferenceResidues().get(e.getKey()), "same instance at " + e.getKey());
+        }
+        // and every residue of every interaction is an instance of the table
+        java.util.Set<ResidueId> table = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        table.addAll(enriched.getReferenceResidues().values());
+        for (BasePairInteraction bp : enriched.getBasePairInteractions()) {
+            assertTrue(table.contains(bp.getFirstResidue()));
+            assertTrue(table.contains(bp.getSecondResidue()));
+        }
+        // positions 56, 57, 58 (keys 55, 56, 57) have no interaction and no coordinates: built from the reference
+        for (int key : new int[] { 55, 56, 57 }) {
+            assertFalse(enriched.getResidueByPosition().containsKey(key));
+            ResidueId r = enriched.getReferenceResidues().get(key);
+            assertNull(r.getAuthSeqId(), "no coordinates: no author number, and no pos + 1 fallback");
+            assertNull(r.getInsertionCode());
+            assertEquals("B", r.getAuthAsymId());
+            assertEquals(key + 1, r.getLabelSeqId());
+            assertEquals("B", r.getLabelAsymId());
+            assertEquals(1, r.getModelId());
+        }
+        // residue names of the reference (script on _pdbx_poly_seq_scheme of 4PLX.cif): 56 U, 57 U, 58 A
+        assertEquals("U", enriched.getReferenceResidues().get(55).getResidueName());
+        assertEquals("U", enriched.getReferenceResidues().get(56).getResidueName());
+        assertEquals("A", enriched.getReferenceResidues().get(57).getResidueName());
+        assertThrows(
+            NullPointerException.class,
+            () -> RnaModelEnricher.enrich(aligned, ToolType.BPNET, (it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference) null, "2026-01-01T00:00:00Z")
+        );
+    }
+
+    @Test
+    @DisplayName("task #40: without a reference the table is empty, and getResidueByPosition() is the same with and without it")
+    void withoutReferenceTheTableIsEmpty() throws Exception {
+        it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
+            it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");
+        ExtendedRNASecondaryStructure aligned = it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer.reindex(
+            parseSample(ToolType.BPNET, "rna-output/bpnet/4PLX_B.4PLX_B.out"),
+            ToolType.BPNET,
+            reference
+        );
+
+        EnrichedRNASecondaryStructure without = RnaModelEnricher.enrich(aligned, ToolType.BPNET, "2026-01-01T00:00:00Z");
+        EnrichedRNASecondaryStructure with = RnaModelEnricher.enrich(aligned, ToolType.BPNET, reference, "2026-01-01T00:00:00Z");
+
+        assertTrue(without.getReferenceResidues().isEmpty());
+        assertTrue(RnaModelEnricher.enrich(aligned, ToolType.BPNET).getReferenceResidues().isEmpty());
+        // getResidueByPosition(): same positions, same values (ResidueId has no equals: compare the printed fields)
+        assertEquals(without.getResidueByPosition().keySet(), with.getResidueByPosition().keySet());
+        for (Integer key : without.getResidueByPosition().keySet()) {
+            assertEquals(without.getResidueByPosition().get(key).toString(), with.getResidueByPosition().get(key).toString());
+        }
+        assertEquals(without.getBasePairInteractions().size(), with.getBasePairInteractions().size());
+        assertEquals(without.getBaseTripleInteractions().size(), with.getBaseTripleInteractions().size());
+        // the table holds only the residues with interactions
+        assertTrue(without.getResidueByPosition().size() < 76);
+    }
+
+    @Test
+    @DisplayName("task #40: a residue of the table without interactions takes pdbId from the structure header, like the others")
+    void tableResidueTakesPdbIdFromTheHeader() throws Exception {
+        it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
+            it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");
+        ExtendedRNASecondaryStructure fr3d = parseSample(ToolType.FR3D, "rna-output/fr3d/4PLX_B_B_basepair.json");
+        String headerPdbId = fr3d.getHeaderInfo().get("PDB ID");
+        assertNotNull(headerPdbId, "FR3D reports the structure id in its header");
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(
+            it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer.reindex(fr3d, ToolType.FR3D, reference),
+            ToolType.FR3D,
+            reference,
+            "2026-01-01T00:00:00Z"
+        );
+        // a residue with interactions has it (resolveResidueId), and the unmodelled 56 gets the same value
+        ResidueId withInteractions = enriched.getResidueByPosition().values().iterator().next();
+        assertEquals(headerPdbId, withInteractions.getPdbId());
+        assertEquals(headerPdbId, enriched.getReferenceResidues().get(55).getPdbId());
+        assertNull(enriched.getReferenceResidues().get(55).getAuthSeqId());
+    }
 }
