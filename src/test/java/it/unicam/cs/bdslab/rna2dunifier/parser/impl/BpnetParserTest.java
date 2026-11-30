@@ -18,6 +18,8 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.unicam.cs.bdslab.rna2dunifier.OutputFormat;
 import it.unicam.cs.bdslab.rna2dunifier.RnaUnifier;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
@@ -26,6 +28,7 @@ import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -221,7 +224,7 @@ class BpnetParserTest {
     @DisplayName("4PLX_A – total unique pairs")
     void test4PLX_A_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_A.4PLX_A.out"));
-        assertEquals(38, s.getPairs().size());
+        assertEquals(36, s.getPairs().size());
     }
 
     @Test
@@ -233,7 +236,7 @@ class BpnetParserTest {
             .stream()
             .filter(p -> p.getType() == BondType.LEONTIS_WESTHOF_cWW)
             .count();
-        assertEquals(25, cww);
+        assertEquals(24, cww);
     }
 
     // -------------------------------------------------------------------------
@@ -252,7 +255,7 @@ class BpnetParserTest {
     @DisplayName("4PLX_B – total unique pairs")
     void test4PLX_B_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B.4PLX_B.out"));
-        assertEquals(35, s.getPairs().size());
+        assertEquals(33, s.getPairs().size());
     }
 
     @Test
@@ -264,7 +267,7 @@ class BpnetParserTest {
             .stream()
             .filter(p -> p.getType() == BondType.LEONTIS_WESTHOF_cWW)
             .count();
-        assertEquals(23, cww);
+        assertEquals(22, cww);
     }
 
     // -------------------------------------------------------------------------
@@ -283,7 +286,7 @@ class BpnetParserTest {
     @DisplayName("4PLX_C – total unique pairs")
     void test4PLX_C_totalPairs() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_C.4PLX_C.out"));
-        assertEquals(34, s.getPairs().size());
+        assertEquals(32, s.getPairs().size());
     }
 
     @Test
@@ -295,7 +298,7 @@ class BpnetParserTest {
             .stream()
             .filter(p -> p.getType() == BondType.LEONTIS_WESTHOF_cWW)
             .count();
-        assertEquals(22, cww);
+        assertEquals(21, cww);
     }
 
     @ParameterizedTest
@@ -658,13 +661,10 @@ class BpnetParserTest {
      * the residue (serial number, number in the PDB, name, insertion code, chain) followed by groups of eight
      * columns for each bond (serial number of the partner, number, name, insertion code, chain, bond type,
      * BP/TP, e-value). A bond is kept the first time its key appears. The key is (smaller serial, larger serial,
-     * family, nucleotide labels). The family is the orientation (C or T) and the two edges, with W, H and S written
-     * as the file writes them (also +, g and z, in lower case too) and put in the order W, H, S: the text of the
-     * bond is not enough, because the same pair is listed again from the other residue with the edges swapped
-     * (W:HC and H:WC are both cWH). The nucleotide labels are the ones that the parser gives to a pair: for the
-     * residue of the line the name if it has one character, otherwise N; for the partner the name as it is. Two
-     * bonds with the same positions and family but different labels are therefore two pairs, as they are today
-     * (it happens with the modified residues, such as A23, which are N on one side and A23 on the other).
+     * family). The family is the orientation (C or T) and the two edges, with W, H and S written as the file writes
+     * them (also +, g and z, in lower case too) and put in the order W, H, S: the text of the bond is not enough,
+     * because the same pair is listed again from the other residue with the edges swapped (W:HC and H:WC are both
+     * cWH). The names of the residues are not part of the key.
      * Returns the {@code (pos1, pos2)} of the kept bonds (serial numbers minus one), in order of appearance.
      */
     private List<int[]> oraclePairs(String resourceName) throws Exception {
@@ -688,10 +688,7 @@ class BpnetParserTest {
                     : oracleEdge(bond.charAt(2));
                 char second = first == oracleEdge(bond.charAt(0)) ? oracleEdge(bond.charAt(2)) : oracleEdge(bond.charAt(0));
                 String family = Character.toUpperCase(bond.charAt(3)) + "" + first + second;
-                String label1 = t[2].length() > 1 ? "N" : t[2];
-                String label2 = t[i + 2];
-                String labels = label1.compareTo(label2) <= 0 ? label1 + "/" + label2 : label2 + "/" + label1;
-                String key = Math.min(serial, partner) + "," + Math.max(serial, partner) + "," + family + "," + labels;
+                String key = Math.min(serial, partner) + "," + Math.max(serial, partner) + "," + family;
                 if (seen.add(key)) {
                     result.add(new int[] { serial - 1, partner - 1 });
                 }
@@ -762,6 +759,99 @@ class BpnetParserTest {
             assertEquals(i + " G " + (8 + i), rows.get(i - 1), "row of the G " + i);
             assertEquals((8 + i) + " C " + i, rows.get(8 + i - 1), "row of the first C of the G " + i);
             assertEquals((16 + i) + " C 0", rows.get(16 + i - 1), "row of the second C of the G " + i + " (its pair is discarded)");
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // One pair for every couple of residues and type: bpnet lists every bond twice (once from each residue)
+    // -------------------------------------------------------------------------
+
+    /** Number of bonds of the file (groups of eight columns after the five of the residue), read without the parser. */
+    private int bondsInFile(String resourceName) throws Exception {
+        String text;
+        try (InputStream is = resource(resourceName)) {
+            text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        int bonds = 0;
+        for (String line : text.split("\\R")) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            bonds += (line.trim().split("\\s+").length - 5) / 8;
+        }
+        return bonds;
+    }
+
+    @Test
+    @DisplayName("all bpnet fixtures – one pair for every couple of residues and type (half of the bonds of the file)")
+    void allBpnetFixtures_onePairForEveryCoupleAndType() throws Exception {
+        // 1YMO_A, 2K95_A, 2M8K_A, 4PLX_A, 4PLX_B, 4PLX_C: every bond of the file appears twice, so the pairs are half the bonds
+        String[] fixtures = {
+            "1YMO_A.1YMO_A.out",
+            "2K95_A.2K95_A.out",
+            "2M8K_A.2M8K_A.out",
+            "4PLX_A.4PLX_A.out",
+            "4PLX_B.4PLX_B.out",
+            "4PLX_C.4PLX_C.out",
+        };
+        int[] expectedPairs = { 21, 24, 24, 36, 33, 32 };
+        for (int f = 0; f < fixtures.length; f++) {
+            int bonds = bondsInFile(fixtures[f]);
+            assertEquals(0, bonds % 2, "every bond is listed twice in " + fixtures[f]);
+            assertEquals(expectedPairs[f], bonds / 2, "bonds of " + fixtures[f]);
+
+            List<Pair> pairs = parser.parse(resource(fixtures[f])).getPairs();
+            assertEquals(expectedPairs[f], pairs.size(), "pairs of " + fixtures[f]);
+            Set<String> triples = new HashSet<>();
+            for (Pair p : pairs) {
+                String key = Math.min(p.getPos1(), p.getPos2()) + "," + Math.max(p.getPos1(), p.getPos2()) + "," + p.getType();
+                assertTrue(triples.add(key), "two pairs with the same residues and type: " + key + " in " + fixtures[f]);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("4PLX_A – the pairs of the modified residue A23 are in the model once, as they are read first")
+    void test4PLX_A_modifiedResiduePairsOnce() throws Exception {
+        List<Pair> pairs = parser.parse(resource("4PLX_A.4PLX_A.out")).getPairs();
+        // On the file: serial 16 U with the partner 76 A23 W:HC (and, later, 76 A23 with 16 as H:WC); serial 37 U with
+        // 76 A23 W:WC (and, later, 76 with 37 W:WC). 0-based: (15,75) cWH and (36,75) cWW.
+        Object[][] expected = {
+            { 15, 75, BondType.LEONTIS_WESTHOF_cWH },
+            { 36, 75, BondType.LEONTIS_WESTHOF_cWW },
+        };
+        for (Object[] e : expected) {
+            int low = (int) e[0], high = (int) e[1];
+            List<Pair> found = pairs
+                .stream()
+                .filter(p -> Math.min(p.getPos1(), p.getPos2()) == low && Math.max(p.getPos1(), p.getPos2()) == high)
+                .toList();
+            assertEquals(1, found.size(), "pairs on (" + low + "," + high + ")");
+            Pair kept = found.get(0);
+            assertEquals(e[2], kept.getType());
+            // the one kept is the first read: the lower serial is pos1 and the partner is A23
+            assertEquals(low, kept.getPos1());
+            assertEquals(high, kept.getPos2());
+            assertEquals("A23", kept.getNucleotide2());
+        }
+    }
+
+    @Test
+    @DisplayName("4PLX_B – the basePairs of the JSON (with the reference) have no duplicates")
+    void test4PLX_B_jsonBasePairsWithoutDuplicates() throws Exception {
+        File tool = new File(getClass().getClassLoader().getResource("rna-output/bpnet/4PLX_B.4PLX_B.out").toURI());
+        File reference = new File(getClass().getClassLoader().getResource("mmcif/4PLX.cif").toURI());
+
+        String json = new RnaUnifier().processLocal(tool, ToolType.BPNET, OutputFormat.JSON, reference, "B");
+        JsonNode basePairs = new ObjectMapper().readTree(json).get("basePairs");
+
+        assertEquals(33, basePairs.size());
+        Set<String> keys = new HashSet<>();
+        for (JsonNode pair : basePairs) {
+            int first = pair.get("firstResidue").asInt();
+            int second = pair.get("secondResidue").asInt();
+            String key = Math.min(first, second) + "," + Math.max(first, second) + "," + pair.get("normalizedFamily").asText();
+            assertTrue(keys.add(key), "pair repeated in basePairs: " + key);
         }
     }
 }

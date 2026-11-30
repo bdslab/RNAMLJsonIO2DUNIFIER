@@ -59,14 +59,14 @@ for (OutputFormat format : new OutputFormat[] {OutputFormat.BPSEQ, OutputFormat.
 1 N 0
 2 G 54
 3 A 0
---- JSON (982 lines)
+--- JSON (962 lines)
 {
   "schemaVersion": "0.4.0",
   "structure": {
     "pdbId": null,
     "sequence": "NGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAN",
     "header": { },
---- RNAML (568 lines)
+--- RNAML (538 lines)
 <?xml version="1.0"?>
 <!DOCTYPE rnaml SYSTEM "rnaml.dtd">
 <rnaml version="1.1">
@@ -224,8 +224,8 @@ With this `logback.xml` (BioJava at `WARN`, the library at `INFO`):
 the output is:
  
 ```
-INFO  i.u.c.b.r.l.b.BpnetParserCustomListener - Finished bpnet file: sequence length = 73, total pairs = 35
-INFO  i.u.c.b.r.r.ReferenceReindexer - Reindexed BPNET on chain B: 35 pairs in, 35 kept, 0 discarded
+INFO  i.u.c.b.r.l.b.BpnetParserCustomListener - Finished bpnet file: sequence length = 73, total pairs = 33
+INFO  i.u.c.b.r.r.ReferenceReindexer - Reindexed BPNET on chain B: 33 pairs in, 33 kept, 0 discarded
 76 rows
 ```
  

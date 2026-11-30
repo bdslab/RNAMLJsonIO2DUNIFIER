@@ -88,7 +88,7 @@ model.getReferenceResidues().forEach((zeroBased, id) -> {
  
 ```
 tool: BPNET
-base pairs: 35, stackings: 0, base triples: 11
+base pairs: 33, stackings: 0, base triples: 11
 residues with interactions: 55, residues of the reference: 76
 cWW  position 2 (G:2) - position 54 (U:54)
 cWW  position 4 (A:4) - position 52 (U:52)
@@ -147,12 +147,12 @@ bpseqe.lines().limit(3).forEach(System.out::println);
 ```
  
 ```
-JSON:   982 lines
-RNAML:  568 lines
+JSON:   962 lines
+RNAML:  538 lines
 BPSEQE: 77 lines (header + 76 positions)
-id nt cWW   tWW cWH   tWH cWS tWS cHH tHH cHS tHS cSS tSS
-1  N  0     0   0     0   0   0   0   0   0   0   0   0
-2  G  54    0   0     0   0   0   0   0   0   0   0   0
+id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
+1  N  0   0   0   0   0   0   0   0   0   0   0   0
+2  G  54  0   0   0   0   0   0   0   0   0   0   0
 ```
  
 ---

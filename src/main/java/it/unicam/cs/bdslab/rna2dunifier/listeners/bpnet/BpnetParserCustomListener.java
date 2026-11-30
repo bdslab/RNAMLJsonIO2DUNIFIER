@@ -23,9 +23,8 @@ import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,13 +72,19 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     private ExtendedRNASecondaryStructure.Builder structureBuilder;
 
     /**
-     * Set of pairs collected during parsing (using a Set to avoid duplicates: the first occurrence is kept).
-     * It is a {@link LinkedHashSet} so that the order of reading of the file is preserved: the iteration order of
-     * a {@code HashSet} depends on {@link Pair#hashCode()}, which includes the {@link BondType} (an enum, whose
-     * hash code is the identity hash of the object and changes at every execution of the JVM), and the order of the
-     * pairs in the output would not be reproducible.
+     * Pairs collected during parsing, by key (see {@link #pairKey(Pair)}): the first occurrence of a pair is kept.
+     * It is a {@link LinkedHashMap} so that the order of reading of the file is preserved: the iteration order of
+     * a {@code HashSet} or {@code HashMap} would depend on {@link Pair#hashCode()}, which includes the
+     * {@link BondType} (an enum, whose hash code is the identity hash of the object and changes at every execution
+     * of the JVM), and the order of the pairs in the output would not be reproducible.
+     *
+     * <p>The key is not {@link Pair#equals(Object)}: bpnet lists every bond twice, once from each residue (with the
+     * edges swapped, as {@code W:HC} and {@code H:WC}), and the two nucleotide labels of a {@code Pair} are not the
+     * same in the two directions when a residue has a name of more than one character (the label of the residue of
+     * the line is {@code N}, the label of the partner is its name as it is: {@code A23}). The two directions of a
+     * pair with a modified residue would then not be equal and the pair would be in the model twice.
      */
-    private final Set<Pair> pairs = new LinkedHashSet<>();
+    private final Map<String, Pair> pairs = new LinkedHashMap<>();
 
     /** Accumulator for the nucleotide sequence. */
     private final StringBuilder sequence = new StringBuilder();
@@ -123,7 +128,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     @Override
     public void exitBpnetFile(BpnetGrammarParser.BpnetFileContext ctx) {
         structureBuilder.setSequence(sequence.toString());
-        pairs.forEach(pair -> structureBuilder.addPair(pair));
+        pairs.values().forEach(pair -> structureBuilder.addPair(pair));
         logger.info("Finished bpnet file: sequence length = {}, total pairs = {}", sequence.length(), pairs.size());
     }
 
@@ -163,7 +168,8 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     /**
      * Called when entering a {@code pair} rule (a bond line).
      * Creates a new {@link Pair} from the current header context and the bond line,
-     * then adds it to the internal set.
+     * then adds it to the internal map, if the same pair (same two residues and same bond type) has not been
+     * added before.
      * <p>
      * Positions are converted from 1‑based (input) to 0‑based (internal model).
      *
@@ -199,19 +205,33 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
             .setResidueName(ctx.TEXT().getFirst().getText())
             .build();
 
-        pairs.add(
-            new Pair.Builder()
-                .setPos1(currentPosition - 1)
-                .setPos2(partnerPosition - 1)
-                .setNucleotide1(currentNucleotide)
-                .setNucleotide2(ctx.TEXT().getFirst().getText())
-                .setType(type)
-                .setFirstEdge(firstEdge)
-                .setSecondEdge(secondEdge)
-                .setResidue1(currentResidue)
-                .setResidue2(partnerResidue)
-                .build()
-        );
+        Pair pair = new Pair.Builder()
+            .setPos1(currentPosition - 1)
+            .setPos2(partnerPosition - 1)
+            .setNucleotide1(currentNucleotide)
+            .setNucleotide2(ctx.TEXT().getFirst().getText())
+            .setType(type)
+            .setFirstEdge(firstEdge)
+            .setSecondEdge(secondEdge)
+            .setResidue1(currentResidue)
+            .setResidue2(partnerResidue)
+            .build();
+        pairs.putIfAbsent(pairKey(pair), pair);
+    }
+
+    /**
+     * Key that tells whether two bonds of the file are the same pair: the smaller position, the larger position and
+     * the {@link BondType}, whatever the order of the two residues and whatever the nucleotide labels. A bond
+     * without a type ({@code null}) has the key {@code "null"} for the type, so that it is still told apart from the
+     * bonds with a type and from the other bonds without a type on other residues.
+     *
+     * @param pair the pair
+     * @return the key of the pair
+     */
+    private static String pairKey(Pair pair) {
+        int low = Math.min(pair.getPos1(), pair.getPos2());
+        int high = Math.max(pair.getPos1(), pair.getPos2());
+        return low + "," + high + "," + (pair.getType() == null ? "null" : pair.getType().name());
     }
 
     /**
