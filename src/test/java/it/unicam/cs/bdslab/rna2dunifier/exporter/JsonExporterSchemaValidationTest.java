@@ -180,7 +180,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #40: documents with a reference, and the examples in docs/
+    // Documents with a reference, and the examples in docs/
     // -------------------------------------------------------------------------
 
     private java.io.File resourceFile(String path) throws Exception {
@@ -198,7 +198,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     @Test
-    @DisplayName("task #40: documents with a reference (mmCIF with unmodelled residues, PDB, zero interactions) validate against the schema 0.4.0")
+    @DisplayName("documents with a reference (mmCIF with unmodelled residues, PDB, zero interactions) validate against the schema 0.4.0")
     void documentsWithAReferenceAreValid() throws Exception {
         var toolOutput = "rna-output/bpnet/4PLX_B.4PLX_B.out";
         for (String referenceFile : List.of("mmcif/4PLX.cif", "mmcif/4PLX_chain_B.pdb", "mmcif/4PLX_no_seqres.cif")) {
@@ -225,7 +225,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     @Test
-    @DisplayName("task #40: the schema 0.4.0 rejects a document that drops labelSeqId or structure.labelAsymId, or that has an unmodelled residue without labelSeqId")
+    @DisplayName("the schema 0.4.0 rejects a document that drops labelSeqId or structure.labelAsymId, or that has an unmodelled residue without labelSeqId")
     void schemaRequiresTheNewKeys() throws Exception {
         String valid = new JsonExporter().export(
             RnaModelEnricher.enrich(
@@ -258,7 +258,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     @Test
-    @DisplayName("task #40: the three JSON examples in docs/design/json-export/examples validate against the schema")
+    @DisplayName("the three JSON examples in docs/design/json-export/examples validate against the schema")
     void examplesInDocsAreValid() throws Exception {
         Path dir = Path.of("docs/design/json-export/examples");
         List<Path> examples;

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for {@link BondType}, focused on WP4 task #10's new static helpers
+ * Test for {@link BondType}, focused on the new static helpers
  * ({@link BondType#edgeLetterOrNull(char)}, {@link BondType#extractRawEdges(String)}) and on
  * confirming {@link BondType#fromString(String)}'s canonicalising behaviour — the actual "bug"
  * this task works around rather than changes — is completely unaffected by their addition.
@@ -70,7 +70,7 @@ class BondTypeTest {
     }
 
     @Test
-    @DisplayName("fromString's canonicalisation is unaffected by the new helpers (WP4 task #10 changes nothing here)")
+    @DisplayName("fromString's canonicalisation is unaffected by the new helpers")
     void fromStringCanonicalisationUnchanged() {
         // These are the exact real, non-canonical-order values found in the test samples
         // (FR3D's "bp", x3dna's "LW", RNApolis' interaction type). fromString must keep

@@ -39,18 +39,18 @@ import org.slf4j.LoggerFactory;
  *   <li>Parsing nucleotide identifiers in formats like {@code "A.G2"}, {@code "A.GTP1"}, or {@code "A.A23/76"}
  *       into a nucleotide letter (or {@code "N"} for non‑standard residues) and a PDB position number.</li>
  *   <li>Extracting the chain prefix (e.g. {@code "A"} in {@code "A.G2"}) into a {@link ResidueId}
- *       per residue, previously discarded entirely (WP5 task #3).</li>
+ *       per residue, previously discarded entirely.</li>
  *   <li>Keeping the raw, non‑"N"-normalised residue code (e.g. {@code "GTP"}) in that same
- *       {@link ResidueId} (WP5 task #5), while {@code nt1}/{@code nt2} stay normalised on
+ *       {@link ResidueId}, while {@code nt1}/{@code nt2} stay normalised on
  *       {@link Pair#getNucleotide1()}/{@link Pair#getNucleotide2()} for compatibility.</li>
  *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
  *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
  *       structure's header info under the key {@code "Tool Version"}.</li>
  *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
- *       structure's header info under the key {@code "PDB ID"} (WP5 task #6).</li>
+ *       structure's header info under the key {@code "PDB ID"}.</li>
  *   <li>Reading each pair's {@code "Saenger"} field (e.g. {@code "19-XIX"}), previously
- *       never read (WP4 task #12).</li>
+ *       never read.</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -79,7 +79,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
     /**
      * Flag indicating whether we are inside the top‑level {@code "metadata"} object
-     * (WP5 task #6: holds DSSR's {@code "str_id"}, e.g. {@code "1YMO"}).
+     * (holds DSSR's {@code "str_id"}, e.g. {@code "1YMO"}).
      */
     private boolean inMetadata = false;
 
@@ -186,7 +186,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
             // Only the "full" DSSR JSON (as opposed to the pair-only variant) has this object.
             inMetadata = true;
         } else if (inMetadata && depth == 2 && key.equals("str_id")) {
-            // WP5 task #6: DSSR's own "structure identifier, derived from inpfile with extension
+            // DSSR's own "structure identifier, derived from inpfile with extension
             // removed" (per its "notes"), e.g. "1YMO" — a genuine tool-reported field, not
             // something we derive ourselves from a file name.
             String val = getStringValue(ctx.value());
@@ -204,7 +204,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     break;
                 case "LW":
                     currentPairBuilder.setType(BondType.fromString(val));
-                    // WP4 task #10: DSSR reports "LW" already prefixed with cis/trans and in
+                    // DSSR reports "LW" already prefixed with cis/trans and in
                     // position-faithful order (nt1's edge, then nt2's edge) - real examples in
                     // the test samples include non-canonical-order codes like "cHW"/"cSW",
                     // which BondType.fromString's canonicalisation alone would collapse.
@@ -212,7 +212,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     currentPairBuilder.setFirstEdge(edges[0]).setSecondEdge(edges[1]);
                     break;
                 case "Saenger":
-                    // WP4 task #12: DSSR's own "not applicable" marker is "--"; treated as
+                    // DSSR's own "not applicable" marker is "--"; treated as
                     // absent (null) rather than stored as that literal string, same rule
                     // applied to RNAview's "n/a". Kept exactly as reported otherwise (e.g.
                     // "19-XIX"), no reformatting.
@@ -383,8 +383,8 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 return;
             }
 
-            // WP5 task #3: the chain prefix (e.g. "A" in "A.G2"), discarded until now.
-            // WP5 task #5: rawBase (parsed[2]) keeps the pre-"N"-normalisation code (e.g. "GTP"),
+            // The chain prefix (e.g. "A" in "A.G2"), discarded until now.
+            // rawBase (parsed[2]) keeps the pre-"N"-normalisation code (e.g. "GTP"),
             // while nucleotide1/nucleotide2 above stay normalised for BpseqExporter compatibility.
             ResidueId residueId = new ResidueId.Builder()
                 .setAuthAsymId(extractChain(fullIdentifier))
@@ -436,7 +436,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
         /**
          * Extracts the chain identifier (everything before the first dot) from a full
-         * identifier, e.g. {@code "A.G2"} → {@code "A"} (WP5 task #3).
+         * identifier, e.g. {@code "A.G2"} → {@code "A"}.
          *
          * @param full the full identifier (e.g., {@code "A.G2"})
          * @return the chain identifier, or {@code null} if there is no dot to split on
@@ -455,7 +455,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
          *
          * @param residue the residue string (without chain prefix)
          * @return a three‑element array: [base (or "N" for non‑standard), position as string,
-         *         raw base code before "N"-normalisation — WP5 task #5], or {@code null} if
+         *         raw base code before "N"-normalisation], or {@code null} if
          *         parsing fails
          */
         private String[] parse(String residue) {

@@ -30,7 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP4 task #13: {@link StackingInteraction#getTopology()}.
+ * Test for {@link StackingInteraction#getTopology()}.
  *
  * <p>mc‑annotate is the only one of the seven tools that reports a per‑stack topology, using
  * RNAPDBee's own terminology ({@code "upward"}/{@code "downward"}/{@code "outward"}/
@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test;
  * this field does not address — it is downstream‑derivable from individual stacking
  * interactions like the ones tested here.
  */
-@DisplayName("stackingTopology (WP4 task #13)")
+@DisplayName("stackingTopology")
 class StackingTopologyTest {
 
     private InputStream resource(String path) {
@@ -128,7 +128,7 @@ class StackingTopologyTest {
     @DisplayName("RNAview 1YMO_A – real 'stacked' annotation carries no topology, stays null (residues 7,36)")
     void rnaviewStackingHasNoTopology() throws Exception {
         // Line "7_36, A: 7 U-A 36 A: stacked" - RNAview reports the stacking itself (already
-        // preserved since WP5 task #2) but never a topology qualifier, unlike mc-annotate.
+        // preserved) but never a topology qualifier, unlike mc-annotate.
         EnrichedRNASecondaryStructure enriched = parseAndEnrich(new RnaviewParser(), ToolType.RNAVIEW, "rna-output/rnaview/1YMO_A.pdb.out");
         StackingInteraction st = findStackingByAuthSeqIds(enriched, "A", 7, 36);
         assertNotNull(st, "Expected the 7_36 stacking");

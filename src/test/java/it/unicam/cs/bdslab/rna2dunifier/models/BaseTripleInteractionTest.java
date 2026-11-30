@@ -23,7 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for {@link BaseTripleInteraction}. The derivation algorithm itself (WP5 task #8)
+ * Test for {@link BaseTripleInteraction}. The derivation algorithm itself
  * is tested in {@code RnaModelEnricherTest}; this class only covers the value object's
  * own invariants.
  */

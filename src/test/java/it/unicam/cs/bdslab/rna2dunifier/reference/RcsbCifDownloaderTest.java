@@ -38,6 +38,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -113,13 +114,9 @@ class RcsbCifDownloaderTest {
 
     /** The files {@code rna2dunifier-*.cif} in the temporary directory. */
     private static int downloadedTempFiles() throws IOException {
-        int count = 0;
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(System.getProperty("java.io.tmpdir")), "rna2dunifier-*.cif")) {
-            for (Path ignored : stream) {
-                count++;
-            }
+            return (int) StreamSupport.stream(stream.spliterator(), false).count();
         }
-        return count;
     }
 
     @Test

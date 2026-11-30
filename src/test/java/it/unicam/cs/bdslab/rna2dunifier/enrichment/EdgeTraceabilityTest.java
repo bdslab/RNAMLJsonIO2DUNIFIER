@@ -38,7 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP4 task #10: {@link BasePairInteraction#getFirstEdge()}/
+ * Test for {@link BasePairInteraction#getFirstEdge()}/
  * {@link BasePairInteraction#getSecondEdge()}, and the underlying per‑listener fixes that
  * populate them.
  *
@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test;
  * and, in several cases, the very same real interaction (e.g. 1YMO's residues 5/35) is
  * confirmed consistently across more than one tool.
  */
-@DisplayName("firstEdge/secondEdge traceability (WP4 task #10)")
+@DisplayName("firstEdge/secondEdge traceability")
 class EdgeTraceabilityTest {
 
     private InputStream resource(String path) {

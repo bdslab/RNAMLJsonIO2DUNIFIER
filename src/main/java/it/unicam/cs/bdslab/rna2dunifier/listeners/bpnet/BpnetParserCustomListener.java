@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Header lines containing a position and nucleotide (building the sequence)</li>
  *   <li>Header and pair lines' chain identifier (second {@code TEXT} token) into a
- *       {@link ResidueId} per residue, (the insertion code column, always {@code "?"} in the file, is left {@code null}: task #32)</li>
+ *       {@link ResidueId} per residue, (the insertion code column, always {@code "?"} in the file, is left {@code null})</li>
  *   <li>Pair lines containing two positions and a bond specification</li>
  *   <li>Conversion of bpnet bond notations into internal {@link BondType} format</li>
  * </ul>
@@ -95,7 +95,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     /** Current nucleotide character from the most recent header line. */
     private String currentNucleotide;
 
-    /** Identity of the residue described by the most recent header line (WP5 task #3). */
+    /** Identity of the residue described by the most recent header line. */
     private ResidueId currentResidue;
 
     /**
@@ -149,10 +149,10 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         String currentNucleotideRaw = ctx.TEXT().getFirst().getText();
         currentNucleotide = currentNucleotideRaw.length() > 1 ? "N" : currentNucleotideRaw;
 
-        // WP5 task #3: chain identifier is the second TEXT token (after the '?' separator);
+        // Chain identifier is the second TEXT token (after the '?' separator);
         // the insertion code column is always the literal "?" in the file, meaning "no insertion
-        // code" (never a real one): task #32, it is not stored, so insertionCode stays null.
-        // WP5 task #5: residueName keeps the raw token (currentNucleotideRaw), unlike
+        // code" (never a real one): it is not stored, so insertionCode stays null.
+        // residueName keeps the raw token (currentNucleotideRaw), unlike
         // currentNucleotide above which stays "N"-truncated.
         String currentChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
         currentResidue = new ResidueId.Builder()
@@ -187,7 +187,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
             logger.warn("Bond type is null for pair {}‑{} (bond={})", currentPosition, partnerPosition, bond);
         }
 
-        // WP4 task #10: same per-character edge resolution getType() already applies
+        // Same per-character edge resolution getType() already applies
         // internally (bond.charAt(0)/charAt(2) through convertEdge()), kept raw and
         // per-residue here instead of being combined into the canonicalised BondType string.
         // "?" (bpnet's own "unrecognised edge" placeholder) becomes null, not an invented edge.
@@ -197,8 +197,8 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         String secondEdge = "?".equals(secondEdgeRaw) ? null : secondEdgeRaw;
 
         String partnerChain = ctx.TEXT().size() > 1 ? ctx.TEXT(1).getText() : null;
-        // WP5 task #5: same raw TEXT token already used, unmodified, as nucleotide2 below.
-        // Task #32: the "?" insertion code column is not stored (insertionCode stays null).
+        // Same raw TEXT token already used, unmodified, as nucleotide2 below.
+        // The "?" insertion code column is not stored (insertionCode stays null).
         ResidueId partnerResidue = new ResidueId.Builder()
             .setAuthAsymId(partnerChain)
             .setAuthSeqId(partnerAuthSeqId)

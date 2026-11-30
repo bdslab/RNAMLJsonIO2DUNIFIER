@@ -613,7 +613,7 @@ class ReferenceReindexerTest {
             List<String> extended = exporter.printExtendedBPSEQ(out).lines().toList();
             assertEquals(77, extended.size(), "header + 76 data rows");
 
-            // integration with the enricher (task #36): the label fields set by the reindexer are kept
+            // integration with the enricher: the label fields set by the reindexer are kept
             EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(out, c.tool());
             assertFalse(enriched.getBasePairInteractions().isEmpty());
             for (BasePairInteraction bp : enriched.getBasePairInteractions()) {

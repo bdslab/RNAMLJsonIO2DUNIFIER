@@ -46,10 +46,18 @@ import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
 /**
- * End-to-End integration test for {@link RnaUnifier}.
+ * End-to-end integration tests of {@link RnaUnifier}, without a reference structure, on the real example files
+ * of the seven supported tools (Barnaba, FR3D, RNAview, mc-annotate, bpnet, RNApolis and x3dna-DSSR).
  *
- * <p>Verify that the complete pipeline(parse → export) produce an output
- * BPSEQ valid from real example files
+ * <p>They check that the complete pipeline (parse → export) produces:
+ * <ul>
+ *   <li>the extended BPSEQ (valid header, 14 columns per row) and the canonical BPSEQ (one row per position, 1-based
+ *       indices), from a {@code File} or an {@code InputStream}, with the tool given or auto-detected, as a string
+ *       or written to a file with {@code processToFile};</li>
+ *   <li>a valid JSON document and a well-formed RNAML document for every tool;</li>
+ *   <li>the same output as the exporters called directly, and a {@code NullPointerException} for a {@code null}
+ *       format, thrown before the input is read.</li>
+ * </ul>
  */
 @DisplayName("RnaUnifier – end-to-end integration")
 class RnaUnifierIntegrationTest {
@@ -112,7 +120,7 @@ class RnaUnifierIntegrationTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(File, BARNABA, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, BARNABA, BPSEQE) produces valid extended BPSEQ")
     void processBarnabaExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
         String result = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQE);
@@ -124,7 +132,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, FR3D, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, FR3D, BPSEQE) produces valid extended BPSEQ")
     void processFr3dExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
         String result = unifier.process(f, ToolType.FR3D, OutputFormat.BPSEQE);
@@ -135,7 +143,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, RNAVIEW, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, RNAVIEW, BPSEQE) produces valid extended BPSEQ")
     void processRnaviewExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/rnaview/1YMO_A.pdb.out");
         String result = unifier.process(f, ToolType.RNAVIEW, OutputFormat.BPSEQE);
@@ -145,7 +153,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, MCANNOTATE, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, MCANNOTATE, BPSEQE) produces valid extended BPSEQ")
     void processMcAnnotateExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/mc-annotate/txt/1YMO_A.txt");
         String result = unifier.process(f, ToolType.MCANNOTATE, OutputFormat.BPSEQE);
@@ -155,7 +163,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, BPNET, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, BPNET, BPSEQE) produces valid extended BPSEQ")
     void processBpnetExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/bpnet/1YMO_A.1YMO_A.out");
         String result = unifier.process(f, ToolType.BPNET, OutputFormat.BPSEQE);
@@ -165,7 +173,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, RNAPOLIS, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, RNAPOLIS, BPSEQE) produces valid extended BPSEQ")
     void processRnapolisExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/rnapolis/1YMO_A.3db");
         String result = unifier.process(f, ToolType.RNAPOLIS, OutputFormat.BPSEQE);
@@ -175,7 +183,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("process(File, X3DNA, BPSEQE) produce BPSEQ extended valid")
+    @DisplayName("process(File, X3DNA, BPSEQE) produces valid extended BPSEQ")
     void processX3dnaExtended() throws IOException, ParseException {
         File f = resourceFile("rna-output/x3dna-dssr/1YMO_A_dssr.json");
         String result = unifier.process(f, ToolType.X3DNA, OutputFormat.BPSEQE);
@@ -189,7 +197,7 @@ class RnaUnifierIntegrationTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(File, BARNABA, BPSEQ) produce BPSEQ canonical withou header")
+    @DisplayName("process(File, BARNABA, BPSEQ) produces canonical BPSEQ without header")
     void processBarnabaCanonical() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
         String result = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQ);
@@ -266,7 +274,7 @@ class RnaUnifierIntegrationTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("processToFile write the output on destination file")
+    @DisplayName("processToFile writes the output to the destination file")
     void processToFileWritesOutput(@TempDir Path tempDir) throws IOException, ParseException {
         File input = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
         File output = tempDir.resolve("output.ebpseq").toFile();
@@ -278,7 +286,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("processToFile: the file content is the same of process()")
+    @DisplayName("processToFile: the file content is the same as process()")
     void processToFileContentMatchesProcess(@TempDir Path tempDir) throws IOException, ParseException {
         File input = resourceFile("rna-output/fr3d/1YMO_A_A_basepair.json");
         File output = tempDir.resolve("out.ebpseq").toFile();
@@ -291,7 +299,7 @@ class RnaUnifierIntegrationTest {
     }
 
     @Test
-    @DisplayName("processToFile with auto-detect create the file correctly")
+    @DisplayName("processToFile with auto-detect creates the file correctly")
     void processToFileAutoDetect(@TempDir Path tempDir) throws IOException, ParseException {
         File input = resourceFile("rna-output/rnaview/1YMO_A.pdb.out");
         File output = tempDir.resolve("auto.ebpseq").toFile();
@@ -308,7 +316,7 @@ class RnaUnifierIntegrationTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("process(InputStream, BARNABA, BPSEQE) produce BPSEQ valid")
+    @DisplayName("process(InputStream, BARNABA, BPSEQE) produces valid BPSEQ")
     void processInputStream() throws IOException, ParseException {
         try (
             InputStream is = getClass()
@@ -346,11 +354,11 @@ class RnaUnifierIntegrationTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  Invariant: extended contains more information of canonical       //
+    //  Invariant: extended contains more information than canonical     //
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("Extended output contains more rows/character than the canonical output")
+    @DisplayName("Extended output contains more rows/characters than the canonical output")
     void extendedLongerThanCanonical() throws IOException, ParseException {
         File f = resourceFile("rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out");
         String extended = unifier.process(f, ToolType.BARNABA, OutputFormat.BPSEQE);
@@ -363,7 +371,7 @@ class RnaUnifierIntegrationTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  OutputFormat JSON / RNAML (task #33)                              //
+    //  OutputFormat JSON / RNAML                                         //
     // ------------------------------------------------------------------ //
 
     /** One real fixture per tool, the same ones used by the tests above. */

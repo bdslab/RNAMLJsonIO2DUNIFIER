@@ -32,7 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link JsonExporter} (Task 17, revised Task 19 and Task 40), against the schema in
+ * Tests for {@link JsonExporter}, against the schema in
  * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.4.0).
  *
  * <p>{@link #threePairsSharingAResidue()} builds a small synthetic structure with two base
@@ -96,7 +96,7 @@ class JsonExporterTest {
     void threePairsSharingAResidue() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
-        // task #40: 0.3.0 -> 0.4.0 (labelSeqId, structure.labelAsymId, nullable authSeqId)
+        // 0.3.0 -> 0.4.0 (labelSeqId, structure.labelAsymId, nullable authSeqId)
         assertEquals("0.4.0", root.get("schemaVersion").asText());
 
         JsonNode structure = root.get("structure");
@@ -172,7 +172,7 @@ class JsonExporterTest {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
         JsonNode residue = root.get("residues").get(0);
-        // task #40: labelSeqId is a new key of residues[], always written
+        // labelSeqId is a new key of residues[], always written
         for (String key : new String[] { "position", "authSeqId", "insertionCode", "residueName", "labelSeqId" }) {
             assertTrue(residue.has(key), "missing key: " + key);
         }
@@ -195,7 +195,7 @@ class JsonExporterTest {
 
         assertTrue(root.get("structure").has("modelId"));
         assertTrue(root.get("structure").has("authAsymId"));
-        assertTrue(root.get("structure").has("labelAsymId"), "task #40: new key of structure");
+        assertTrue(root.get("structure").has("labelAsymId"), "new key of structure");
         assertTrue(root.get("structure").get("labelAsymId").isNull(), "no reference: explicit null");
         assertTrue(root.get("structure").has("provenance"));
 
@@ -216,7 +216,7 @@ class JsonExporterTest {
     }
 
     @Test
-    @DisplayName("interChain is never written, on basePairs[] or stackings[] (Task 16: the field was removed from the model)")
+    @DisplayName("interChain is never written, on basePairs[] or stackings[] (the field was removed from the model)")
     void interChainNeverPresent() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
@@ -229,7 +229,7 @@ class JsonExporterTest {
     }
 
     @Test
-    @DisplayName("originalLabel is never written on basePairs[] (Task 19: the field was removed from the model)")
+    @DisplayName("originalLabel is never written on basePairs[] (the field was removed from the model)")
     void originalLabelNeverPresent() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 

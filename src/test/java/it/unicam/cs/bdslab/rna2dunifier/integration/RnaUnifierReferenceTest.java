@@ -63,7 +63,7 @@ import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
 
 /**
- * Tests of the methods of {@link RnaUnifier} that use a reference (task #38): {@code process}, {@code processLocal},
+ * Tests of the methods of {@link RnaUnifier} that use a reference: {@code process}, {@code processLocal},
  * {@code parse} and {@code parseLocal}. The download is replaced by a fake {@link CifDownloader} that copies a
  * fixture; a {@link ProxySelector} records every network access attempt, and none is allowed.
  *
@@ -636,11 +636,11 @@ class RnaUnifierReferenceTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #40: JSON with a reference has the complete residue table
+    // JSON with a reference has the complete residue table
     // -------------------------------------------------------------------------
 
     @Test
-    @DisplayName("task #40: process/processLocal/parse con riferimento: il JSON ha la tabella completa 1..76 con i non modellati; RNAML invariato")
+    @DisplayName("process/processLocal/parse con riferimento: il JSON ha la tabella completa 1..76 con i non modellati; RNAML invariato")
     void jsonWithReferenceHasTheCompleteTable() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         File tool = file(BPNET_4PLX_B);
@@ -698,11 +698,11 @@ class RnaUnifierReferenceTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #41: the letter of the parent of the modified residues, end to end
+    // The letter of the parent of the modified residues, end to end
     // -------------------------------------------------------------------------
 
     @Test
-    @DisplayName("task #41: x3dna 5LZA catena a con la fixture: BPSEQ e JSON hanno la lettera del padre nei modificati, e il riallineatore non trova lettere discordanti")
+    @DisplayName("x3dna 5LZA catena a con la fixture: BPSEQ e JSON hanno la lettera del padre nei modificati, e il riallineatore non trova lettere discordanti")
     void modifiedResiduesHaveTheParentLetterEndToEnd() throws Exception {
         File tool = file("rna-output/x3dna-dssr/5LZA_a_1_dssr.json");
         File ref = file("mmcif/5LZA_chain_a_C1prime.cif");

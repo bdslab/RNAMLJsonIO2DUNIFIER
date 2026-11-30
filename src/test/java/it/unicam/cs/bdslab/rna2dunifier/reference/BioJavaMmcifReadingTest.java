@@ -51,9 +51,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Documents how BioJava 6.0.0 really reads the mmCIF fixtures in {@code src/test/resources/mmcif}
- * (task #34). No production class is involved: these tests only fix the facts the future
- * {@code ChainReferenceReader} (task #35) will rely on.
+ * Documents how BioJava 6.0.0 really reads the mmCIF fixtures in {@code src/test/resources/mmcif}.
+ * No production class is involved: these tests only fix the facts the future
+ * {@code ChainReferenceReader} will rely on.
  *
  * <p>Every expected value comes from the text of the fixture, checked independently of BioJava:
  * either hard-coded after a check with a script on the downloaded file (the comment says which),

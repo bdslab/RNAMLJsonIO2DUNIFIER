@@ -42,12 +42,12 @@ import org.w3c.dom.Element;
 /**
  * Exports an {@link EnrichedRNASecondaryStructure} to RNAML (Waugh et al. 2002, <i>RNA</i>
  * 8:707-717), per the mapping in {@code docs/design/rnaml-export/rnaml-mapping-spec.md} and the
- * real DTD transcribed there in full (Task 18).
+ * real DTD transcribed there in full.
  *
  * <p>A document represents one tool's analysis of one structure, written as a single
  * {@code <molecule>} (no {@code <interactions>} element, no inter-chain placement logic: the
- * model carries a single {@code authAsymId} per document since Task 17, and {@code interChain}
- * itself was removed from the model in Task 16). The exporter only writes to element/attribute
+ * model carries a single {@code authAsymId} per document, and {@code interChain}
+ * itself was removed from the model). The exporter only writes to element/attribute
  * slots that exist in the real DTD: there is no extension mechanism (the relators rejected the
  * structured-{@code comment} proposal from the 0.1.0 design), so {@code saengerClassification},
  * stacking {@code topology}, the chain letter ({@code authAsymId}), and {@code insertionCode}

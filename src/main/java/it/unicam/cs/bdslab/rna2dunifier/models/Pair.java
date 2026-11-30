@@ -40,7 +40,7 @@ public final class Pair {
     private final String nucleotide1;
     private final String nucleotide2;
 
-    // Optional enrichment fields (WP5): never set by the constructors below, only by
+    // Optional enrichment fields: never set by the constructors below, only by
     // Builder#build(). Left out of equals()/hashCode()/toString() on purpose, so identity
     // and existing behavior (e.g. bpnet's Set<Pair> deduplication) are unaffected.
     private ResidueId residue1;
@@ -156,7 +156,7 @@ public final class Pair {
 
     /**
      * Returns the identity of the residue at {@link #getPos1()}, if the source listener
-     * populated it (WP5 enrichment data: chain, raw residue name, tool‑reported numbering).
+     * populated it (enrichment data: chain, raw residue name, tool‑reported numbering).
      *
      * @return the first residue's {@link ResidueId}, or {@code null} if not populated
      */
@@ -166,7 +166,7 @@ public final class Pair {
 
     /**
      * Returns the identity of the residue at {@link #getPos2()}, if the source listener
-     * populated it (WP5 enrichment data: chain, raw residue name, tool‑reported numbering).
+     * populated it (enrichment data: chain, raw residue name, tool‑reported numbering).
      *
      * @return the second residue's {@link ResidueId}, or {@code null} if not populated
      */
@@ -178,7 +178,7 @@ public final class Pair {
      * Returns the raw Leontis‑Westhof edge used by the residue at {@link #getPos1()}, exactly
      * as reported by the source tool — {@code "W"}, {@code "H"}, or {@code "S"} — <strong>not</strong>
      * reordered the way {@link #getType()} canonicalises the pair's edges when resolving its
-     * symmetric 12‑family classification (WP4 task #10; see {@link BondType#extractRawEdges}).
+     * symmetric 12‑family classification (see {@link BondType#extractRawEdges}).
      *
      * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if the source tool does
      *         not report a recognisable edge for this side of the pair (e.g. a stacking
@@ -201,7 +201,7 @@ public final class Pair {
     /**
      * Returns the pair's strand orientation as reported verbatim by the source tool — e.g.
      * {@code "antiparallel"} or {@code "parallel"} — describing how the two residues' strands
-     * run relative to each other (WP4 task #11). Unlike {@link #getFirstEdge()}/
+     * run relative to each other. Unlike {@link #getFirstEdge()}/
      * {@link #getSecondEdge()}, this is a single, pair‑level value, not one per residue.
      *
      * @return the raw strand orientation, or {@code null} if the source tool does not report
@@ -212,8 +212,8 @@ public final class Pair {
     }
 
     /**
-     * Returns the pair's Saenger classification, verbatim as reported by the source tool (WP4
-     * task #12) — e.g. {@code "XIX"} (RNAview/mc‑annotate) or {@code "19-XIX"} (x3dna‑DSSR).
+     * Returns the pair's Saenger classification, verbatim as reported by the source tool
+     * — e.g. {@code "XIX"} (RNAview/mc‑annotate) or {@code "19-XIX"} (x3dna‑DSSR).
      * Each tool's own raw format is preserved as‑is, with no reformatting or cross‑tool
      * harmonisation. A tool's own "not applicable" marker (RNAview's {@code "n/a"},
      * x3dna‑DSSR's {@code "--"}) is treated as absent, i.e. mapped to {@code null} here rather
@@ -229,7 +229,7 @@ public final class Pair {
     /**
      * Returns the topology of this stacking interaction, verbatim as reported by the source
      * tool — e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or {@code "inward"}
-     * (RNAPDBee terminology; WP4 task #13) — describing the relative orientation of the two
+     * (RNAPDBee terminology) — describing the relative orientation of the two
      * stacked bases' rings, not to be confused with coaxial stacking between helices (out of
      * scope, determinable downstream from individual stacking interactions). Only meaningful
      * when {@link #getType()} is {@link BondType#STACKING}; {@code null} for base‑pair lines,
@@ -383,7 +383,7 @@ public final class Pair {
         }
 
         /**
-         * Sets the identity of the residue at {@code pos1} (WP5 enrichment data).
+         * Sets the identity of the residue at {@code pos1} (enrichment data).
          *
          * @param residue1 the first residue's {@link ResidueId}
          * @return this builder
@@ -394,7 +394,7 @@ public final class Pair {
         }
 
         /**
-         * Sets the identity of the residue at {@code pos2} (WP5 enrichment data).
+         * Sets the identity of the residue at {@code pos2} (enrichment data).
          *
          * @param residue2 the second residue's {@link ResidueId}
          * @return this builder
@@ -406,7 +406,7 @@ public final class Pair {
 
         /**
          * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the residue at
-         * {@code pos1} (WP4 task #10).
+         * {@code pos1}.
          *
          * @param firstEdge {@code "W"}, {@code "H"}, or {@code "S"}
          * @return this builder
@@ -418,7 +418,7 @@ public final class Pair {
 
         /**
          * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the residue at
-         * {@code pos2} (WP4 task #10).
+         * {@code pos2}.
          *
          * @param secondEdge {@code "W"}, {@code "H"}, or {@code "S"}
          * @return this builder
@@ -429,8 +429,7 @@ public final class Pair {
         }
 
         /**
-         * Sets the pair's strand orientation, verbatim as reported by the source tool (WP4
-         * task #11).
+         * Sets the pair's strand orientation, verbatim as reported by the source tool.
          *
          * @param strandOrientation e.g. {@code "antiparallel"} or {@code "parallel"}
          * @return this builder
@@ -441,8 +440,7 @@ public final class Pair {
         }
 
         /**
-         * Sets the pair's Saenger classification, verbatim as reported by the source tool
-         * (WP4 task #12).
+         * Sets the pair's Saenger classification, verbatim as reported by the source tool.
          *
          * @param saengerClassification e.g. {@code "XIX"} or {@code "19-XIX"}
          * @return this builder
@@ -454,7 +452,7 @@ public final class Pair {
 
         /**
          * Sets the topology of this stacking interaction, verbatim as reported by the source
-         * tool (WP4 task #13).
+         * tool.
          *
          * @param stackingTopology e.g. {@code "upward"}, {@code "downward"}, {@code "outward"},
          *                         or {@code "inward"}

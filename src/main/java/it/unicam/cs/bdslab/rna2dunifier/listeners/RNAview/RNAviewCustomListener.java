@@ -33,17 +33,16 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Base pair lines – extracts positions (from assigned numbers) and nucleotide types</li>
  *   <li>Base pair lines – extracts the chain identifier and tool‑reported residue number
- *       for each residue into a {@link ResidueId} (WP5 task #3), including the raw
- *       (non‑normalised) residue code (WP5 task #5)</li>
+ *       for each residue into a {@link ResidueId}, including the raw
+ *       (non‑normalised) residue code</li>
  *   <li>Annotation – determines bond type from edge pair and orientation,
  *       or marks stacking interactions</li>
  *   <li>Conversion of RNAview edge notations into internal {@link BondType} format,
  *       handling special cases like ".", "?", "-", "+"</li>
  *   <li>Preserving which raw edge belongs to which residue in {@link Pair#getFirstEdge()}/
- *       {@link Pair#getSecondEdge()}, since {@link BondType}'s canonicalisation alone cannot
- *       (WP4 task #10)</li>
+ *       {@link Pair#getSecondEdge()}, since {@link BondType}'s canonicalisation alone cannot</li>
  *   <li>Reading the pair's Saenger classification from the optional trailing {@code SAENGER}
- *       token, previously never read (WP4 task #12)</li>
+ *       token, previously never read</li>
  * </ul>
  *
  * <p>The actual edge‑pair to bond‑type mapping is delegated to a static inner helper class
@@ -156,13 +155,13 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         }
         pairBuilder.setNucleotide1(normalizeResidue(bases[0])).setNucleotide2(normalizeResidue(bases[1]));
 
-        // WP5 task #3: chain identifier + tool-reported residue number, from the two CHAIN/NUMBER
+        // Chain identifier + tool-reported residue number, from the two CHAIN/NUMBER
         // token pairs bracketing BASE_PAIR ("<chain1>: <num1> base1-base2 <num2> <chain2>:").
         // ctx.CHAIN(0)/ctx.NUMBER(0) precede BASE_PAIR and describe bases[0]; ctx.CHAIN(1)/
         // ctx.NUMBER(1) follow it and describe bases[1] — the grammar rule is a strict sequential
         // list, so this is the only consistent token-to-residue assignment.
         if (ctx.CHAIN() != null && ctx.CHAIN().size() == 2 && ctx.NUMBER() != null && ctx.NUMBER().size() == 2) {
-            // WP5 task #5: residueName carries the raw base code (bases[0]/bases[1]), not the
+            // residueName carries the raw base code (bases[0]/bases[1]), not the
             // "N"-normalised value used for nucleotide1/nucleotide2 above — normalizeResidue()'s
             // forced-N behaviour is preserved unchanged for BpseqExporter's compact sequence.
             pairBuilder
@@ -184,7 +183,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             logger.warn("Unexpected number of CHAIN/NUMBER tokens in basePairLine: {}", ctx.getText());
         }
 
-        // WP4 task #12: Saenger classification, e.g. "XIX", or the bifurcated/other notation
+        // Saenger classification, e.g. "XIX", or the bifurcated/other notation
         // "!(b_s)" - kept exactly as reported, no reformatting. RNAview's own "n/a" marker
         // means "not applicable", so it is treated the same as the field being absent (null),
         // not stored as the literal string "n/a". Not present on "stacked" lines (no Saenger
@@ -290,7 +289,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
          * The result of converting an RNAview edge pair: the resolved (canonicalised)
          * {@link BondType} family, plus the raw, position‑faithful edge letters — which
          * residue (first vs second, i.e. {@code pos1} vs {@code pos2}) had which edge before
-         * that canonicalisation (WP4 task #10).
+         * that canonicalisation.
          *
          * @param type       the resolved {@link BondType}, exactly as before this task
          * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}

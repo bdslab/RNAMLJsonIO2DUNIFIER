@@ -86,7 +86,7 @@ class X3dnaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #6: PDB ID from metadata.str_id (full JSON variant only)
+    // PDB ID from metadata.str_id (full JSON variant only)
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("Full JSON – PDB ID read from metadata.str_id")
@@ -192,7 +192,7 @@ class X3dnaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #3: chain identifier (previously discarded from "A.G1"-style identifiers)
+    // Chain identifier (previously discarded from "A.G1"-style identifiers)
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("Pair-only JSON – chain prefix populated on ResidueId (nt1='A.G1', nt2='A.C29')")
@@ -218,7 +218,7 @@ class X3dnaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #5: raw (non-"N"-normalised) residueName on ResidueId
+    // Raw (non-"N"-normalised) residueName on ResidueId
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("4PLX_B – modified residue 'GTP' (nt1='B.GTP1') keeps its raw code, nucleotide1 stays 'N'")
@@ -245,7 +245,7 @@ class X3dnaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #28: modified residues (leading digit, inner digit, slash/backslash)
+    // Modified residues (leading digit, inner digit, slash/backslash)
     // -------------------------------------------------------------------------
 
     /** The pair whose two residues have the given authSeqIds, in any orientation. */

@@ -77,7 +77,7 @@
             <scope>compile</scope>
         </dependency>
 
-        <!-- JSON export (Task 17): ObjectNode preserves field insertion order, needed to emit
+        <!-- JSON export: ObjectNode preserves field insertion order, needed to emit
              the documented key order of the JSON export schema. -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -85,7 +85,7 @@
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- BioJava (task #34): reads mmCIF files, to be used to align residue numbers to the
+        <!-- BioJava: reads mmCIF files, to be used to align residue numbers to the
              reference numbering (entity_poly_seq). -->
         <dependency>
             <groupId>org.biojava</groupId>

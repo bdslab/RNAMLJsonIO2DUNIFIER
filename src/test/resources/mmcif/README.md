@@ -1,6 +1,6 @@
 # mmCIF fixtures
 
-Real mmCIF files from the RCSB PDB, used by `BioJavaMmcifReadingTest` (task #34) to document how
+Real mmCIF files from the RCSB PDB, used by `BioJavaMmcifReadingTest` to document how
 BioJava 6.0.0 reads them offline. They are fixtures, not data to edit: no value inside them was
 changed, only whole blocks and `_atom_site` rows were dropped (see below).
 
@@ -73,7 +73,7 @@ reader inside the test.
 The values checked in the tests come from a second, independent script (also not committed) that parsed the
 downloaded originals.
 
-## `5LZA_chain_v_C1prime.cif` (task #35)
+## `5LZA_chain_v_C1prime.cif`
 
 Added for the chain with an insertion code. Same reduction as `5LZA_chain_a_C1prime.cif`, but for the author chain
 `v`: the fMet-tRNA (entity 22, `label_asym_id` V, 77 nucleotides, 4 modified residues `4SU`, `H2U`, `5MU`, `PSU`).
@@ -88,7 +88,7 @@ Added for the chain with an insertion code. Same reduction as `5LZA_chain_a_C1pr
   `A`, while SEQRES position 17 is author number 17 without a code. Author numbers are `seq_id` for 1-17 and `seq_id - 1` for 18-77.
 - Procedure: the same throwaway script as above, run on the same original.
 
-## `4PLX_chain_B.pdb` (task #35)
+## `4PLX_chain_B.pdb`
 
 A PDB-format file derived from the `4PLX.cif` above (nothing downloaded), to have a local PDB without SEQRES.
 
@@ -104,7 +104,7 @@ A PDB-format file derived from the `4PLX.cif` above (nothing downloaded), to hav
 
 With these two files the directory is about 2.6 MB.
 
-## `2K95_models1-2.cif` (task #47)
+## `2K95_models1-2.cif`
 
 The NMR structure 2K95 with its first two models, to test `modelNumber` and `modelId` (it is the only fixture with more
 than one model). Same reduction as `2K95_model1.cif`, keeping two models instead of one.

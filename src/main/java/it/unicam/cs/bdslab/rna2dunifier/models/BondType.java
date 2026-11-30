@@ -120,7 +120,7 @@ public enum BondType {
      * for an implicit canonical Watson‑Crick pair, or bpnet's {@code z}/{@code g}, both of
      * which callers must remap to a real edge letter themselves first, since those mappings
      * are tool‑specific, not part of the Leontis‑Westhof vocabulary) yields {@code null}
-     * rather than a guessed value (WP4 task #10).
+     * rather than a guessed value.
      *
      * @param c the raw character
      * @return {@code "W"}, {@code "H"}, or {@code "S"}, or {@code null} if {@code c} is none
@@ -137,7 +137,7 @@ public enum BondType {
      * <strong>without</strong> the canonicalising reorder that {@link #fromString} applies when
      * resolving the symmetric 12‑family classification — this is what lets a caller keep track
      * of which edge belongs to the pair's first residue versus its second, information
-     * {@link #fromString}'s result alone cannot carry (WP4 task #10; see real non‑canonical‑order
+     * {@link #fromString}'s result alone cannot carry (see real non‑canonical‑order
      * examples in FR3D's {@code "bp"}, x3dna‑DSSR's {@code "LW"}, and RNApolis' interaction‑type
      * fields, e.g. {@code "cSW"}).
      *

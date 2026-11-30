@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -155,7 +155,7 @@ class PairTest {
     }
 
     @Test
-    @DisplayName("Builder produce a Pair equal to the constructor")
+    @DisplayName("Builder produces a Pair equal to the constructor")
     void builderEquivalentToConstructor() {
         Pair fromConstructor = new Pair(3, 11, "G", "C", BondType.LEONTIS_WESTHOF_tWH);
         Pair fromBuilder = new Pair.Builder()

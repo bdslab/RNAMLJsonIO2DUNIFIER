@@ -65,7 +65,7 @@ public final class StackingInteraction extends Interaction {
     /**
      * Returns the topology of this stacking interaction, verbatim as reported by the source
      * tool — e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or {@code "inward"}
-     * (RNAPDBee terminology; WP4 task #13). mc‑annotate only today: it is the only one of the
+     * (RNAPDBee terminology). mc‑annotate only today: it is the only one of the
      * seven tools that reports a per‑stack topology; confirmed by direct inspection of every
      * other tool's real sample data. Describes the relative orientation of the two stacked
      * bases' rings — <strong>not</strong> coaxial stacking between helices, which the relator
@@ -124,7 +124,7 @@ public final class StackingInteraction extends Interaction {
 
         /**
          * Sets the topology of this stacking interaction, verbatim as reported by the source
-         * tool (WP4 task #13).
+         * tool.
          *
          * @param topology e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or
          *                 {@code "inward"}

@@ -46,7 +46,7 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
 /**
- * Tests for {@link RnamlExporter} (Task 18), against the real DTD transcribed in
+ * Tests for {@link RnamlExporter}, against the real DTD transcribed in
  * {@code docs/design/rnaml-export/rnaml-mapping-spec.md}.
  *
  * <p>{@link #threePairsSharingAResidue()} mirrors {@code JsonExporterTest}'s fixture: two base
@@ -315,7 +315,7 @@ class RnamlExporterTest {
         EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.BARNABA, "2026-01-01T00:00:00Z");
 
         Document doc = parse(exporter.export(enriched));
-        // task #39 (alternative 3): the table holds the positions 1..5, also for the gap at 3; it used to hold the
+        // the table holds the positions 1..5 (alternative 3), also for the gap at 3; it used to hold the
         // author numbers with "?" for the gap ("1 2 ? 4 5")
         assertEquals("1 2 3 4 5", text(doc, "//numbering-table").trim().replaceAll("\\s+", " "));
         assertEquals("GCNAU", text(doc, "//seq-data"));
@@ -351,7 +351,7 @@ class RnamlExporterTest {
 
         String xml = exporter.export(enriched);
         Document doc = parse(xml);
-        // task #39: the author number is not in the table any more, so a missing one changes nothing: "1 2"
+        // The author number is not in the table any more, so a missing one changes nothing: "1 2"
         // (it used to be "? 2")
         String table = text(doc, "//numbering-table").trim().replaceAll("\\s+", " ");
         assertEquals("1 2", table);
@@ -371,7 +371,7 @@ class RnamlExporterTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #39: one numbering-system, with the positions 1..N (alternative 3)
+    // One numbering-system, with the positions 1..N (alternative 3)
     // -------------------------------------------------------------------------
 
     private static String expectedTable(int length) {
@@ -388,7 +388,7 @@ class RnamlExporterTest {
     }
 
     @Test
-    @DisplayName("task #39: exactly one numbering-system (num1, used-in-file true) and no numbering-range")
+    @DisplayName("exactly one numbering-system (num1, used-in-file true) and no numbering-range")
     void oneNumberingSystemAndNoRange() throws Exception {
         Document doc = parse(exporter.export(threeResidueStructure()));
 
@@ -417,7 +417,7 @@ class RnamlExporterTest {
     };
 
     @Test
-    @DisplayName("task #39: for each of the seven tools the numbering-table is 1..N, N = length of seq-data, with no '?'")
+    @DisplayName("for each of the seven tools the numbering-table is 1..N, N = length of seq-data, with no '?'")
     void numberingTableIsOneToNForEveryTool() throws Exception {
         for (String[] entry : REAL_FILES) {
             ToolType tool = ToolType.valueOf(entry[0]);
@@ -441,7 +441,7 @@ class RnamlExporterTest {
     }
 
     @Test
-    @DisplayName("task #39: with a reference the table is 1..76 and seq-data has 76 letters, with no base-id at the unmodelled 56-58; without it 1..73")
+    @DisplayName("with a reference the table is 1..76 and seq-data has 76 letters, with no base-id at the unmodelled 56-58; without it 1..73")
     void numberingTableWithAndWithoutReference() throws Exception {
         it.unicam.cs.bdslab.rna2dunifier.RnaUnifier unifier = new it.unicam.cs.bdslab.rna2dunifier.RnaUnifier();
         java.io.File tool = resourceFile("rna-output/bpnet/4PLX_B.4PLX_B.out");
@@ -484,7 +484,7 @@ class RnamlExporterTest {
     }
 
     @Test
-    @DisplayName("task #39: the document stays well-formed and keeps its DOCTYPE")
+    @DisplayName("the document stays well-formed and keeps its DOCTYPE")
     void documentKeepsDoctypeAndIsWellFormed() throws Exception {
         String xml = exporter.export(threeResidueStructure());
         assertTrue(xml.contains("<!DOCTYPE rnaml SYSTEM \"rnaml.dtd\">"));
