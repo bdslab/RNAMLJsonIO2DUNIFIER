@@ -20,14 +20,22 @@ import it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher;
 import it.unicam.cs.bdslab.rna2dunifier.exporter.BpseqExporter;
 import it.unicam.cs.bdslab.rna2dunifier.exporter.JsonExporter;
 import it.unicam.cs.bdslab.rna2dunifier.exporter.RnamlExporter;
+import it.unicam.cs.bdslab.rna2dunifier.models.EnrichedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ParserFactory;
 import it.unicam.cs.bdslab.rna2dunifier.parser.RnaStructureParser;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader;
+import it.unicam.cs.bdslab.rna2dunifier.reference.CifDownloader;
+import it.unicam.cs.bdslab.rna2dunifier.reference.RcsbCifDownloader;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer;
 import java.io.*;
 import java.nio.file.Files;
 import java.text.ParseException;
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Main entry point for the RNA secondary structure unification pipeline.
@@ -47,10 +55,30 @@ import java.util.Objects;
  *   <li>{@link OutputFormat#RNAML}: an RNAML document ({@link RnamlExporter#export})</li>
  * </ul>
  *
+ * <p>There are two ways to use it.
+ * <ul>
+ *   <li><strong>Without a reference</strong> ({@code process} and {@code processToFile} with the tool output only):
+ *       the positions are those that the tool output gives, as they are.</li>
+ *   <li><strong>With a reference</strong> ({@code process}, {@code processLocal}, {@code parse} and
+ *       {@code parseLocal} with a PDB ID or a local file): the index of every output format is the position of
+ *       the residue in the full sequence of the reference chain ({@code _entity_poly_seq.num}, from 1, with the
+ *       residues without coordinates included). The reference is an mmCIF file downloaded from RCSB for a PDB ID
+ *       ({@code process}, {@code parse}) or a local mmCIF or PDB file ({@code processLocal}, {@code parseLocal}).
+ *       The {@code parse} methods return the {@link EnrichedRNASecondaryStructure} instead of a string.</li>
+ * </ul>
+ *
+ * <p>With a reference, the tool output must describe a single chain, and {@code authChainId} (the author chain
+ * identifier, {@code auth_asym_id}) selects the chain <em>of the reference</em>. A residue whose own author chain
+ * is a different one makes its pair be discarded with a warning; so do the pairs with a residue that is not in the
+ * reference or has no coordinates. {@code modelNumber} (1-based, 1 when omitted) selects the model of the reference.
+ * Every such method also exists without the {@link ToolType}, which is then detected automatically.
+ *
  * <p>The unification process consists of:
  * <ol>
  *   <li>Selecting the appropriate parser based on the tool type (or auto‑detecting it)</li>
  *   <li>Parsing the input into an {@link ExtendedRNASecondaryStructure}</li>
+ *   <li>With a reference only: reading the reference ({@link ChainReferenceReader}) and moving the positions onto it
+ *       ({@link ReferenceReindexer})</li>
  *   <li>Exporting the structure in the requested {@link OutputFormat}; for JSON and RNAML the
  *       structure is first enriched with {@link RnaModelEnricher#enrich(ExtendedRNASecondaryStructure, ToolType)},
  *       which records the execution time at call time</li>
@@ -63,21 +91,38 @@ import java.util.Objects;
  * @see BpseqExporter
  * @see JsonExporter
  * @see RnamlExporter
+ * @see ChainReferenceReader
+ * @see ReferenceReindexer
  */
 public class RnaUnifier {
+
+    private static final Logger logger = LoggerFactory.getLogger(RnaUnifier.class);
 
     private final BpseqExporter exporter;
     private final JsonExporter jsonExporter;
     private final RnamlExporter rnamlExporter;
+    private final CifDownloader downloader;
 
     public RnaUnifier() {
         this(new BpseqExporter());
     }
 
     public RnaUnifier(BpseqExporter exporter) {
+        this(exporter, new RcsbCifDownloader());
+    }
+
+    /**
+     * Creates an instance with the given way to obtain the mmCIF of a PDB ID (used by {@code process} and
+     * {@code parse} with a PDB ID); a different one is useful in tests, to avoid the network.
+     *
+     * @param exporter   the BPSEQ exporter
+     * @param downloader the downloader of the mmCIF files
+     */
+    public RnaUnifier(BpseqExporter exporter, CifDownloader downloader) {
         this.exporter = exporter;
         this.jsonExporter = new JsonExporter();
         this.rnamlExporter = new RnamlExporter();
+        this.downloader = Objects.requireNonNull(downloader, "downloader");
     }
 
     /**
@@ -203,5 +248,872 @@ public class RnaUnifier {
         throws IOException, ParseException {
         String output = process(inputFile, format);
         Files.write(outputFile.toPath(), output.getBytes());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  process  (reference downloaded from RCSB)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(File toolOutput, ToolType toolType, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return process(toolOutput, toolType, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, downloads the mmCIF file of the structure from RCSB and aligns the
+     * positions of the tool to the reference numbering: the position of a residue in the full sequence of the
+     * chain of the reference ({@code _entity_poly_seq.num}, from 1, with the residues without coordinates
+     * included). The result is the string of the requested format.
+     *
+     * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
+     * A residue whose own author chain differs from {@code authChainId} makes its pair be discarded, with a warning;
+     * so do the pairs with a residue that is not in the reference or has no coordinates. The reference is read
+     * offline and, when downloaded, its temporary file is always deleted. See {@link ReferenceReindexer}.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(File toolOutput, ToolType toolType, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, null, pdbId, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it detects the tool automatically, uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(File toolOutput, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return process(toolOutput, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it detects the tool automatically.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(File toolOutput, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, null, pdbId, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it reads the tool output from a stream, uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(InputStream toolOutput, ToolType toolType, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return process(toolOutput, toolType, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it reads the tool output from a stream.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(InputStream toolOutput, ToolType toolType, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, null, pdbId, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped), uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(InputStream toolOutput, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return process(toolOutput, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #process(File, ToolType, OutputFormat, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped).
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String process(InputStream toolOutput, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, null, pdbId, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    // ------------------------------------------------------------------ //
+    //  processLocal  (local reference file)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(File toolOutput, ToolType toolType, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return processLocal(toolOutput, toolType, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool and aligns its positions to the reference numbering read from a
+     * local mmCIF or PDB file: the position of a residue in the full sequence of the chain of the reference
+     * ({@code _entity_poly_seq.num}, from 1, with the residues without coordinates included; for a PDB file, or for
+     * a chain of an mmCIF file without full sequence, the ordinal among the residues with atoms). The result is
+     * the string of the requested format.
+     *
+     * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
+     * A residue whose own author chain differs from {@code authChainId} makes its pair be discarded, with a warning;
+     * so do the pairs with a residue that is not in the reference or has no coordinates. The reference is read
+     * offline and, when downloaded, its temporary file is always deleted. See {@link ReferenceReindexer}.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(File toolOutput, ToolType toolType, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, referenceFile, null, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it detects the tool automatically, uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(File toolOutput, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return processLocal(toolOutput, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it detects the tool automatically.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(File toolOutput, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, referenceFile, null, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it reads the tool output from a stream, uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(InputStream toolOutput, ToolType toolType, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return processLocal(toolOutput, toolType, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it reads the tool output from a stream.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(InputStream toolOutput, ToolType toolType, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, referenceFile, null, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped), uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(InputStream toolOutput, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return processLocal(toolOutput, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped).
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the structure in the requested format
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public String processLocal(InputStream toolOutput, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, referenceFile, null, authChainId, modelNumber);
+        return export(reindexed, format);
+    }
+
+    // ------------------------------------------------------------------ //
+    //  parse  (reference downloaded from RCSB)  (returns the enriched structure)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(File toolOutput, ToolType toolType, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return parse(toolOutput, toolType, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, downloads the mmCIF file of the structure from RCSB and aligns the
+     * positions of the tool to the reference numbering (see {@link #process(File, ToolType, OutputFormat, String, String, int)}).
+     * The result is the enriched structure, before any export.
+     *
+     * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
+     * A residue whose own author chain differs from {@code authChainId} makes its pair be discarded, with a warning;
+     * so do the pairs with a residue that is not in the reference or has no coordinates. The reference is read
+     * offline and, when downloaded, its temporary file is always deleted. See {@link ReferenceReindexer}.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(File toolOutput, ToolType toolType, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, null, pdbId, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it detects the tool automatically, uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(File toolOutput, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return parse(toolOutput, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it detects the tool automatically.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(File toolOutput, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, null, pdbId, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream, uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(InputStream toolOutput, ToolType toolType, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return parse(toolOutput, toolType, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(InputStream toolOutput, ToolType toolType, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, null, pdbId, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped), uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(InputStream toolOutput, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        return parse(toolOutput, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped).
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parse(InputStream toolOutput, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, null, pdbId, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  parseLocal  (local reference file)  (returns the enriched structure)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(File toolOutput, ToolType toolType, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return parseLocal(toolOutput, toolType, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool and aligns its positions to the reference numbering read from a
+     * local mmCIF or PDB file (see {@link #processLocal(File, ToolType, OutputFormat, File, String, int)}).
+     * The result is the enriched structure, before any export.
+     *
+     * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
+     * A residue whose own author chain differs from {@code authChainId} makes its pair be discarded, with a warning;
+     * so do the pairs with a residue that is not in the reference or has no coordinates. The reference is read
+     * offline and, when downloaded, its temporary file is always deleted. See {@link ReferenceReindexer}.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(File toolOutput, ToolType toolType, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), toolType, referenceFile, null, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it detects the tool automatically, uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(File toolOutput, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return parseLocal(toolOutput, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it detects the tool automatically.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(File toolOutput, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(toolOutput, null), null, referenceFile, null, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it reads the tool output from a stream, uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(InputStream toolOutput, ToolType toolType, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return parseLocal(toolOutput, toolType, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it reads the tool output from a stream.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(InputStream toolOutput, ToolType toolType, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), toolType, referenceFile, null, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped), uses model 1 of the reference.
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(InputStream toolOutput, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        return parseLocal(toolOutput, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Same as {@link #parseLocal(File, ToolType, File, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped).
+     *
+     * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @return the enriched structure, with the positions of the reference
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public EnrichedRNASecondaryStructure parseLocal(InputStream toolOutput, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, referenceFile, null, authChainId, modelNumber);
+        return RnaModelEnricher.enrich(reindexed.structure(), reindexed.toolType());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Common path of the methods with a reference                       //
+    // ------------------------------------------------------------------ //
+
+    /** The tool output: a file or a stream (exactly one is not {@code null}). */
+    private record ToolInput(File file, InputStream stream) {}
+
+    /** A structure aligned to the reference, with the tool it comes from (detected, when it was not given). */
+    private record Reindexed(ExtendedRNASecondaryStructure structure, ToolType toolType) {}
+
+    /**
+     * The single path every method with a reference goes through: validation, reference, parsing, alignment.
+     *
+     * @param toolType      the tool, or {@code null} to detect it
+     * @param referenceFile the local reference, or {@code null} when {@code pdbId} is given
+     * @param pdbId         the PDB ID to download the reference for, or {@code null} for a local reference
+     */
+    private Reindexed reindexed(
+        ToolInput input,
+        ToolType toolType,
+        File referenceFile,
+        String pdbId,
+        String authChainId,
+        int modelNumber
+    ) throws IOException, ParseException {
+        if (authChainId.isBlank()) {
+            throw new IllegalArgumentException("authChainId must not be blank");
+        }
+        if (modelNumber < 1) {
+            throw new IllegalArgumentException("modelNumber must be >= 1: " + modelNumber);
+        }
+        if (pdbId != null) {
+            RcsbCifDownloader.requireValidPdbId(pdbId);
+        }
+
+        ChainReference reference = pdbId != null
+            ? readDownloadedReference(pdbId, authChainId, modelNumber)
+            : ChainReferenceReader.read(referenceFile, authChainId, modelNumber);
+
+        if (input.file() != null) {
+            try (InputStream is = new FileInputStream(input.file())) {
+                return parseAndReindex(is, toolType, reference);
+            }
+        }
+        return parseAndReindex(input.stream(), toolType, reference);
+    }
+
+    /** Downloads the mmCIF, reads the reference and always deletes the temporary file. */
+    private ChainReference readDownloadedReference(String pdbId, String authChainId, int modelNumber) throws IOException {
+        File downloaded = Objects.requireNonNull(downloader.download(pdbId), "the downloader returned no file");
+        try {
+            return ChainReferenceReader.read(downloaded, authChainId, modelNumber);
+        } finally {
+            try {
+                Files.deleteIfExists(downloaded.toPath());
+            } catch (IOException e) {
+                logger.warn("Cannot delete the temporary file {}: {}", downloaded, e.toString());
+            }
+        }
+    }
+
+    private static Reindexed parseAndReindex(InputStream stream, ToolType toolType, ChainReference reference)
+        throws IOException, ParseException {
+        InputStream in = stream;
+        ToolType type = toolType;
+        if (type == null) {
+            BufferedInputStream buffered = new BufferedInputStream(stream);
+            type = ParserFactory.detectTool(buffered);
+            in = buffered;
+        }
+        ExtendedRNASecondaryStructure parsed = ParserFactory.getParser(type).parse(in);
+        return new Reindexed(ReferenceReindexer.reindex(parsed, type, reference), type);
+    }
+
+    private String export(Reindexed reindexed, OutputFormat format) {
+        ExtendedRNASecondaryStructure structure = reindexed.structure();
+        return switch (format) {
+            case BPSEQ -> this.exporter.printCanonicalBPSEQ(structure);
+            case BPSEQE -> this.exporter.printExtendedBPSEQ(structure);
+            case JSON -> this.jsonExporter.export(RnaModelEnricher.enrich(structure, reindexed.toolType()));
+            case RNAML -> this.rnamlExporter.export(RnaModelEnricher.enrich(structure, reindexed.toolType()));
+        };
     }
 }

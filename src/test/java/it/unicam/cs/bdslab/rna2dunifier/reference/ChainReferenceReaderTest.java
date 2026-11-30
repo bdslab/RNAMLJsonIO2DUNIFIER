@@ -171,7 +171,7 @@ class ChainReferenceReaderTest {
         ChainReference ref = ChainReferenceReader.read(file(F_4PLX), "B");
         assertEquals(ReferenceSource.MMCIF_WITH_SEQRES, ref.source());
         assertEquals("B", ref.authChainId());
-        assertEquals(1, ref.modelNr());
+        assertEquals(1, ref.modelNumber());
         // Checked with a script on the downloaded 4PLX.cif: _entity_poly_seq entity 1 has 76 rows (num 1..76),
         // GTP at 1 and A23 at 76; chain B (label B, entity 1) has no _atom_site row for seq_id 56, 57, 58 (their
         // auth_seq_num in _pdbx_poly_seq_scheme is "?"), every other position has atoms and auth_seq_num == seq_id.
@@ -464,7 +464,7 @@ class ChainReferenceReaderTest {
         );
         assertTrue(model.getMessage().contains("1 model"), model.getMessage());
         assertThrows(IllegalArgumentException.class, () -> ChainReferenceReader.read(file(F_4PLX), "B", 0));
-        assertEquals(1, ChainReferenceReader.read(file(F_4PLX), "B", 1).modelNr());
+        assertEquals(1, ChainReferenceReader.read(file(F_4PLX), "B", 1).modelNumber());
 
         // missing file
         assertThrows(IOException.class, () -> ChainReferenceReader.read(tempDir.resolve("missing.cif").toFile(), "A"));
@@ -487,7 +487,7 @@ class ChainReferenceReaderTest {
     @DisplayName("8b. Più modelli: 2K95 completo non è nelle fixture, ma il modello 2 di un file a un modello è rifiutato con il numero di modelli")
     void modelNumberIsOneBased() throws IOException {
         // 2K95_model1.cif keeps the first of the 20 NMR models only (1,525 atom rows, checked with a script)
-        assertEquals(1, ChainReferenceReader.read(file(F_2K95), "A", 1).modelNr());
+        assertEquals(1, ChainReferenceReader.read(file(F_2K95), "A", 1).modelNumber());
         IllegalArgumentException e = assertThrows(
             IllegalArgumentException.class,
             () -> ChainReferenceReader.read(file(F_2K95), "A", 2)

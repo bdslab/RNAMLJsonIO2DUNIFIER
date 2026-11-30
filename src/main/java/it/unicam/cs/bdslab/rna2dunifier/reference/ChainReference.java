@@ -37,7 +37,7 @@ public final class ChainReference {
 
     private final String authChainId;
     private final String labelAsymId;
-    private final int modelNr;
+    private final int modelNumber;
     private final ReferenceSource source;
     private final List<ReferenceResidue> residues;
     private final String sequence;
@@ -47,38 +47,38 @@ public final class ChainReference {
      * Creates a reference with no label chain identifier ({@link #labelAsymId()} is {@code null}).
      *
      * @param authChainId the author chain identifier ({@code auth_asym_id})
-     * @param modelNr     the 1-based model number
+     * @param modelNumber     the 1-based model number
      * @param source      where the numbering comes from
      * @param residues    the residues; the position of each one must be its index plus one
-     * @throws IllegalArgumentException if {@code modelNr < 1} or a position is not index + 1
+     * @throws IllegalArgumentException if {@code modelNumber < 1} or a position is not index + 1
      */
-    public ChainReference(String authChainId, int modelNr, ReferenceSource source, List<ReferenceResidue> residues) {
-        this(authChainId, modelNr, source, residues, null);
+    public ChainReference(String authChainId, int modelNumber, ReferenceSource source, List<ReferenceResidue> residues) {
+        this(authChainId, modelNumber, source, residues, null);
     }
 
     /**
      * Creates a reference.
      *
      * @param authChainId the author chain identifier ({@code auth_asym_id})
-     * @param modelNr     the 1-based model number
+     * @param modelNumber     the 1-based model number
      * @param source      where the numbering comes from
      * @param residues    the residues; the position of each one must be its index plus one
      * @param labelAsymId the label chain identifier ({@code label_asym_id}), {@code null} if there is none
-     * @throws IllegalArgumentException if {@code modelNr < 1} or a position is not index + 1
+     * @throws IllegalArgumentException if {@code modelNumber < 1} or a position is not index + 1
      */
     public ChainReference(
         String authChainId,
-        int modelNr,
+        int modelNumber,
         ReferenceSource source,
         List<ReferenceResidue> residues,
         String labelAsymId
     ) {
         this.authChainId = Objects.requireNonNull(authChainId, "authChainId");
         this.labelAsymId = labelAsymId;
-        if (modelNr < 1) {
-            throw new IllegalArgumentException("modelNr must be >= 1: " + modelNr);
+        if (modelNumber < 1) {
+            throw new IllegalArgumentException("modelNumber must be >= 1: " + modelNumber);
         }
-        this.modelNr = modelNr;
+        this.modelNumber = modelNumber;
         this.source = Objects.requireNonNull(source, "source");
         this.residues = List.copyOf(Objects.requireNonNull(residues, "residues"));
 
@@ -110,8 +110,8 @@ public final class ChainReference {
     }
 
     /** @return the 1-based model number */
-    public int modelNr() {
-        return modelNr;
+    public int modelNumber() {
+        return modelNumber;
     }
 
     /** @return where the numbering comes from */
@@ -180,6 +180,6 @@ public final class ChainReference {
 
     @Override
     public String toString() {
-        return "ChainReference{chain=" + authChainId + ", labelChain=" + labelAsymId + ", model=" + modelNr + ", source=" + source + ", length=" + length() + "}";
+        return "ChainReference{chain=" + authChainId + ", labelChain=" + labelAsymId + ", model=" + modelNumber + ", source=" + source + ", length=" + length() + "}";
     }
 }
