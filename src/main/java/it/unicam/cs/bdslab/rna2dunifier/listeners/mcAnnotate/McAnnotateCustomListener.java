@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,6 +50,7 @@ import org.slf4j.LoggerFactory;
  * reconstructs the sequence from the residue lines.
  *
  * @author Francesco Palozzi
+ * @author Leonardo Castignani
  * @see ExtendedRNASecondaryStructure
  * @see BondType
  */

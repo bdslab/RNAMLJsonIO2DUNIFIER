@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Federico Di Petta, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import java.util.Objects;
  * of the order of the two residues (i.e., (pos1,pos2) is the same as (pos2,pos1)).
  *
  * @author Federico di Petta, Francesco Palozzi
+ * @author Leonardo Castignani
  * @see BondType
  */
 public final class Pair {

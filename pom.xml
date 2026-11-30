@@ -28,6 +28,12 @@
             <organization>unicam</organization>
             <organizationUrl>https://www.unicam.it</organizationUrl>
         </developer>
+        <developer>
+            <name>Leonardo Castignani</name>
+            <email>leonardo.castignani@studenti.unicam.it</email>
+            <organization>unicam</organization>
+            <organizationUrl>https://www.unicam.it</organizationUrl>
+        </developer>
     </developers>
 
     <scm>
