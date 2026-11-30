@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Federico Di Petta, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ import java.util.*;
  * for convenient creation and incremental addition of pairs.
  *
  * @author Federico di Petta, Francesco Palozzi
+ * @author Leonardo Castignani
  * @see Pair
  * @see BondType
  */
