@@ -68,7 +68,7 @@ public final class ResidueId {
      * Returns the NMR model number this residue was observed in.
      *
      * <p>None of the seven supported tools expose a dedicated model‑number field today
-     * (verified WP5 task #7, across every real sample file for all seven tools). The one
+     * (verified across every real sample file for all seven tools). The one
      * near‑miss is x3dna‑DSSR's "full" JSON output, whose {@code chains} object keys are
      * prefixed {@code "m<N>_"} (e.g. {@code "m1_chain_A"}); that was deliberately not parsed
      * into this field, since every available sample is a single‑model structure ({@code "m1_"}
@@ -76,7 +76,7 @@ public final class ResidueId {
      * compound key — the same "don't derive from an indirect source" reasoning applied to
      * {@link #getPdbId()} for RNAview's file‑path header.
      *
-     * <p><strong>Without a reference</strong> (WP4 task #9): per the relator's 2026‑09‑07 decision, an
+     * <p><strong>Without a reference</strong>: per the relator's 2026‑09‑07 decision, an
      * {@code EnrichedRNASecondaryStructure} produced by {@code RnaModelEnricher} always
      * resolves this to model {@code 1} when no listener set it (which, with today's tools, is
      * always) — see {@code RnaModelEnricher.DEFAULT_MODEL_ID}. This is the sole "invented"
@@ -122,7 +122,7 @@ public final class ResidueId {
      * Returns the PDB insertion code, if the source tool reports one.
      * No listener sets a real value today: bpnet's format has an insertion code column, but it
      * always holds the literal {@code "?"} meaning "no insertion code", which the bpnet listener
-     * does not store (task #32).
+     * does not store.
      *
      * @return the insertion code, or {@code null} if not available (always, with today's tools)
      */

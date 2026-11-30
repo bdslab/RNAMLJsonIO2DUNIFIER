@@ -38,7 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for {@link RnaModelEnricher}, covering WP5 tasks #1/#9 (provenance, tool version,
+ * Test for {@link RnaModelEnricher}, covering the provenance (tool name, tool version,
  * execution date) plus the base‑pair conversion that every later task builds on. The x3dna
  * sample file used here ({@code 1YMO_A_dssr.json}) has a real {@code "program"} field and
  * per‑pair {@code "name"} labels, so those do not need a synthetic structure.
@@ -114,7 +114,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("WP5 task #6: x3dna PDB ID (metadata.str_id) propagates to every ResidueId.pdbId")
+    @DisplayName("x3dna PDB ID (metadata.str_id) propagates to every ResidueId.pdbId")
     void x3dnaPdbIdPropagated() throws Exception {
         ExtendedRNASecondaryStructure structure = parseX3dnaFullSample();
         assertEquals("1YMO", structure.getHeaderInfo().get("PDB ID"));
@@ -156,7 +156,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("WP5 task #8: x3dna sample yields real derived base triples (pivot 4 -> {4,20,26})")
+    @DisplayName("x3dna sample yields real derived base triples (pivot 4 -> {4,20,26})")
     void x3dnaSampleYieldsDerivedTriples() throws Exception {
         // Real data (pair-only JSON): pivot pos 4 (U) has non-stacking, non-UNKNOWN partners
         // 20 and 26 -> triple {4,20,26}; pivot pos 5 (G) has partners 19 and 27 -> {5,19,27}.
@@ -177,7 +177,7 @@ class RnaModelEnricherTest {
      * Finds a derived triple by the zero-based positions of its three residues. Matches on the
      * structure's own resolved {@code authSeqId} for each position (looked up from any pair
      * that references it) rather than assuming {@code authSeqId == position + 1} — that
-     * fallback only applies when no listener set a real one, which x3dna does (WP5 task #3),
+     * fallback only applies when no listener set a real one, which x3dna does,
      * and its pair-only JSON's position map is sparse (e.g. PDB residue 29 can land at a
      * zero-based index far from 28 — see X3dnaParserTest).
      */
@@ -228,7 +228,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("WP5 task #2: RNAview stacking pairs are classified as StackingInteraction, not BasePairInteraction")
+    @DisplayName("RNAview stacking pairs are classified as StackingInteraction, not BasePairInteraction")
     void rnaviewStackingClassifiedAsStackingInteraction() throws Exception {
         ExtendedRNASecondaryStructure structure;
         try (
@@ -244,7 +244,7 @@ class RnaModelEnricherTest {
 
         // The raw RNAview file has a known stacked pair at zero-based positions 6,35 (see
         // RnaviewParserTest#testParse1YMO_Raw_ContainsStackedAndNonCanonical). Its ResidueId
-        // is not yet populated by the listener (WP5 task #3), so it falls back to authSeqId = pos+1.
+        // is not yet populated by the listener, so it falls back to authSeqId = pos+1.
         boolean hasExpectedStack = enriched
             .getStackingInteractions()
             .stream()
@@ -260,7 +260,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("WP5 task #2 bug fix: mc-annotate 'Adjacent stackings' now produce StackingInteraction")
+    @DisplayName("mc-annotate 'Adjacent stackings' now produce StackingInteraction")
     void mcAnnotateAdjacentStackingClassified() throws Exception {
         ExtendedRNASecondaryStructure structure;
         try (
@@ -289,9 +289,9 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("WP5 task #3: FR3D's structure-level Chain ID/PDB ID propagate to every ResidueId")
+    @DisplayName("FR3D's structure-level Chain ID/PDB ID propagate to every ResidueId")
     void fr3dChainAndPdbIdPropagatedFromHeaderInfo() throws Exception {
-        // JSONFr3dListener is untouched by task #3: chain/PDB ID stay in headerInfo only
+        // JSONFr3dListener does not set them on ResidueId: chain/PDB ID stay in headerInfo only
         // ("chain_id": "A", "pdb_id": "1YMO_A"), so the enricher's generic headerInfo-merge is
         // what makes them reach ResidueId here.
         ExtendedRNASecondaryStructure structure;
@@ -318,7 +318,7 @@ class RnaModelEnricherTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #36: labelAsymId / labelSeqId are carried over, with no fallback
+    // labelAsymId / labelSeqId are carried over, with no fallback
     // -------------------------------------------------------------------------
 
     private static EnrichedRNASecondaryStructure enrichSinglePair(ResidueId residue1, ResidueId residue2) {
@@ -336,7 +336,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("task #36: labelAsymId and labelSeqId set by the listener are kept for both residues of the pair")
+    @DisplayName("labelAsymId and labelSeqId set by the listener are kept for both residues of the pair")
     void labelFieldsAreCarriedOver() {
         ResidueId first = new ResidueId.Builder().setAuthSeqId(17).setLabelAsymId("A").setLabelSeqId(18).build();
         ResidueId second = new ResidueId.Builder().setAuthSeqId(29).setLabelAsymId("A").setLabelSeqId(30).build();
@@ -359,7 +359,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("task #36: without label fields both stay null: no fallback to pos + 1 or to authSeqId, while authSeqId keeps its pos + 1 fallback")
+    @DisplayName("without label fields both stay null: no fallback to pos + 1 or to authSeqId, while authSeqId keeps its pos + 1 fallback")
     void labelFieldsHaveNoFallback() {
         // (1) no ResidueId at all on the pair: authSeqId falls back to pos + 1 (18 and 30), the label fields do not
         EnrichedRNASecondaryStructure noResidue = enrichSinglePair(null, null);
@@ -390,7 +390,7 @@ class RnaModelEnricherTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #40: the residue table of a reference
+    // The residue table of a reference
     // -------------------------------------------------------------------------
 
     private static java.io.File mmcifFile(String name) throws Exception {
@@ -407,7 +407,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("task #40: with a reference the table has one ResidueId per position 1..N, and the very same instance where an interaction references the position")
+    @DisplayName("with a reference the table has one ResidueId per position 1..N, and the very same instance where an interaction references the position")
     void referenceTableReusesTheInteractionInstances() throws Exception {
         it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
             it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");
@@ -456,7 +456,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("task #40: without a reference the table is empty, and getResidueByPosition() is the same with and without it")
+    @DisplayName("without a reference the table is empty, and getResidueByPosition() is the same with and without it")
     void withoutReferenceTheTableIsEmpty() throws Exception {
         it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
             it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");
@@ -483,7 +483,7 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("task #40: a residue of the table without interactions takes pdbId from the structure header, like the others")
+    @DisplayName("a residue of the table without interactions takes pdbId from the structure header, like the others")
     void tableResidueTakesPdbIdFromTheHeader() throws Exception {
         it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference reference =
             it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader.read(mmcifFile("4PLX.cif"), "B");

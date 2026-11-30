@@ -462,7 +462,7 @@ class BpnetParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #3: chain identifier, tool-reported residue number, insertion code
+    // Chain identifier, tool-reported residue number, insertion code
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("1YMO_A – first pair carries authAsymId and authSeqId, insertionCode is null")
@@ -488,7 +488,7 @@ class BpnetParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #5: raw residueName on ResidueId
+    // Raw residueName on ResidueId
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("1YMO_A – first pair residueName matches the raw TEXT token")
@@ -513,7 +513,7 @@ class BpnetParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #20: authSeqId = PDB residue number (2nd integer), not the serial number
+    // authSeqId = PDB residue number (2nd integer), not the serial number
     // -------------------------------------------------------------------------
 
     /** Returns the pair between the two zero-based positions, regardless of orientation. */
@@ -578,7 +578,7 @@ class BpnetParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #32: the "?" in the insertion code column is not stored (insertionCode == null)
+    // The "?" in the insertion code column is not stored (insertionCode == null)
     // -------------------------------------------------------------------------
 
     /** Every residue of every pair: insertionCode null, chain and number still set. */

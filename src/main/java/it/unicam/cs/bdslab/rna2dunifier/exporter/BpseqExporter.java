@@ -242,7 +242,7 @@ public class BpseqExporter {
             }
             int conflict = used1 ? p1 : p2;
             logger.warn(
-                "BPSEQ canonico: coppia ({},{}) scartata, la posizione {} è già appaiata con {}",
+                "Canonical BPSEQ: pair ({},{}) discarded, position {} is already paired with {}",
                 p1 + 1,
                 p2 + 1,
                 conflict + 1,

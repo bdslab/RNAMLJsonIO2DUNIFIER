@@ -28,22 +28,21 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP4 task #11: {@link BasePairInteraction#getStrandOrientation()}.
+ * Test for {@link BasePairInteraction#getStrandOrientation()}.
  *
  * <p>mc‑annotate is the only one of the seven tools that reports this — its grammar's
- * {@code ORIENTATION} token doubles up as {@code "cis"}/{@code "trans"} (already read since
- * WP4 task #10 — actually WP5) and {@code "antiparallel"}/{@code "parallel"} (previously
+ * {@code ORIENTATION} token doubles up as {@code "cis"}/{@code "trans"} (already read) and {@code "antiparallel"}/{@code "parallel"} (previously
  * always discarded). Confirmed by direct inspection of every other tool's real sample data:
  * none of RNAview, bpnet, FR3D, x3dna‑DSSR, Barnaba, or RNApolis expose an equivalent field, so
  * {@code getStrandOrientation()} stays {@code null} for all of them (no listener change there).
  *
  * <p>Unlike {@link BasePairInteraction#getFirstEdge()}/{@link BasePairInteraction#getSecondEdge()}
- * (WP4 task #10), this is a single, pair‑level value — mc‑annotate's raw data has exactly one
+ *, this is a single, pair‑level value — mc‑annotate's raw data has exactly one
  * orientation token per base‑pair line, not one per residue, so it was <strong>not</strong>
  * merged into the {@code firstEdge}/{@code secondEdge} structure (kept as a separate field,
  * alongside {@link BasePairInteraction#getCisTransOrientation()}, which has the same shape).
  */
-@DisplayName("strandOrientation (WP4 task #11)")
+@DisplayName("strandOrientation")
 class StrandOrientationTest {
 
     private InputStream resource(String path) {
@@ -81,7 +80,7 @@ class StrandOrientationTest {
     }
 
     @Test
-    @DisplayName("1YMO_A – real 'parallel' value (A5-A35, the same non-canonical pair used in WP4 task #10)")
+    @DisplayName("1YMO_A – real 'parallel' value (A5-A35, the same non-canonical pair used in EdgeTraceabilityTest)")
     void realParallelValue() throws Exception {
         // Line "A5-A35 : U-A Ws/Hw pairing parallel cis one_hbond 47".
         EnrichedRNASecondaryStructure enriched = parseAndEnrich("rna-output/mc-annotate/txt/1YMO_A.txt");

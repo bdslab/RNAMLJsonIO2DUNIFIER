@@ -46,7 +46,7 @@ import java.util.TreeSet;
  *
  * <p>The enrichment relies on two sources of data:
  * <ul>
- *   <li>the WP5 fields some listeners now populate directly on {@link Pair}
+ *   <li>the fields some listeners now populate directly on {@link Pair}
  *       ({@link Pair#getResidue1()}, {@link Pair#getResidue2()});</li>
  *   <li>structure‑level {@code headerInfo} entries (e.g. FR3D's {@code "PDB ID"} and
  *       {@code "Chain ID"}), used to fill in any {@link ResidueId} fields the listener could
@@ -70,7 +70,7 @@ public final class RnaModelEnricher {
     private static final String CHAIN_ID_HEADER = "Chain ID";
 
     /**
-     * WP4 task #9: none of the seven supported tools report an NMR model number, and the
+     * None of the seven supported tools report an NMR model number, and the
      * relator (2026‑09‑07 meeting) decided {@link ResidueId#getModelId()} should default to
      * model 1 unconditionally — not merely as a missing‑value fallback — since with today's
      * tools it is, in practice, always 1 anyway. This is the only "invented" default value
@@ -179,7 +179,7 @@ public final class RnaModelEnricher {
         AnalysisProvenance basePairProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-pair");
         AnalysisProvenance stackingProvenance = buildProvenance(toolType, toolVersion, executionDate, "stacking");
         AnalysisProvenance tripleProvenance = buildProvenance(toolType, toolVersion, executionDate, "base-triple");
-        // Document-level provenance (JSON/RNAML export task #17): unlike the three above, this
+        // Document-level provenance (for the JSON/RNAML export): unlike the three above, this
         // is not tied to an interaction's annotationType, so it is built and retained even when
         // the structure has zero interactions of every kind (toolType and executionDate are
         // always known at this point, independently of what structure.getPairs() contains).
@@ -187,7 +187,7 @@ public final class RnaModelEnricher {
 
         List<BasePairInteraction> basePairInteractions = new ArrayList<>();
         List<StackingInteraction> stackingInteractions = new ArrayList<>();
-        // Position -> resolved identity, and position -> pairing partners (WP5 task #8 input):
+        // Position -> resolved identity, and position -> pairing partners (input of the base-triple derivation):
         // only genuine, classified base-pairing interactions count as an "edge" for triple
         // derivation — STACKING (a different kind of interaction) and UNKNOWN (unclassifiable)
         // are excluded, matching the criterion validated against real data for all seven tools.
@@ -280,7 +280,7 @@ public final class RnaModelEnricher {
     }
 
     /**
-     * Derives base triples from the base‑pairing adjacency graph (WP5 task #8): for every
+     * Derives base triples from the base‑pairing adjacency graph: for every
      * residue ("pivot") with at least two pairing partners, every unordered pair of its
      * partners forms a candidate triple — the two edges to the pivot are already 2 of the 3
      * possible pairs required by the "at least 2 of 3" criterion, regardless of whether the
@@ -371,7 +371,7 @@ public final class RnaModelEnricher {
      * branching here, and how a listener that only sets e.g. {@code authAsymId} still gets a
      * sensible {@code residueName} in the meantime). {@code modelId} follows the same
      * field‑by‑field fallback but to a fixed constant ({@link #DEFAULT_MODEL_ID}) rather than a
-     * derived value — see that constant's Javadoc for why (WP4 task #9); a structure aligned to a reference
+     * derived value — see that constant's Javadoc for why; a structure aligned to a reference
      * already carries the model of the reference (see {@link ReferenceReindexer}). {@code labelAsymId} and
      * {@code labelSeqId} are copied as they are (or stay {@code null}), with no fallback: any
      * derived value would be invented.

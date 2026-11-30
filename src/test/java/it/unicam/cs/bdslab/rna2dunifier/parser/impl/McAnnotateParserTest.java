@@ -274,7 +274,7 @@ class McAnnotateParserTest {
     }
 
     // =========================================================================
-    // Adjacent stackings (WP5 task #2 bug fix: enterAdjacentLine was missing)
+    // Adjacent stackings (regression: enterAdjacentLine was missing)
     // =========================================================================
     @Test
     @DisplayName("1YMO_A – 'Adjacent stackings' section now produces STACKING pairs")
@@ -331,7 +331,7 @@ class McAnnotateParserTest {
     }
 
     // =========================================================================
-    // WP5 task #3: chain identifier and tool-reported residue number
+    // Chain identifier and tool-reported residue number
     // =========================================================================
     @Test
     @DisplayName("1YMO_A – A1-A29 carries chain 'A' and authSeqId 1/29 on its ResidueId")

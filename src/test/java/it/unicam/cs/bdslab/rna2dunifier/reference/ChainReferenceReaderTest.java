@@ -284,7 +284,7 @@ class ChainReferenceReaderTest {
         assertEquals("U", ref.residueAt(1539).residueName());
 
         // The modified residues are those of _pdbx_struct_mod_residue (script on the downloaded file: PSU 515->516,
-        // G7M 526->527, 2MG 965->966 ...): name as in the file, letter of the parent given by the file (task #41),
+        // G7M 526->527, 2MG 965->966 ...): name as in the file, letter of the parent given by the file,
         // author number as in the file.
         List<Map<String, String>> mods = cif.rows("_pdbx_struct_mod_residue");
         assertEquals(11, mods.size());
@@ -358,7 +358,7 @@ class ChainReferenceReaderTest {
         assertEquals(List.of(), ref.findAllByAuthSeqId(500));
 
         // the modified residues of the chain (_pdbx_struct_mod_residue, script on the downloaded file: 4SU 8, H2U 21,
-        // 5MU 55, PSU 56, all with parent U) have the letter of the parent (task #41); the name is not changed
+        // 5MU 55, PSU 56, all with parent U) have the letter of the parent; the name is not changed
         for (int[] pos : new int[][] { { 8 }, { 21 }, { 55 }, { 56 } }) {
             assertEquals('U', ref.residueAt(pos[0]).letter(), "position " + pos[0]);
         }
@@ -629,7 +629,7 @@ class ChainReferenceReaderTest {
         ChainReferenceReader.read(file(F_5LZA_A), "a");
         ChainReferenceReader.read(file(F_5LZA_V), "v");
         // The ProxySelector installed in @BeforeAll sees every URL a java.net client is asked to open (BioJava's
-        // default provider would have requested https://files.rcsb.org/ligands/download/<ID>.cif, see task #34).
+        // default provider would have requested https://files.rcsb.org/ligands/download/<ID>.cif).
         assertEquals(before, NETWORK_ATTEMPTS.size());
         assertTrue(NETWORK_ATTEMPTS.isEmpty(), "Network access attempted: " + NETWORK_ATTEMPTS);
     }
@@ -784,7 +784,7 @@ class ChainReferenceReaderTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  13. labelAsymId (task #37)                                         //
+    //  13. labelAsymId                                                    //
     // ------------------------------------------------------------------ //
 
     /** label_asym_id of the polymer atoms of an author chain, from _atom_site of the file text (no BioJava). */
@@ -834,7 +834,7 @@ class ChainReferenceReaderTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  14. Letter of the parent of the modified residues (task #41)       //
+    //  14. Letter of the parent of the modified residues                  //
     // ------------------------------------------------------------------ //
 
     private static final String MOD_RESIDUE_HEADER =

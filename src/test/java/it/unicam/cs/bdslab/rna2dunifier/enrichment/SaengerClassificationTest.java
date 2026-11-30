@@ -31,7 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP4 task #12: {@link BasePairInteraction#getSaengerClassification()}.
+ * Test for {@link BasePairInteraction#getSaengerClassification()}.
  *
  * <p>Confirmed by direct inspection of every sample file that only three of the seven tools
  * report a Saenger classification at all — RNAview, mc-annotate, and x3dna-DSSR (per the
@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
  * literal string. mc-annotate has no such literal: the {@code SAENGER} token is simply absent
  * from a base-pair line when there is no classification.
  */
-@DisplayName("saengerClassification (WP4 task #12)")
+@DisplayName("saengerClassification")
 class SaengerClassificationTest {
 
     private InputStream resource(String path) {
@@ -85,7 +85,7 @@ class SaengerClassificationTest {
     @Test
     @DisplayName("RNAview 1YMO_A – real 'n/a' literal maps to null, not the string 'n/a'")
     void rnaviewNotApplicableMapsToNull() throws Exception {
-        // Line "5_35, A: 5 U-A 35 A: S/H cis n/a" - the same non-canonical pair used in WP4 task #10.
+        // Line "5_35, A: 5 U-A 35 A: S/H cis n/a" - the same non-canonical pair used in EdgeTraceabilityTest.
         EnrichedRNASecondaryStructure enriched = parseAndEnrich(new RnaviewParser(), ToolType.RNAVIEW, "rna-output/rnaview/1YMO_A.pdb.out");
         BasePairInteraction bp = findByAuthSeqIds(enriched, 5, 35);
         assertNotNull(bp, "Expected the 5_35 pair");
@@ -116,7 +116,7 @@ class SaengerClassificationTest {
     @DisplayName("mc-annotate 1YMO_A – real base-pair line with no SAENGER token stays null, not guessed")
     void mcAnnotateMissingTokenStaysNull() throws Exception {
         // Line "A5-A35 : U-A Ws/Hw pairing parallel cis one_hbond 47" - no SAENGER token
-        // (the same non-canonical pair used in WP4 tasks #10/#11, which reports an
+        // (the same non-canonical pair used in EdgeTraceabilityTest and StrandOrientationTest, which reports an
         // orientation/edge count but not a Saenger classification).
         EnrichedRNASecondaryStructure enriched = parseAndEnrich(new McAnnotateParser(), ToolType.MCANNOTATE, "rna-output/mc-annotate/txt/1YMO_A.txt");
         BasePairInteraction bp = findByAuthSeqIds(enriched, 5, 35);
@@ -138,7 +138,7 @@ class SaengerClassificationTest {
     @DisplayName("x3dna 1YMO_A_dssr.json – real '--' placeholder maps to null, not the string '--'")
     void x3dnaPlaceholderMapsToNull() throws Exception {
         // Pair nt1="A.U5", nt2="A.A35", "Saenger": "--" - the same non-canonical pair used in
-        // WP4 task #10.
+        // EdgeTraceabilityTest.
         EnrichedRNASecondaryStructure enriched = parseAndEnrich(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A_dssr.json");
         BasePairInteraction bp = findByAuthSeqIds(enriched, 5, 35);
         assertNotNull(bp, "Expected the residue 5-35 pair");

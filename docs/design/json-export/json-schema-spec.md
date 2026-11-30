@@ -90,7 +90,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 | `pdbId` | `String` | null tranne F e X(full) | WP5 #6 |
 | `modelId` | `Integer` | **`1` senza riferimento** (default autorizzato); **con un riferimento, il `modelNumber` del riferimento** per ogni residuo | WP5 #7, WP4 #9, Task #47 |
 | `authAsymId` | `String` | null per P e B | WP5 #3 |
-| `authSeqId` | `Integer` | **non null senza riferimento** (fallback = posizione+1, vedi Q1); **`null` per un residuo del riferimento senza coordinate** | WP5 #3, Task #40 |
+| `authSeqId` | `Integer` | **non null senza riferimento** (il numero del tool; fallback = posizione+1 solo per RNApolis, vedi Q1); **`null` per un residuo del riferimento senza coordinate** | WP5 #3, Task #40 |
 | `insertionCode` | `String` | sempre `null` per i residui delle interazioni (bpnet non salva più `"?"`, Task #32); con un riferimento, il codice del riferimento per i residui senza interazioni | WP5 #3, Task #40 |
 | `residueName` | `String` | non null nei campioni (fallback = nucleotide normalizzato) | WP5 #5 |
 | `labelAsymId` | `String` | null senza riferimento o con un riferimento PDB; `label_asym_id` con un mmCIF | Task #36, #37 |
@@ -157,7 +157,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ### 3.5 Le due eccezioni già presenti nel modello
 
-`modelId` (`1` senza riferimento, deciso il 07/09; con un riferimento il modello letto, `modelNumber`) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento (Task #40) il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
+`modelId` (`1` senza riferimento, deciso il 07/09; con un riferimento il modello letto, `modelNumber`) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta: oggi solo RNApolis, senza riferimento) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento (Task #40) il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
 
 ---
 
@@ -215,7 +215,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | Campo | Tipo | Null? | F | V | P | M | B | N | X | Descrizione |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `position` | integer ≥ 1 | no | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | posizione 1-based nella numerazione del documento; chiave di riferimento delle interazioni. Con un riferimento è la posizione nella sequenza di riferimento e la tabella non ha buchi |
-| `authSeqId` | integer | **sì** | ◇ | ✓ | ◇ | ✓ | ◇ | ✓ | ✓ | numero di residuo. **◇ = fallback posizione+1, non il numero reale: vedi Q1.** **`null` = residuo non modellato nel riferimento** (0.4.0, D-JSON-2): è l'unico segnale, non c'è un campo `modelled`; ha sempre un `labelSeqId`. Il fallback posizione+1 vale solo senza riferimento |
+| `authSeqId` | integer | **sì** | ✓ | ✓ | ◇ | ✓ | ✓ | ✓ | ✓ | numero di residuo, quello che riporta il tool (FR3D: `seq_id`; Barnaba e bpnet: il numero PDB, non il seriale; x3dna, mc-annotate e RNAview: il numero nell'identificativo del residuo). **◇ = fallback posizione+1, non il numero reale: vale solo per RNApolis, che non riporta alcuna identità di residuo, e solo senza riferimento (con un riferimento RNApolis riceve i numeri d'autore del riferimento).** **`null` = residuo non modellato nel riferimento** (0.4.0, D-JSON-2): è l'unico segnale, non c'è un campo `modelled`; ha sempre un `labelSeqId`. Il fallback posizione+1 vale solo senza riferimento |
 | `insertionCode` | string | sì | — | — | — | — | — | — | — | nessun tool riporta un codice di inserzione reale (la colonna di bpnet vale sempre `?`, che significa «nessun codice» e non viene salvata, Task #32): `null` per i residui delle interazioni. Con un riferimento, i residui senza interazioni prendono il codice del riferimento, se c'è (Q2) |
 | `residueName` | string | sì | ✓ | ✓ | ◇ | ✓ | ◇ | ✓ | ✓ | codice grezzo (`"A23"`, `"GTP"`, `"a"` minuscolo di RNAview); per P e B è il nucleotide normalizzato |
 | `labelSeqId` | integer ≥ 1 | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **nuova nella 0.4.0 (D-JSON-3)**. Posizione del residuo nella sequenza completa del riferimento (`label_seq_id` = `_entity_poly_seq.num`). Solo con un riferimento mmCIF con sequenza completa; `null` senza riferimento, con un PDB e con un mmCIF senza `_entity_poly_seq`. Vale `position` quando c'è |
@@ -355,7 +355,7 @@ I punti **Q3** (provenienza) e l'assetto di `baseTriples[]`/`interChain` sono st
 
 Restano aperti, non toccati da questo task — vedi [`../open-questions.md`](../open-questions.md) per il testo completo:
 
-- **Q1** — `authSeqId` non è il numero reale per FR3D, Barnaba, RNApolis senza riferimento (il più importante: riguarda la correttezza di un valore, non la forma del formato). Con un riferimento, il numero d'autore resta quello del tool per i residui delle interazioni.
+- **Q1** — `authSeqId` non è il numero reale per RNApolis senza riferimento (gli altri sei tool riportano il numero; il più importante: riguarda la correttezza di un valore, non la forma del formato). Con un riferimento, il numero d'autore resta quello del tool per i residui delle interazioni.
 - **Q2** — l'`insertionCode` di bpnet: **chiusa dal Task #32** (bpnet non salva più `"?"`, il valore è `null`). Resta da vedere, con il relatore, come trattare i codici di inserzione reali del riferimento (regola provvisoria del riallineatore: chiave esatta, senza codice). La parte relativa a `originalLabel = "--"` di x3dna è chiusa (D11).
 - **Barnaba senza catena per residuo** — con un riferimento, `structure.authAsymId` resta `null` per Barnaba: il riallineatore copia la catena del tool e Barnaba non la riporta; solo RNApolis, che non ha identità di residuo, riceve la catena del riferimento. Non affrontato in questo task.
 - **Non modellati e `authSeqId`** — la decisione D-JSON-2 (nessun campo `modelled`) rende il riconoscimento dei non modellati implicito: un consumatore deve sapere che `authSeqId = null` con `labelSeqId` presente significa «senza coordinate».

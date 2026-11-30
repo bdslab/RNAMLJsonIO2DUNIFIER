@@ -256,7 +256,7 @@ class RnaviewParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #3: chain identifier and tool-reported residue number
+    // Chain identifier and tool-reported residue number
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("1YMO_A – chain and tool-reported residue number populated on ResidueId")

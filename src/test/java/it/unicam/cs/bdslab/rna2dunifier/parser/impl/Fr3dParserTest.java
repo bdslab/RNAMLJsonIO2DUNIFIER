@@ -309,7 +309,7 @@ class Fr3dParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #5: raw (non-"N"-normalised) residueName on ResidueId
+    // Raw (non-"N"-normalised) residueName on ResidueId
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("4PLX_A – modified residue 'A23' (seq_id 76) keeps its raw code on ResidueId, nucleotide2 stays 'N'")
@@ -334,16 +334,16 @@ class Fr3dParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // WP5 task #6: PDB ID (structure-level, from the "pdb_id" field)
+    // PDB ID (structure-level, from the "pdb_id" field)
     // -------------------------------------------------------------------------
     @Test
     @DisplayName("PDB ID is read into headerInfo for every sample file (FR3D always reports 'pdb_id')")
     void testPdbIdPresentInHeaderInfo() throws Exception {
         // This is pre-existing behaviour (addHeaderInfo("PDB ID", ...) for the "pdb_id" key
-        // predates this WP5 session); propagation to ResidueId.pdbId via RnaModelEnricher's
-        // headerInfo merge was already covered by RnaModelEnricherTest since WP5 task #3. This
-        // test just documents, at the parser level, that WP5 task #6 required no FR3D code
-        // change: the field was already captured, for every sample file.
+        // predates the enrichment fields); propagation to ResidueId.pdbId via RnaModelEnricher's
+        // headerInfo merge was already covered by RnaModelEnricherTest. This
+        // test just documents, at the parser level, that no FR3D code change
+        // was needed: the field was already captured, for every sample file.
         String[] files = {
             "1YMO_A_A_basepair.json",
             "2K95_A_A_basepair.json",
@@ -359,7 +359,7 @@ class Fr3dParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #29: authSeqId = the original seq_id (author residue number), not the dense position
+    // authSeqId = the original seq_id (author residue number), not the dense position
     // -------------------------------------------------------------------------
 
     /** The seq_id1/seq_id2 values written in the fixture, as integers. */

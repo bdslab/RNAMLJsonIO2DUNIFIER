@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
  *       not the author residue number)</li>
  *   <li>Building base‑pair objects from the "annotations" array</li>
  *   <li>Keeping the raw {@code nt1}/{@code nt2} residue code (before "N"-normalisation) in a
- *       {@link ResidueId} per residue (WP5 task #5)</li>
+ *       {@link ResidueId} per residue</li>
  *   <li>Keeping the original {@code seq_id1}/{@code seq_id2} number as the {@code authSeqId} of
  *       those {@link ResidueId}s: it is the residue number as reported by FR3D, whereas the
  *       position stored in the {@link Pair} is only a dense index</li>
@@ -352,7 +352,7 @@ public class JSONFr3dListener extends JSONBaseListener {
                     break;
                 case "nt1":
                     currentBuilder.setNucleotide1(sanitizeNucleotide(value));
-                    // WP5 task #5: residueName keeps the raw value, unlike nucleotide1 above
+                    // residueName keeps the raw value, unlike nucleotide1 above
                     // (sanitizeNucleotide truncates uncommon residues to "N"). The ResidueId
                     // itself is built in build().
                     rawName1 = value;
@@ -367,7 +367,7 @@ public class JSONFr3dListener extends JSONBaseListener {
                         logger.warn("Unknown bond type '{}'", value);
                     }
                     currentBuilder.setType(type);
-                    // WP4 task #10: FR3D reports "bp" already prefixed with cis/trans and in
+                    // FR3D reports "bp" already prefixed with cis/trans and in
                     // position-faithful order (nt1's edge, then nt2's edge) - a real sample has
                     // "cSW" (non-canonical order), which BondType.fromString's canonicalisation
                     // alone would collapse to the symmetric cWS family, losing which residue

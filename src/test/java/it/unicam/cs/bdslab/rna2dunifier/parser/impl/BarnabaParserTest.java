@@ -103,7 +103,7 @@ class BarnabaParserTest {
             .findFirst()
             .get();
         assertEquals(BondType.LEONTIS_WESTHOF_cHS, p.getType());
-        // XXX (G2-A32) -> indices 1,31 -> UNKNOWN
+        // unknown-annotation placeholder (G2-A32) -> indices 1,31 -> UNKNOWN
         assertTrue(containsPair(s.getPairs(), 1, 31));
         p = s
             .getPairs()
@@ -222,10 +222,10 @@ class BarnabaParserTest {
         "4PLX_C.pdb.ANNOTATE.pairing.out",
         "3J6B_A_A.pdb.ANNOTATE.pairing.out",
     })
-    @DisplayName("No UNKNOWN except those originally marked XXX")
+    @DisplayName("No UNKNOWN except those originally marked as unknown-annotation placeholders")
     void testNoUnexpectedUnknown(String resourceName) throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource(resourceName));
-        // We can't know which are XXX without storing original annotation, so we just ensure at least some non-UNKNOWN exist.
+        // We can't know which carry the unknown-annotation placeholder without storing original annotation, so we just ensure at least some non-UNKNOWN exist.
         assertTrue(
             s
                 .getPairs()
@@ -274,7 +274,7 @@ class BarnabaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #21: a pair is discarded if one of its residues is not in the sequence
+    // A pair is discarded if one of its residues is not in the sequence
     // -------------------------------------------------------------------------
     private static final String SYNTHETIC_HEADER = "# sequence G_1_0-G_2_0-C_3_0-C_4_0-A_5_0-U_6_0\n";
     private static final String SYNTHETIC_VALID_LINE = "A_5_0   U_6_0   WCc\n";
@@ -325,7 +325,7 @@ class BarnabaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // task #29: authSeqId = the PDB number of the residue (first integer), not the ordinal position
+    // authSeqId = the PDB number of the residue (first integer), not the ordinal position
     // -------------------------------------------------------------------------
 
     /** authSeqId of the residue sitting at the given zero-based position within the pair. */

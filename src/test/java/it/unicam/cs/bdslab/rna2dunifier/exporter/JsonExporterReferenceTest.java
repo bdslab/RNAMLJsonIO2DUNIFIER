@@ -234,7 +234,7 @@ class JsonExporterReferenceTest {
     @Test
     @DisplayName("3. Senza riferimento: solo le posizioni con interazioni, labelSeqId e labelAsymId null, authSeqId con il fallback attuale")
     void withoutReferenceNothingChangesButTheNewNullKeys() throws Exception {
-        // bpnet: author numbers from the tool (the PDB number of the second integer, task #20)
+        // bpnet: author numbers from the tool (the PDB number of the second integer)
         var withoutReference = RnaModelEnricher.enrich(parse(ToolType.BPNET, BPNET_4PLX_B), ToolType.BPNET, DATE);
         assertTrue(withoutReference.getReferenceResidues().isEmpty());
         JsonNode root = mapper.readTree(exporter.export(withoutReference));

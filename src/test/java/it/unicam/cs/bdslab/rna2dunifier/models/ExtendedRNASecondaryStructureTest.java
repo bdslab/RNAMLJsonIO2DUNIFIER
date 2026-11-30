@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ class ExtendedRNASecondaryStructureTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("Builder with sequence and without any pair produce empty structure")
+    @DisplayName("Builder with sequence and without any pair produces empty structure")
     void builderEmptyPairs() {
         ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder().setSequence("ACGU").build();
 

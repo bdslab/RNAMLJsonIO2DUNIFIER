@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,9 +30,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Integration test: upload the test files in
- * {@code src/test/resources/rna-output/} and verify that every parser produce
- * a reasonable structure (non null, with pairs, ecc.).
+ * Integration test: load the test files in
+ * {@code src/test/resources/rna-output/} and verify that every parser produces
+ * a reasonable structure (non null, with pairs, etc.).
  *
  * <p>The tests use the structure 1YMO_A that is present in every tool.
  */
@@ -252,7 +252,7 @@ class ParserIntegrationTest {
     }
 
     @Test
-    @DisplayName("Cross-tool: Every parser produce BondType non-null for every pair")
+    @DisplayName("Cross-tool: Every parser produces BondType non-null for every pair")
     void allParsersProduceValidBondTypes() throws IOException, ParseException {
         record Entry(ToolType type, String path) {}
         Entry[] entries = {

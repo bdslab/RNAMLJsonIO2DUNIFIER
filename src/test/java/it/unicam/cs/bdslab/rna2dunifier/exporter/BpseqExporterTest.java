@@ -45,7 +45,7 @@ class BpseqExporterTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("canonical BPSEQ: empty structure produce empty string")
+    @DisplayName("canonical BPSEQ: empty structure produces empty string")
     void canonicalEmptyStructure() {
         ExtendedRNASecondaryStructure s = new ExtendedRNASecondaryStructure.Builder().setSequence("").build();
         String result = exporter.printCanonicalBPSEQ(s);
@@ -130,7 +130,7 @@ class BpseqExporterTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  printCanonicalBPSEQ - one row per position (task #30)             //
+    //  printCanonicalBPSEQ - one row per position                        //
     // ------------------------------------------------------------------ //
 
     @Test
@@ -174,7 +174,7 @@ class BpseqExporterTest {
     }
 
     // ------------------------------------------------------------------ //
-    //  printCanonicalBPSEQ - multiple partners (task #31, Extrarnas rule) //
+    //  printCanonicalBPSEQ - multiple partners (Extrarnas rule)           //
     // ------------------------------------------------------------------ //
 
     /** Sequence used by the multi-partner tests: positions 0-7 are A C G U A C G U. */
@@ -402,7 +402,7 @@ class BpseqExporterTest {
     }
 
     @Test
-    @DisplayName("extended BPSEQ: cWW pair produce the correct partner in the column cWW")
+    @DisplayName("extended BPSEQ: cWW pair produces the correct partner in the column cWW")
     void extendedBpseqCWWPartner() {
         // pos 0 (G) appaiata a pos 3 (C) con cWW
         Pair p = new Pair(0, 3, "G", "C", BondType.LEONTIS_WESTHOF_cWW);

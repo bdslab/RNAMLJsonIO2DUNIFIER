@@ -258,7 +258,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         /**
          * The result of converting a Barnaba annotation: the resolved {@link BondType}, plus
          * the raw, position‑faithful edge letters — which residue (first vs second, per
-         * {@code interactionLine}'s residue order) had which edge (WP4 task #10).
+         * {@code interactionLine}'s residue order) had which edge.
          *
          * @param type       the resolved {@link BondType}, exactly as before this task
          * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}

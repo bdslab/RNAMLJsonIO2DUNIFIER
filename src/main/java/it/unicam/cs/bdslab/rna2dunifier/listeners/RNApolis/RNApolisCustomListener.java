@@ -150,7 +150,7 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
             );
         }
 
-        // WP4 task #10: RNApolis reports the interaction type already prefixed with cis/trans
+        // RNApolis reports the interaction type already prefixed with cis/trans
         // and in position-faithful order (open-bracket residue's edge, then close-bracket
         // residue's edge) - real samples include non-canonical-order codes like "cSW"/"tSH",
         // which BondType.fromString's canonicalisation alone would collapse. Every pair
@@ -185,9 +185,9 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
          * @param interactionSeq the dot-bracket-like string (e.g., "((..))", "(A..a)")
          * @param nucleotideSeq  the nucleotide sequence (for base symbols)
          * @param bondType       the bond type for all generated pairs
-         * @param firstEdge      the raw edge for the open-bracket residue (WP4 task #10),
+         * @param firstEdge      the raw edge for the open-bracket residue,
          *                       shared by every pair from this interaction line
-         * @param secondEdge     the raw edge for the close-bracket residue (WP4 task #10),
+         * @param secondEdge     the raw edge for the close-bracket residue,
          *                       shared by every pair from this interaction line
          * @return list of Pair objects (indices are 0‑based)
          */

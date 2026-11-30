@@ -40,7 +40,7 @@ class BasePairInteractionTest {
     }
 
     @Test
-    @DisplayName("strandOrientation (WP4 task #11) defaults to null and is set from the builder")
+    @DisplayName("strandOrientation defaults to null and is set from the builder")
     void strandOrientationSetFromBuilder() {
         BasePairInteraction withoutOrientation = new BasePairInteraction.Builder()
             .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)
@@ -55,7 +55,7 @@ class BasePairInteractionTest {
     }
 
     @Test
-    @DisplayName("saengerClassification (WP4 task #12) defaults to null and is set from the builder")
+    @DisplayName("saengerClassification defaults to null and is set from the builder")
     void saengerClassificationSetFromBuilder() {
         BasePairInteraction withoutSaenger = new BasePairInteraction.Builder()
             .setNormalizedFamily(BondType.LEONTIS_WESTHOF_cWW)

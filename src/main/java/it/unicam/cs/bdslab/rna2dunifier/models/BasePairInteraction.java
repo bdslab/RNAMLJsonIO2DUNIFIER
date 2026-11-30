@@ -21,7 +21,7 @@ package it.unicam.cs.bdslab.rna2dunifier.models;
  * {@link Pair} cannot carry without breaking backward compatibility (residue identity,
  * cis/trans orientation as an explicit string).
  *
- * <p><strong>WP4 task #10:</strong> {@link #getFirstEdge()}/{@link #getSecondEdge()} record
+ * <p>{@link #getFirstEdge()}/{@link #getSecondEdge()} record
  * which Leontis‑Westhof edge each residue actually uses, preserving the association that
  * {@link #getNormalizedFamily()} alone cannot: {@link BondType#fromString} canonicalises a
  * pair's raw edge order (e.g. {@code "SW"} → {@code "WS"}) to resolve the symmetric 12‑family
@@ -102,7 +102,7 @@ public final class BasePairInteraction extends Interaction {
     /**
      * Returns the raw Leontis‑Westhof edge used by {@link #getFirstResidue()}, exactly as
      * reported by the source tool — {@code "W"}, {@code "H"}, or {@code "S"} — without the
-     * canonicalising reorder {@link #getNormalizedFamily()} applies (WP4 task #10).
+     * canonicalising reorder {@link #getNormalizedFamily()} applies.
      *
      * @return {@code "W"}, {@code "H"}, {@code "S"}, or {@code null} if the source tool does
      *         not report a recognisable edge for this residue
@@ -123,7 +123,7 @@ public final class BasePairInteraction extends Interaction {
 
     /**
      * Returns the pair's strand orientation, verbatim as reported by the source tool — e.g.
-     * {@code "antiparallel"} or {@code "parallel"} (WP4 task #11; mc‑annotate only today, from
+     * {@code "antiparallel"} or {@code "parallel"} (mc‑annotate only today, from
      * its {@code ORIENTATION} grammar token). Unlike {@link #getFirstEdge()}/
      * {@link #getSecondEdge()}, this is a single, pair‑level value, not one per residue.
      *
@@ -135,8 +135,8 @@ public final class BasePairInteraction extends Interaction {
     }
 
     /**
-     * Returns the pair's Saenger classification, verbatim as reported by the source tool (WP4
-     * task #12; only RNAview, mc‑annotate, and x3dna‑DSSR report one) — e.g. {@code "XIX"}
+     * Returns the pair's Saenger classification, verbatim as reported by the source tool (only
+     * RNAview, mc‑annotate, and x3dna‑DSSR report one) — e.g. {@code "XIX"}
      * (RNAview/mc‑annotate) or {@code "19-XIX"} (x3dna‑DSSR). Each tool's own raw format is
      * preserved as‑is, with no reformatting or cross‑tool harmonisation, and no Saenger value
      * is ever derived from {@link #getNormalizedFamily()} — the two are distinct taxonomies.
@@ -219,8 +219,7 @@ public final class BasePairInteraction extends Interaction {
         }
 
         /**
-         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the first residue
-         * (WP4 task #10).
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the first residue.
          *
          * @param firstEdge {@code "W"}, {@code "H"}, or {@code "S"}
          * @return this builder
@@ -231,8 +230,7 @@ public final class BasePairInteraction extends Interaction {
         }
 
         /**
-         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the second residue
-         * (WP4 task #10).
+         * Sets the raw (non‑canonicalised) Leontis‑Westhof edge used by the second residue.
          *
          * @param secondEdge {@code "W"}, {@code "H"}, or {@code "S"}
          * @return this builder
@@ -243,8 +241,7 @@ public final class BasePairInteraction extends Interaction {
         }
 
         /**
-         * Sets the pair's strand orientation, verbatim as reported by the source tool (WP4
-         * task #11).
+         * Sets the pair's strand orientation, verbatim as reported by the source tool.
          *
          * @param strandOrientation e.g. {@code "antiparallel"} or {@code "parallel"}
          * @return this builder
@@ -255,8 +252,7 @@ public final class BasePairInteraction extends Interaction {
         }
 
         /**
-         * Sets the pair's Saenger classification, verbatim as reported by the source tool
-         * (WP4 task #12).
+         * Sets the pair's Saenger classification, verbatim as reported by the source tool.
          *
          * @param saengerClassification e.g. {@code "XIX"} or {@code "19-XIX"}
          * @return this builder

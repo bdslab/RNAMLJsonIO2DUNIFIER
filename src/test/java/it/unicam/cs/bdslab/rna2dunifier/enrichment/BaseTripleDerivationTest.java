@@ -40,7 +40,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for WP5 task #8: {@code RnaModelEnricher.deriveBaseTriples}.
+ * Test for {@code RnaModelEnricher.deriveBaseTriples}.
  *
  * <p>Criterion (validated against real data for all seven tools before implementation): a
  * residue ("pivot") with at least two classified base‑pairing partners (excluding
@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
  * a controlled setting; the per‑tool tests use real pivots found by analysing actual sample
  * files (not invented data).
  */
-@DisplayName("deriveBaseTriples (WP5 task #8)")
+@DisplayName("deriveBaseTriples")
 class BaseTripleDerivationTest {
 
     // ------------------------------------------------------------------

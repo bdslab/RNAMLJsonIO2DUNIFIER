@@ -39,12 +39,12 @@ import org.slf4j.LoggerFactory;
  *   <li>Base‑pair lines – creates base‑pair interactions with proper bond types</li>
  *   <li>Base‑pair lines – reads the pair's strand orientation ({@code "antiparallel"}/
  *       {@code "parallel"}) from the same {@code ORIENTATION} token already used for
- *       cis/trans, previously discarded (WP4 task #11)</li>
+ *       cis/trans, previously discarded</li>
  *   <li>Base‑pair lines – reads the pair's Saenger classification from the optional
- *       trailing {@code SAENGER} token, previously never read (WP4 task #12)</li>
+ *       trailing {@code SAENGER} token, previously never read</li>
  *   <li>Adjacent and non‑adjacent stacking lines – reads the stacking topology from the
  *       {@code DIRECTION} token ({@code "upward"}/{@code "downward"}/{@code "outward"}/
- *       {@code "inward"}), previously discarded (WP4 task #13)</li>
+ *       {@code "inward"}), previously discarded</li>
  * </ul>
  * The listener maps original residue numbers to zero‑based indices and
  * reconstructs the sequence from the residue lines.
@@ -73,7 +73,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     /**
      * Maps zero‑based indices to the raw (non‑normalised) nucleotide token read from the
      * residue section (e.g. "ADE"), before {@link #normalizeNucleotide(String)} collapses it
-     * to a single letter or "N" (WP5 task #5).
+     * to a single letter or "N".
      */
     private final Map<Integer, String> rawResidueNameByIndex = new HashMap<>();
 
@@ -165,7 +165,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         if (originalNumber > 0) {
             int index = sequenceBuilder.length() - 1;
             positionMap.put(originalNumber, index);
-            rawResidueNameByIndex.put(index, nucleotideToken); // WP5 task #5: raw, pre-normalisation
+            rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
             if (logger.isTraceEnabled()) logger.trace("Mapped {} → index {}", originalNumber, index);
         } else {
             logger.warn("Could not parse residue number from '{}'", residueId);
@@ -190,7 +190,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     }
 
     /**
-     * Extracts the chain identifier from a {@code RESREF} token (WP5 task #3), which the
+     * Extracts the chain identifier from a {@code RESREF} token, which the
      * grammar defines as either a quoted chain plus number (e.g. {@code '3'1} → chain
      * {@code "3"}) or a single letter plus number (e.g. {@code C1} → chain {@code "C"}).
      *
@@ -229,7 +229,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * {@link #enterNonAdjacentLine(McAnnotateGrammarParser.NonAdjacentLineContext)} does for
      * the "Non-Adjacent stackings" section.
      *
-     * <p>WP4 task #13: also reads the stacking topology from the line's {@code DIRECTION}
+     * <p>Also reads the stacking topology from the line's {@code DIRECTION}
      * token (e.g. {@code "upward"}) — mandatory in the grammar, so always present for a
      * well‑formed line, but the value itself is read verbatim rather than assumed.
      *
@@ -247,7 +247,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * Called when entering a {@code nonAdjacentLine} rule.
      * Creates a stacking pair (bond type "stacking") and adds it to the structure builder.
      *
-     * <p>WP4 task #13: also reads the stacking topology from the line's {@code DIRECTION}
+     * <p>Also reads the stacking topology from the line's {@code DIRECTION}
      * token, same semantics as {@link #enterAdjacentLine(McAnnotateGrammarParser.AdjacentLineContext)}.
      *
      * @param ctx the parse tree context
@@ -270,7 +270,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterBasePairLine(McAnnotateGrammarParser.BasePairLineContext ctx) {
         String bondText = (ctx.BOND() != null && !ctx.BOND().isEmpty()) ? ctx.BOND().getFirst().getText() : null;
         TerminalNode orientation = null;
-        // WP4 task #11: the grammar's ORIENTATION token also carries the pair's strand
+        // The grammar's ORIENTATION token also carries the pair's strand
         // orientation ("antiparallel"/"parallel"), previously never read - captured here
         // alongside cis/trans, from the same token list (a basePairLine can have both).
         String strandOrientation = null;
@@ -284,7 +284,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
                 }
             }
         }
-        // WP4 task #12: Saenger classification, e.g. "XIX" - not every base-pair line has one
+        // Saenger classification, e.g. "XIX" - not every base-pair line has one
         // (absent for non-standard/atom-contact interactions, and sometimes for classified
         // pairs too), so this stays null rather than guessed when the token is missing.
         String saengerClassification = (ctx.SAENGER() != null && !ctx.SAENGER().isEmpty())
@@ -307,7 +307,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     /**
      * The result of resolving a base‑pair line's bond: the {@link BondType} family, plus the
      * raw, position‑faithful edge letters that {@link BondType#fromString} alone cannot
-     * preserve (WP4 task #10).
+     * preserve.
      *
      * @param type       the resolved {@link BondType}, exactly as before this task
      * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
@@ -366,7 +366,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @param pos               the pair identifier (e.g., "A1-U2")
      * @param bondType          the type of interaction (always {@link BondType#STACKING} for
      *                          the two call sites that use this overload)
-     * @param stackingTopology  the raw stacking topology (WP4 task #13; e.g. {@code "upward"}),
+     * @param stackingTopology  the raw stacking topology (e.g. {@code "upward"}),
      *                          or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
@@ -376,11 +376,11 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
     /**
      * Builds a {@link Pair} object from a pair identifier string, a bond type, the raw
-     * per‑residue edges (WP4 task #10; {@code null}/{@code null} for stacking lines, which
-     * have no edge concept), the pair's strand orientation (WP4 task #11; {@code null} for
+     * per‑residue edges ({@code null}/{@code null} for stacking lines, which
+     * have no edge concept), the pair's strand orientation ({@code null} for
      * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one),
-     * its Saenger classification (WP4 task #12; same null‑when‑absent rule), and its stacking
-     * topology (WP4 task #13; {@code null} for base‑pair lines, which have no stacking‑topology
+     * its Saenger classification (same null‑when‑absent rule), and its stacking
+     * topology ({@code null} for base‑pair lines, which have no stacking‑topology
      * concept).
      *
      * @param pos                    the pair identifier (e.g., "A1-U2")
@@ -434,7 +434,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             nt2,
             bondType
         );
-        // WP5 task #5: raw (non-normalised) nucleotide token, e.g. "ADE" instead of the "N" that
+        // Raw (non-normalised) nucleotide token, e.g. "ADE" instead of the "N" that
         // nt1/nt2 above collapse to via the sequence reconstructed by normalizeNucleotide().
         return new Pair.Builder()
             .setPos1(zero1)
