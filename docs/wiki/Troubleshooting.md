@@ -58,6 +58,8 @@ Positions in the `Pair` model are **zero-based**. The BPSEQ output is **1-based*
  
 With a reference, the index of every output is the position of the residue in the full sequence of the reference chain, so it can differ from the residue numbers of the tool output. In the JSON document, the `residues` table gives for every `position` the `authSeqId` (the author number) and the `labelSeqId`.
  
+**See also:** [[FAQ]] · [[Known Limitations]]
+ 
 ---
  
 ← [[Advanced Usage]] | [[Home]] →

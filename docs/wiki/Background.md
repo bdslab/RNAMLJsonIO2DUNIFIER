@@ -48,6 +48,8 @@ The 12 geometric families describe base pairs in terms of the interacting edges 
  
 Canonical Watson–Crick base pairs (A–U, G–C) are classified as **cWW**. **cWW is the only canonical family** for the library: the canonical BPSEQ contains cWW pairs only, while **tWW** and the other ten families appear in the extended BPSEQ, JSON and RNAML.
  
+**See also:** [[Glossary]]
+ 
 ---
  
 ← [[Home]]

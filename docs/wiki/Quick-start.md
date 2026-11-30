@@ -69,6 +69,8 @@ String json = unifier.processLocal(toolOutput, ToolType.BPNET, OutputFormat.JSON
  
 See [[Core API]] for all the overloads and [[Output Formats]] for the result.
  
+**See also:** [[Examples]]
+ 
 ---
  
 ← [[Getting Started]] | Next: [[Core API]] →
