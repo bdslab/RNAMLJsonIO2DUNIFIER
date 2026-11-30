@@ -100,7 +100,7 @@ schemaVersion: 0.4.0
   key: stackings
   key: baseTriples
 authAsymId B, labelAsymId B, tool BPNET
-residues: 76, basePairs: 35, stackings: 0, baseTriples: 11
+residues: 76, basePairs: 33, stackings: 0, baseTriples: 11
 {
   "firstResidue" : 2,
   "secondResidue" : 54,

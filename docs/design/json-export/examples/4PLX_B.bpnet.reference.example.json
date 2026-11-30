@@ -549,10 +549,50 @@
   ],
   "basePairs": [
     {
-      "firstResidue": 51,
-      "secondResidue": 64,
-      "normalizedFamily": "cSS",
+      "firstResidue": 2,
+      "secondResidue": 54,
+      "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 4,
+      "secondResidue": 52,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 5,
+      "secondResidue": 51,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 6,
+      "secondResidue": 50,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 6,
+      "secondResidue": 65,
+      "normalizedFamily": "tSS",
+      "cisTransOrientation": "trans",
       "firstEdge": "S",
       "secondEdge": "S",
       "strandOrientation": null,
@@ -569,8 +609,8 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 16,
-      "secondResidue": 76,
+      "firstResidue": 9,
+      "secondResidue": 68,
       "normalizedFamily": "cWH",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -579,38 +619,28 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 40,
-      "secondResidue": 73,
-      "normalizedFamily": "cWW",
+      "firstResidue": 10,
+      "secondResidue": 69,
+      "normalizedFamily": "cWH",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 24,
-      "secondResidue": 29,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 43,
-      "secondResidue": 70,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
+      "secondEdge": "H",
       "strandOrientation": null,
       "saengerClassification": null
     },
     {
       "firstResidue": 11,
       "secondResidue": 70,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 12,
+      "secondResidue": 71,
       "normalizedFamily": "cWH",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -629,21 +659,41 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 2,
-      "secondResidue": 54,
-      "normalizedFamily": "cWW",
+      "firstResidue": 14,
+      "secondResidue": 74,
+      "normalizedFamily": "cWH",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
-      "secondEdge": "W",
+      "secondEdge": "H",
       "strandOrientation": null,
       "saengerClassification": null
     },
     {
-      "firstResidue": 76,
-      "secondResidue": 16,
+      "firstResidue": 15,
+      "secondResidue": 75,
       "normalizedFamily": "cWH",
       "cisTransOrientation": "cis",
-      "firstEdge": "H",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 16,
+      "secondResidue": 76,
+      "normalizedFamily": "cWH",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "H",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 17,
+      "secondResidue": 36,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
       "secondEdge": "W",
       "strandOrientation": null,
       "saengerClassification": null
@@ -669,128 +719,28 @@
       "saengerClassification": null
     },
     {
+      "firstResidue": 20,
+      "secondResidue": 33,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 21,
+      "secondResidue": 32,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
       "firstResidue": 22,
       "secondResidue": 31,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 38,
-      "secondResidue": 75,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 5,
-      "secondResidue": 51,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 4,
-      "secondResidue": 52,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 37,
-      "secondResidue": 76,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 42,
-      "secondResidue": 71,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 9,
-      "secondResidue": 68,
-      "normalizedFamily": "cWH",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "H",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 46,
-      "secondResidue": 67,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 14,
-      "secondResidue": 74,
-      "normalizedFamily": "cWH",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "H",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 41,
-      "secondResidue": 72,
-      "normalizedFamily": "cWW",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "W",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 6,
-      "secondResidue": 65,
-      "normalizedFamily": "tSS",
-      "cisTransOrientation": "trans",
-      "firstEdge": "S",
-      "secondEdge": "S",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 10,
-      "secondResidue": 69,
-      "normalizedFamily": "cWH",
-      "cisTransOrientation": "cis",
-      "firstEdge": "W",
-      "secondEdge": "H",
-      "strandOrientation": null,
-      "saengerClassification": null
-    },
-    {
-      "firstResidue": 45,
-      "secondResidue": 68,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -809,12 +759,32 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 12,
-      "secondResidue": 71,
-      "normalizedFamily": "cWH",
+      "firstResidue": 24,
+      "secondResidue": 29,
+      "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
-      "secondEdge": "H",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 37,
+      "secondResidue": 76,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 38,
+      "secondResidue": 75,
+      "normalizedFamily": "cWW",
+      "cisTransOrientation": "cis",
+      "firstEdge": "W",
+      "secondEdge": "W",
       "strandOrientation": null,
       "saengerClassification": null
     },
@@ -829,8 +799,8 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 6,
-      "secondResidue": 50,
+      "firstResidue": 40,
+      "secondResidue": 73,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -839,8 +809,8 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 20,
-      "secondResidue": 33,
+      "firstResidue": 41,
+      "secondResidue": 72,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -849,18 +819,18 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 15,
-      "secondResidue": 75,
-      "normalizedFamily": "cWH",
+      "firstResidue": 42,
+      "secondResidue": 71,
+      "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
-      "secondEdge": "H",
+      "secondEdge": "W",
       "strandOrientation": null,
       "saengerClassification": null
     },
     {
-      "firstResidue": 21,
-      "secondResidue": 32,
+      "firstResidue": 43,
+      "secondResidue": 70,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -879,8 +849,8 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 76,
-      "secondResidue": 37,
+      "firstResidue": 45,
+      "secondResidue": 68,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
@@ -889,12 +859,22 @@
       "saengerClassification": null
     },
     {
-      "firstResidue": 17,
-      "secondResidue": 36,
+      "firstResidue": 46,
+      "secondResidue": 67,
       "normalizedFamily": "cWW",
       "cisTransOrientation": "cis",
       "firstEdge": "W",
       "secondEdge": "W",
+      "strandOrientation": null,
+      "saengerClassification": null
+    },
+    {
+      "firstResidue": 51,
+      "secondResidue": 64,
+      "normalizedFamily": "cSS",
+      "cisTransOrientation": "cis",
+      "firstEdge": "S",
+      "secondEdge": "S",
       "strandOrientation": null,
       "saengerClassification": null
     }

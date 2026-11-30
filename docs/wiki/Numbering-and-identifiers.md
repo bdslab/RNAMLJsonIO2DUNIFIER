@@ -88,7 +88,7 @@ RNAVIEW    sequence=0   pairs=44  positions=2..76  first residue of the lowest p
 RNAPOLIS   sequence=73  pairs=36  positions=2..73  first residue of the lowest pair: none
 MCANNOTATE sequence=73  pairs=88  positions=2..72  first residue of the lowest pair: chain=B authSeqId=2 insertionCode=null name=G
 BARNABA    sequence=71  pairs=38  positions=1..71  first residue of the lowest pair: chain=null authSeqId=2 insertionCode=null name=null
-BPNET      sequence=73  pairs=35  positions=2..73  first residue of the lowest pair: chain=B authSeqId=2 insertionCode=null name=G
+BPNET      sequence=73  pairs=33  positions=2..73  first residue of the lowest pair: chain=B authSeqId=2 insertionCode=null name=G
 X3DNA      sequence=0   pairs=38  positions=1..64  first residue of the lowest pair: chain=B authSeqId=1 insertionCode=null name=GTP
 ```
  
@@ -213,7 +213,7 @@ RNAVIEW    chain A: authAsymId="A" labelAsymId="A", 76 residues, 40 base pairs
 RNAPOLIS   chain B: authAsymId="B" labelAsymId="B", 76 residues, 36 base pairs
 MCANNOTATE chain B: authAsymId="B" labelAsymId="B", 76 residues, 37 base pairs
 BARNABA    chain B: authAsymId=null labelAsymId="B", 76 residues, 38 base pairs
-BPNET      chain B: authAsymId="B" labelAsymId="B", 76 residues, 35 base pairs
+BPNET      chain B: authAsymId="B" labelAsymId="B", 76 residues, 33 base pairs
 X3DNA      chain B: authAsymId="B" labelAsymId="B", 76 residues, 38 base pairs
 ```
  

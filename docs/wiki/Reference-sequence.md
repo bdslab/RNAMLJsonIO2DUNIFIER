@@ -230,11 +230,11 @@ System.out.println(bpseq.lines().count() + " rows, " + paired + " of them paired
 ```
  
 ```
-INFO  i.u.c.b.r.l.b.BpnetParserCustomListener - Finished bpnet file: sequence length = 73, total pairs = 35
-WARN  i.u.c.b.r.r.ReferenceReindexer - BPNET: pair (5, 51) discarded: chain B is not the reference chain A
-WARN  i.u.c.b.r.r.ReferenceReindexer - BPNET: pair (22, 31) discarded: chain B is not the reference chain A
+INFO  i.u.c.b.r.l.b.BpnetParserCustomListener - Finished bpnet file: sequence length = 73, total pairs = 33
+WARN  i.u.c.b.r.r.ReferenceReindexer - BPNET: pair (2, 54) discarded: chain B is not the reference chain A
+WARN  i.u.c.b.r.r.ReferenceReindexer - BPNET: pair (4, 52) discarded: chain B is not the reference chain A
 ...
-INFO  i.u.c.b.r.r.ReferenceReindexer - Reindexed BPNET on chain A: 35 pairs in, 0 kept, 35 discarded
+INFO  i.u.c.b.r.r.ReferenceReindexer - Reindexed BPNET on chain A: 33 pairs in, 0 kept, 33 discarded
 76 rows, 0 of them paired
 ```
  
