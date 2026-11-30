@@ -18,12 +18,20 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import it.unicam.cs.bdslab.rna2dunifier.OutputFormat;
+import it.unicam.cs.bdslab.rna2dunifier.RnaUnifier;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -613,6 +621,147 @@ class BpnetParserTest {
         };
         for (String[] f : fixtures) {
             assertNoInsertionCode(f[0], f[1]);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Order of the pairs: the pairs reach the model in the order in which the file lists them
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("4PLX_B – the first six pairs are in the order of the file")
+    void test4PLX_B_firstPairsInFileOrder() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_B.4PLX_B.out"));
+        List<Pair> pairs = s.getPairs();
+        // Read by hand on 4PLX_B.4PLX_B.out. The serial numbers (1-based) of the first bonds, in order of
+        // appearance: 2-54 W:WC, 4-52 W:WC, 5-51 W:WC, 6-50 W:WC and then, on the same line, 6-62 s:sT,
+        // 8-64 W:HC. Positions are the serial numbers minus one; s:sT is tSS and W:HC is cWH.
+        int[][] expected = { { 1, 53 }, { 3, 51 }, { 4, 50 }, { 5, 49 }, { 5, 61 }, { 7, 63 } };
+        BondType[] expectedTypes = {
+            BondType.LEONTIS_WESTHOF_cWW,
+            BondType.LEONTIS_WESTHOF_cWW,
+            BondType.LEONTIS_WESTHOF_cWW,
+            BondType.LEONTIS_WESTHOF_cWW,
+            BondType.LEONTIS_WESTHOF_tSS,
+            BondType.LEONTIS_WESTHOF_cWH,
+        };
+        assertTrue(pairs.size() >= expected.length);
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals(expected[i][0], pairs.get(i).getPos1(), "pos1 of pair " + i);
+            assertEquals(expected[i][1], pairs.get(i).getPos2(), "pos2 of pair " + i);
+            assertEquals(expectedTypes[i], pairs.get(i).getType(), "type of pair " + i);
+        }
+    }
+
+    /**
+     * Independent oracle: reads the file line by line, without the parser. Each data line has the five columns of
+     * the residue (serial number, number in the PDB, name, insertion code, chain) followed by groups of eight
+     * columns for each bond (serial number of the partner, number, name, insertion code, chain, bond type,
+     * BP/TP, e-value). A bond is kept the first time its key appears. The key is (smaller serial, larger serial,
+     * family, nucleotide labels). The family is the orientation (C or T) and the two edges, with W, H and S written
+     * as the file writes them (also +, g and z, in lower case too) and put in the order W, H, S: the text of the
+     * bond is not enough, because the same pair is listed again from the other residue with the edges swapped
+     * (W:HC and H:WC are both cWH). The nucleotide labels are the ones that the parser gives to a pair: for the
+     * residue of the line the name if it has one character, otherwise N; for the partner the name as it is. Two
+     * bonds with the same positions and family but different labels are therefore two pairs, as they are today
+     * (it happens with the modified residues, such as A23, which are N on one side and A23 on the other).
+     * Returns the {@code (pos1, pos2)} of the kept bonds (serial numbers minus one), in order of appearance.
+     */
+    private List<int[]> oraclePairs(String resourceName) throws Exception {
+        String text;
+        try (InputStream is = resource(resourceName)) {
+            text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        List<int[]> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String line : text.split("\\R")) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] t = line.trim().split("\\s+");
+            int serial = Integer.parseInt(t[0]);
+            for (int i = 5; i + 8 <= t.length; i += 8) {
+                int partner = Integer.parseInt(t[i]);
+                String bond = t[i + 5];
+                char first = "WHS".indexOf(oracleEdge(bond.charAt(0))) <= "WHS".indexOf(oracleEdge(bond.charAt(2)))
+                    ? oracleEdge(bond.charAt(0))
+                    : oracleEdge(bond.charAt(2));
+                char second = first == oracleEdge(bond.charAt(0)) ? oracleEdge(bond.charAt(2)) : oracleEdge(bond.charAt(0));
+                String family = Character.toUpperCase(bond.charAt(3)) + "" + first + second;
+                String label1 = t[2].length() > 1 ? "N" : t[2];
+                String label2 = t[i + 2];
+                String labels = label1.compareTo(label2) <= 0 ? label1 + "/" + label2 : label2 + "/" + label1;
+                String key = Math.min(serial, partner) + "," + Math.max(serial, partner) + "," + family + "," + labels;
+                if (seen.add(key)) {
+                    result.add(new int[] { serial - 1, partner - 1 });
+                }
+            }
+        }
+        return result;
+    }
+
+    private static char oracleEdge(char edge) {
+        switch (Character.toUpperCase(edge)) {
+            case 'W':
+            case '+':
+                return 'W';
+            case 'H':
+            case 'G':
+                return 'H';
+            case 'S':
+            case 'Z':
+                return 'S';
+            default:
+                return edge;
+        }
+    }
+
+    @Test
+    @DisplayName("all bpnet fixtures – the order of the pairs is the order of an independent reading of the file")
+    void allBpnetFixtures_pairsInFileOrder() throws Exception {
+        String[] fixtures = {
+            "1YMO_A.1YMO_A.out",
+            "2K95_A.2K95_A.out",
+            "2M8K_A.2M8K_A.out",
+            "4PLX_A.4PLX_A.out",
+            "4PLX_B.4PLX_B.out",
+            "4PLX_C.4PLX_C.out",
+        };
+        for (String fixture : fixtures) {
+            List<int[]> oracle = oraclePairs(fixture);
+            List<Pair> pairs = parser.parse(resource(fixture)).getPairs();
+            assertEquals(oracle.size(), pairs.size(), "number of pairs of " + fixture);
+            for (int i = 0; i < oracle.size(); i++) {
+                assertEquals(oracle.get(i)[0], pairs.get(i).getPos1(), "pos1 of pair " + i + " of " + fixture);
+                assertEquals(oracle.get(i)[1], pairs.get(i).getPos2(), "pos2 of pair " + i + " of " + fixture);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("canonical BPSEQ – with two cWW on the same position the partner kept is the first one in the file (synthetic input)")
+    void canonicalBpseq_firstCwwInFileOrderIsKept() throws Exception {
+        // SYNTHETIC input, not a real bpnet output: no real fixture has a residue in two cWW pairs. The format is
+        // the one of 4PLX_B (a line with two bonds, as line 6 of that file). Residues 1..8 are G, 9..24 are C.
+        // Each G is cWW-paired, on its own line and in this order, with the C 8 + i and then with the C 16 + i.
+        StringBuilder file = new StringBuilder("#HEADER   synthetic bpnet-like file: eight G, each with two cWW partners\n");
+        for (int i = 1; i <= 8; i++) {
+            file.append(String.format("%6d %7d   G ? A %6d %5d   C ? A    W:WC BP 0.10 %6d %5d   C ? A    W:WC BP 0.20%n", i, i, 8 + i, 8 + i, 16 + i, 16 + i));
+        }
+        for (int i = 9; i <= 24; i++) {
+            file.append(String.format("%6d %7d   C ? A   %n", i, i));
+        }
+        byte[] bytes = file.toString().getBytes(StandardCharsets.UTF_8);
+
+        assertEquals(16, parser.parse(new ByteArrayInputStream(bytes)).getPairs().size());
+
+        String bpseq = new RnaUnifier().process(new ByteArrayInputStream(bytes), ToolType.BPNET, OutputFormat.BPSEQ);
+        List<String> rows = bpseq.lines().toList();
+        assertEquals(24, rows.size());
+        for (int i = 1; i <= 8; i++) {
+            assertEquals(i + " G " + (8 + i), rows.get(i - 1), "row of the G " + i);
+            assertEquals((8 + i) + " C " + i, rows.get(8 + i - 1), "row of the first C of the G " + i);
+            assertEquals((16 + i) + " C 0", rows.get(16 + i - 1), "row of the second C of the G " + i + " (its pair is discarded)");
         }
     }
 }

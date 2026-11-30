@@ -23,7 +23,7 @@ import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -72,8 +72,14 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
     /** Builder for the final RNA secondary structure. */
     private ExtendedRNASecondaryStructure.Builder structureBuilder;
 
-    /** Set of pairs collected during parsing (using a Set to avoid duplicates). */
-    private final Set<Pair> pairs = new HashSet<>();
+    /**
+     * Set of pairs collected during parsing (using a Set to avoid duplicates: the first occurrence is kept).
+     * It is a {@link LinkedHashSet} so that the order of reading of the file is preserved: the iteration order of
+     * a {@code HashSet} depends on {@link Pair#hashCode()}, which includes the {@link BondType} (an enum, whose
+     * hash code is the identity hash of the object and changes at every execution of the JVM), and the order of the
+     * pairs in the output would not be reproducible.
+     */
+    private final Set<Pair> pairs = new LinkedHashSet<>();
 
     /** Accumulator for the nucleotide sequence. */
     private final StringBuilder sequence = new StringBuilder();
