@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,7 @@ import java.text.ParseException;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
 
@@ -38,6 +39,7 @@ import org.antlr.v4.runtime.tree.ParseTreeWalker;
  * and builds an {@link ExtendedRNASecondaryStructure} object.
  *
  * @author Francesco Palozzi
+ * @author Leonardo Castignani
  * @see RnaStructureParser
  * @see BarnabaCustomListener
  */
@@ -49,7 +51,8 @@ public class BarnabaParser implements RnaStructureParser {
      * @param inputStream the input stream containing the Barnaba file content
      * @return an {@link ExtendedRNASecondaryStructure} representing the parsed data
      * @throws IOException    if an I/O error occurs while reading the stream
-     * @throws ParseException if the input does not conform to the Barnaba grammar
+     * @throws ParseException if the residue map of the file is malformed or incomplete
+     *                        (see {@link BarnabaCustomListener})
      */
     @Override
     public ExtendedRNASecondaryStructure parse(InputStream inputStream) throws IOException, ParseException {
@@ -66,7 +69,15 @@ public class BarnabaParser implements RnaStructureParser {
 
         // Listener builds the structure
         BarnabaCustomListener listener = new BarnabaCustomListener();
-        ParseTreeWalker.DEFAULT.walk(listener, tree);
+        try {
+            ParseTreeWalker.DEFAULT.walk(listener, tree);
+        } catch (ParseCancellationException e) {
+            // the listener rejects the file and builds no structure
+            if (e.getCause() instanceof ParseException rejection) {
+                throw rejection;
+            }
+            throw e;
+        }
 
         // Return secondary structure
         return listener.getStructure();

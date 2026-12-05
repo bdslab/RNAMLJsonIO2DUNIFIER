@@ -1,0 +1,118 @@
+# residue-map 1 1  
+# residue-map 2 2  
+# residue-map 3 3  
+# residue-map 4 4  
+# residue-map 5 5  
+# residue-map 6 6  
+# residue-map 7 7  
+# residue-map 8 8  
+# residue-map 9 9  
+# residue-map 10 10  
+# residue-map 11 11  
+# residue-map 12 12  
+# residue-map 13 13  
+# residue-map 14 14  
+# residue-map 15 15  
+# residue-map 16 16  
+# residue-map 17 17  
+# residue-map 18 18  
+# residue-map 19 19  
+# residue-map 20 20  
+# residue-map 21 21  
+# residue-map 22 22  
+# residue-map 23 23  
+# residue-map 24 24  
+# residue-map 25 25  
+# residue-map 26 26  
+# residue-map 27 27  
+# residue-map 28 28  
+# residue-map 29 29  
+# residue-map 30 30  
+# residue-map 31 31  
+# residue-map 32 32  
+# residue-map 33 33  
+# residue-map 34 34  
+# residue-map 35 35  
+# residue-map 36 36  
+# residue-map 37 37  
+# residue-map 38 38  
+# residue-map 39 39  
+# residue-map 40 40  
+# residue-map 41 41  
+# residue-map 42 42  
+# residue-map 43 43  
+# residue-map 44 44  
+# residue-map 45 45  
+# residue-map 46 46  
+# residue-map 47 47  
+# residue-map 48 48  
+# residue-map 49 49  
+# residue-map 50 50  
+# residue-map 51 51  
+# residue-map 52 52  
+# residue-map 53 53  
+# residue-map 54 54  
+# residue-map 55 55  
+# residue-map 56 59  
+# residue-map 57 60  
+# residue-map 58 61  
+# residue-map 59 62  
+# residue-map 60 63  
+# residue-map 61 64  
+# residue-map 62 65  
+# residue-map 63 66  
+# residue-map 64 67  
+# residue-map 65 68  
+# residue-map 66 69  
+# residue-map 67 70  
+# residue-map 68 71  
+# residue-map 69 72  
+# residue-map 70 73  
+# residue-map 71 74  
+# residue-map 72 75  
+# residue-map 73 76  
+# Loading 4PLX_B_1.compact.pdb 
+# Skipping unknown residue GTP1 
+# Skipping unknown residue A2373 
+# /home/barnaba/bin/barnaba ANNOTATE --pdb 4PLX_B_1.compact.pdb 
+#RES1       RES2       ANNO 
+# PDB 4PLX_B_1.compact.pdb 
+# sequence G_2_0-A_3_0-A_4_0-G_5_0-G_6_0-U_7_0-U_8_0-U_9_0-U_10_0-U_11_0-C_12_0-U_13_0-U_14_0-U_15_0-U_16_0-C_17_0-C_18_0-U_19_0-G_20_0-A_21_0-G_22_0-G_23_0-C_24_0-G_25_0-A_26_0-A_27_0-A_28_0-G_29_0-U_30_0-C_31_0-U_32_0-C_33_0-A_34_0-G_35_0-G_36_0-U_37_0-U_38_0-U_39_0-U_40_0-G_41_0-C_42_0-U_43_0-U_44_0-U_45_0-U_46_0-U_47_0-G_48_0-G_49_0-C_50_0-C_51_0-U_52_0-U_53_0-U_54_0-C_55_0-A_56_0-A_57_0-A_58_0-A_59_0-A_60_0-A_61_0-A_62_0-A_63_0-A_64_0-A_65_0-A_66_0-A_67_0-G_68_0-C_69_0-A_70_0-A_71_0-A_72_0
+G_2_0      U_54_0      WWc 
+A_3_0      U_53_0      WWc 
+A_4_0      U_52_0      WCc 
+G_5_0      C_51_0      WCc 
+G_5_0      A_61_0      XXX 
+G_6_0      C_50_0      WCc 
+G_6_0      A_62_0      SSt 
+U_7_0      A_63_0      WCc 
+U_8_0      A_64_0      WHc 
+U_9_0      A_65_0      WHc 
+U_10_0     A_66_0      WHc 
+U_11_0     A_67_0      WHc 
+C_12_0     G_68_0      WHc 
+U_13_0     A_70_0      WHc 
+U_14_0     A_71_0      WHc 
+U_15_0     A_72_0      WHc 
+C_17_0     G_36_0      WCc 
+C_18_0     G_35_0      WCc 
+U_19_0     A_34_0      WCc 
+G_20_0     C_33_0      WCc 
+A_21_0     U_32_0      WCc 
+G_22_0     C_31_0      WCc 
+G_23_0     U_30_0      GUc 
+C_24_0     G_29_0      WCc 
+G_25_0     A_28_0      SHc 
+U_38_0     A_72_0      WCc 
+U_39_0     A_71_0      WCc 
+U_40_0     A_70_0      WCc 
+G_41_0     C_69_0      WCc 
+C_42_0     G_68_0      WCc 
+U_43_0     A_67_0      WCc 
+U_44_0     A_66_0      WCc 
+U_45_0     A_65_0      WCc 
+U_46_0     A_64_0      WCc 
+U_47_0     A_63_0      WHc 
+C_51_0     A_61_0      SSc 
+C_51_0     A_62_0      XXX 
+U_54_0     C_55_0      XXX 
