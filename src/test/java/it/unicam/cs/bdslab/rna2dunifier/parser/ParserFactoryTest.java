@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,11 +24,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Test for {@link ParserFactory}.
@@ -154,4 +156,108 @@ class ParserFactoryTest {
             String reconstituted = new String(remaining, StandardCharsets.UTF_8);
             assertTrue(reconstituted.contains("BEGIN_base-pair"), "The stream should be resetted after detectTool");
         }
+
+    // ------------------------------------------------------------------ //
+    //  detectTool on the FR3D text format and on the known fixtures       //
+    // ------------------------------------------------------------------ //
+
+    private static ToolType detectResource(String path) throws IOException {
+        try (InputStream is = ParserFactoryTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(is, "Resource not found: " + path);
+            return ParserFactory.detectTool(new BufferedInputStream(is));
+        }
+    }
+
+    @ParameterizedTest(name = "detectTool({0}) is FR3D")
+    @ValueSource(
+        strings = {
+            "rna-output/fr3d/4plx_B_1_basepair.txt",
+            "rna-output/fr3d/5LZA_v_1-lower_basepair.txt",
+            "rna-output/fr3d/1FJG_A_1_basepair.txt",
+        }
+    )
+    @DisplayName("detectTool – FR3D text outputs")
+    void detectFr3dTextOutputs(String path) throws IOException {
+        assertEquals(ToolType.FR3D, detectResource(path));
+    }
+
+    @Test
+    @DisplayName("detectTool – FR3D text: first data line with a unit id (also with insertion code, CRLF, empty lines)")
+    void detectFr3dTextShapes() throws IOException {
+        for (String content : List.of(
+            "UNKNOWN|1|B|A|4\tcWW\tUNKNOWN|1|B|U|52\t10\n",
+            "UNKNOWN|1|A|C|190|||A\tcWW\tUNKNOWN|1|A|G|190|||L\t0\r\n",
+            "\r\n\nUNKNOWN|1|v|4SU|8\tcWW\tUNKNOWN|1|v|A|21\t0\r\n",
+            "UNKNOWN|1|A|G|-1\tcWW\tUNKNOWN|1|A|C|25\t0"
+        )) {
+            assertEquals(ToolType.FR3D, ParserFactory.detectTool(toBuffered(content)), content);
+        }
+    }
+
+    @Test
+    @DisplayName("detectTool – lines that only look like the FR3D text format are not recognised")
+    void detectAlmostFr3dTextThrows() {
+        for (String content : List.of(
+            "UNKNOWN|1|B|A\tcWW\tUNKNOWN|1|B|U\t10\n",
+            "UNKNOWN|1|B|A|four\tcWW\tUNKNOWN|1|B|U|52\t10\n",
+            "UNKNOWN|1|B|A|4 cWW UNKNOWN|1|B|U|52 10\n",
+            "UNKNOWN|1|B|A|4\n",
+            "a title\nUNKNOWN|1|B|A|4\tcWW\tUNKNOWN|1|B|U|52\t10\n"
+        )) {
+            assertThrows(IllegalArgumentException.class, () -> ParserFactory.detectTool(toBuffered(content)), content);
+        }
+    }
+
+    @ParameterizedTest(name = "detectTool of the {0} outputs")
+    @EnumSource(ToolType.class)
+    @DisplayName("detectTool – the known outputs of every tool are recognised")
+    void detectKnownOutputs(ToolType tool) throws IOException {
+        List<String> paths = switch (tool) {
+            case BARNABA -> named(
+                "rna-output/barnaba/%s.out",
+                "1YMO_A.pdb.ANNOTATE.pairing", "1YMO_A.pdb.ANNOTATE.stacking", "2K95_A.pdb.ANNOTATE.pairing",
+                "2K95_A.pdb.ANNOTATE.stacking", "2M8K_A.pdb.ANNOTATE.pairing", "2M8K_A.pdb.ANNOTATE.stacking",
+                "3J6B_A_A.pdb.ANNOTATE.pairing", "3J6B_A_A.pdb.ANNOTATE.stacking", "4PLX_A.pdb.ANNOTATE.pairing",
+                "4PLX_A.pdb.ANNOTATE.stacking", "4PLX_B.pdb.ANNOTATE.pairing", "4PLX_B.pdb.ANNOTATE.stacking",
+                "4PLX_C.pdb.ANNOTATE.pairing", "4PLX_C.pdb.ANNOTATE.stacking"
+            );
+            case BPNET -> named(
+                "rna-output/bpnet/%s.out",
+                "1YMO_A.1YMO_A", "2K95_A.2K95_A", "2M8K_A.2M8K_A", "4PLX_A.4PLX_A", "4PLX_B.4PLX_B", "4PLX_C.4PLX_C"
+            );
+            case FR3D -> named(
+                "rna-output/fr3d/%s_basepair.json",
+                "1YMO_A_A", "2K95_A_A", "2M8K_A_A", "4PLX_A_A", "4PLX_B_B", "4PLX_C_C"
+            );
+            case MCANNOTATE -> named(
+                "rna-output/mc-annotate/txt/%s.txt",
+                "1YMO_A", "2K95_A", "2M8K_A", "4PLX_A", "4PLX_B", "4PLX_C", "PAN2.mc-annotate"
+            );
+            case RNAPOLIS -> {
+                List<String> all = new ArrayList<>(named(
+                    "rna-output/rnapolis/%s.3db",
+                    "1YMO_A", "2K95_A", "2M8K_A", "4PLX_A", "4PLX_B", "4PLX_C"
+                ));
+                all.addAll(named("test/rnapolis/%s.3db", "rnapolis_complete", "rnapolis_only_sequence", "rnapolis_simple_pairs"));
+                yield all;
+            }
+            case RNAVIEW -> named(
+                "rna-output/rnaview/%s.out",
+                "1FJG_A_1.pdb", "1YMO_A.pdb", "1YMO_A.pdb_sort", "2K95_A.pdb", "2K95_A.pdb_sort", "2M8K_A.pdb",
+                "2M8K_A.pdb_sort", "4PLX_A.pdb", "4PLX_A.pdb_sort", "4V9D_AV_1.pdb"
+            );
+            case X3DNA -> named(
+                "rna-output/x3dna-dssr/%s.json",
+                "1FJG_A_1_dssr", "1YMO_A", "1YMO_A_dssr", "2K95_A_dssr", "2M8K_A_dssr", "3J6B_A_A_dssr", "4PLX_A_dssr",
+                "4PLX_B_dssr", "4PLX_C_dssr", "5LZA_a_1_dssr"
+            );
+        };
+        for (String path : paths) {
+            assertEquals(tool, detectResource(path), path);
+        }
+    }
+
+    private static List<String> named(String pattern, String... names) {
+        return Arrays.stream(names).map(pattern::formatted).toList();
+    }
     }
