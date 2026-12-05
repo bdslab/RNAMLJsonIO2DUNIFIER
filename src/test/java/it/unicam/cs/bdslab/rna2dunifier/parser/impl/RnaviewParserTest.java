@@ -22,8 +22,17 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import it.unicam.cs.bdslab.rnaview.RNAviewGrammarLexer;
+import it.unicam.cs.bdslab.rnaview.RNAviewGrammarParser;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.RecognitionException;
+import org.antlr.v4.runtime.Recognizer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -302,5 +311,79 @@ class RnaviewParserTest {
             assertEquals("a", modifiedResidue.getResidueName(), "Raw residueName should keep 'a', not the normalised nucleotide");
             assertEquals("N", modifiedNucleotide, "Pair.nucleotide stays normalised to 'N' for compatibility");
         }
+    }
+
+    // =========================================================================
+    // Grammar variants found in real outputs: no syntax error
+    // =========================================================================
+
+    /** Number of lexical and syntax errors that the grammar reports on a text. */
+    private int countSyntaxErrors(String text) {
+        AtomicInteger errors = new AtomicInteger();
+        BaseErrorListener counter = new BaseErrorListener() {
+            @Override
+            public void syntaxError(
+                Recognizer<?, ?> recognizer,
+                Object offendingSymbol,
+                int line,
+                int charPositionInLine,
+                String msg,
+                RecognitionException e
+            ) {
+                errors.incrementAndGet();
+            }
+        };
+        RNAviewGrammarLexer lexer = new RNAviewGrammarLexer(CharStreams.fromString(text));
+        lexer.removeErrorListeners();
+        lexer.addErrorListener(counter);
+        RNAviewGrammarParser grammarParser = new RNAviewGrammarParser(new CommonTokenStream(lexer));
+        grammarParser.removeErrorListeners();
+        grammarParser.addErrorListener(counter);
+        grammarParser.rnaviewFile();
+        return errors.get();
+    }
+
+    private InputStream rnaviewResource(String name) {
+        InputStream is = getClass().getClassLoader().getResourceAsStream("rna-output/rnaview/" + name);
+        assertNotNull(is, "Resource not found: " + name);
+        return is;
+    }
+
+    /** Parses a file after checking that the grammar reports no error on it. */
+    private ExtendedRNASecondaryStructure parseWithoutSyntaxErrors(String name) throws Exception {
+        try (InputStream is = rnaviewResource(name)) {
+            assertEquals(0, countSyntaxErrors(new String(is.readAllBytes(), StandardCharsets.UTF_8)), "syntax errors");
+        }
+        try (InputStream is = rnaviewResource(name)) {
+            return parser.parse(is);
+        }
+    }
+
+    private void assertSaengerOfPair(ExtendedRNASecondaryStructure s, int pos1, int pos2, String saenger) {
+        List<Pair> found = s.getPairs().stream().filter(p -> p.getPos1() == pos1 && p.getPos2() == pos2).toList();
+        assertEquals(1, found.size(), "pairs on (" + pos1 + "," + pos2 + ")");
+        assertEquals(saenger, found.get(0).getSaengerClassification());
+    }
+
+    @Test
+    @DisplayName("1FJG_A – comma-separated Saenger classification: no syntax error, 1080 pairs, 'XII,XIII' kept as reported")
+    void testParse1FJG_A_commaSeparatedSaenger() throws Exception {
+        ExtendedRNASecondaryStructure s = parseWithoutSyntaxErrors("1FJG_A_1.pdb.out");
+        // Counted on the file: 1080 lines between BEGIN_base-pair and END_base-pair, 86 of them stacked
+        assertEquals(1080, s.getPairs().size());
+        // "929_933, A:   956 U-U   960 A: W/W tran     syn  XII,XIII"
+        assertSaengerOfPair(s, 928, 932, "XII,XIII");
+        // "1322_1354, A:  1345 U-U  1376 A: W/W tran   syn    XII,XIII"
+        assertSaengerOfPair(s, 1321, 1353, "XII,XIII");
+    }
+
+    @Test
+    @DisplayName("4V9D_AV – comma-separated Saenger classification: no syntax error, 44 pairs, 'XII,XIII' kept as reported")
+    void testParse4V9D_AV_commaSeparatedSaenger() throws Exception {
+        ExtendedRNASecondaryStructure s = parseWithoutSyntaxErrors("4V9D_AV_1.pdb.out");
+        // Counted on the file: 44 lines between BEGIN_base-pair and END_base-pair, 10 of them stacked
+        assertEquals(44, s.getPairs().size());
+        // "16_59, V:    16 U-U    59 V: W/W tran        XII,XIII"
+        assertSaengerOfPair(s, 15, 58, "XII,XIII");
     }
 }
