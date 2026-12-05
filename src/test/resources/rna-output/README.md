@@ -9,3 +9,6 @@ synthetic inputs, and they were copied without changes. All of them were provide
 | `rnaview/1FJG_A_1.pdb.out` | RNAView | 1FJG, chain A | RNAView output |
 | `rnaview/4V9D_AV_1.pdb.out` | RNAView | 4V9D, chain AV | RNAView output |
 | `x3dna-dssr/1FJG_A_1_dssr.json` | DSSR (v2.8.1-2026mar12), JSON with only the base pairs | 1FJG, chain A | DSSR output; 13 residue identifiers carry an insertion code (suffix `^`). Provided by Federico Di Petta (03/12/2026) |
+| `fr3d/4plx_B_1_basepair.txt` | FR3D, text format (`*_basepair.txt`) | 4PLX, chain B | FR3D text output; provided by Federico Di Petta (03/12/2026) |
+| `fr3d/5LZA_v_1-lower_basepair.txt` | FR3D, text format (`*_basepair.txt`) | 5LZA, chain v | FR3D text output; provided by Federico Di Petta (03/12/2026); none of the interactions involves the residue with insertion code |
+| `fr3d/1FJG_A_1_basepair.txt` | FR3D, text format (`*_basepair.txt`) | 1FJG, chain A | FR3D text output; provided by Federico Di Petta (03/12/2026) |

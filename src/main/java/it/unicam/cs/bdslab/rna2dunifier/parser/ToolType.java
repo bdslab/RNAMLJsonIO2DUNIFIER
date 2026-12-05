@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ package it.unicam.cs.bdslab.rna2dunifier.parser;
  * @see ParserFactory
  */
 public enum ToolType {
-    /** FR3D JSON output format. */
+    /** FR3D output (JSON or text). */
     FR3D,
 
     /** RNAview output format. */

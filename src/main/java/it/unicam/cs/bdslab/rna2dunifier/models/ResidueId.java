@@ -67,9 +67,9 @@ public final class ResidueId {
     /**
      * Returns the NMR model number this residue was observed in.
      *
-     * <p>None of the seven supported tools expose a dedicated model‑number field today
-     * (verified across every real sample file for all seven tools). The one
-     * near‑miss is x3dna‑DSSR's "full" JSON output, whose {@code chains} object keys are
+     * <p>Among the output formats of the seven supported tools, only the text format of FR3D has a
+     * dedicated model‑number field (in its unit ids), which {@code Fr3dTextListener} reads. The
+     * other listeners do not set this field. One near‑miss is x3dna‑DSSR's "full" JSON output, whose {@code chains} object keys are
      * prefixed {@code "m<N>_"} (e.g. {@code "m1_chain_A"}); that was deliberately not parsed
      * into this field, since every available sample is a single‑model structure ({@code "m1_"}
      * only) and no dedicated field exists to read instead of deriving the number from that
@@ -78,8 +78,8 @@ public final class ResidueId {
      *
      * <p><strong>Without a reference</strong>: per the relator's 2026‑09‑07 decision, an
      * {@code EnrichedRNASecondaryStructure} produced by {@code RnaModelEnricher} always
-     * resolves this to model {@code 1} when no listener set it (which, with today's tools, is
-     * always) — see {@code RnaModelEnricher.DEFAULT_MODEL_ID}. This is the sole "invented"
+     * resolves this to model {@code 1} when no listener set it (that is, for every format but the
+     * text format of FR3D) — see {@code RnaModelEnricher.DEFAULT_MODEL_ID}. This is the sole "invented"
      * default authorised in this codebase; it is applied only at that enrichment step, not by
      * this class itself, so a {@code ResidueId} built directly (e.g. by a listener, or in a
      * test) is unaffected and can still be {@code null} here.
@@ -120,11 +120,13 @@ public final class ResidueId {
 
     /**
      * Returns the PDB insertion code, if the source tool reports one.
-     * No listener sets a real value today: bpnet's format has an insertion code column, but it
+     * It is set by the x3dna‑DSSR listener and by the listener of the text format of FR3D; the
+     * other listeners do not set it. bpnet's format has an insertion code column, but it
      * always holds the literal {@code "?"} meaning "no insertion code", which the bpnet listener
      * does not store.
      *
-     * @return the insertion code, or {@code null} if not available (always, with today's tools)
+     * @return the insertion code, or {@code null} if the residue has none or the tool does not report
+     *         it (see {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()})
      */
     public String getInsertionCode() {
         return insertionCode;
