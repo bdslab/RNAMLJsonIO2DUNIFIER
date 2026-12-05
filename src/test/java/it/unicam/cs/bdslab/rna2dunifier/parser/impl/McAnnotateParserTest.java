@@ -18,13 +18,23 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import it.unicam.cs.bdslab.mcannotate.McAnnotateGrammarLexer;
+import it.unicam.cs.bdslab.mcannotate.McAnnotateGrammarParser;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.RecognitionException;
+import org.antlr.v4.runtime.Recognizer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -363,5 +373,99 @@ class McAnnotateParserTest {
         assertNotNull(pair, "Expected pair (0,28)");
         assertEquals(pair.getNucleotide1(), pair.getResidue1().getResidueName());
         assertEquals(pair.getNucleotide2(), pair.getResidue2().getResidueName());
+    }
+
+    // =========================================================================
+    // Grammar variants found in real outputs: no syntax error
+    // =========================================================================
+
+    /** Number of lexical and syntax errors that the grammar reports on a text. */
+    private int countSyntaxErrors(String text) {
+        AtomicInteger errors = new AtomicInteger();
+        BaseErrorListener counter = new BaseErrorListener() {
+            @Override
+            public void syntaxError(
+                Recognizer<?, ?> recognizer,
+                Object offendingSymbol,
+                int line,
+                int charPositionInLine,
+                String msg,
+                RecognitionException e
+            ) {
+                errors.incrementAndGet();
+            }
+        };
+        McAnnotateGrammarLexer lexer = new McAnnotateGrammarLexer(CharStreams.fromString(text));
+        lexer.removeErrorListeners();
+        lexer.addErrorListener(counter);
+        McAnnotateGrammarParser grammarParser = new McAnnotateGrammarParser(new CommonTokenStream(lexer));
+        grammarParser.removeErrorListeners();
+        grammarParser.addErrorListener(counter);
+        grammarParser.mcAnnotateFile();
+        return errors.get();
+    }
+
+    private Pair getStacking(List<Pair> pairs, int pos1, int pos2) {
+        return pairs
+            .stream()
+            .filter(p -> p.getType() == BondType.STACKING && p.getPos1() == pos1 && p.getPos2() == pos2)
+            .findFirst()
+            .orElse(null);
+    }
+
+    @Test
+    @DisplayName("PAN2 – non-adjacent stacking with 'pairing' and orientation: no syntax error, 52 residues, 62 pairs")
+    void testPAN2_nonAdjacentStackingWithOrientation() throws Exception {
+        String text;
+        try (InputStream is = resource("PAN2.mc-annotate.txt")) {
+            text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        assertEquals(0, countSyntaxErrors(text), "syntax errors");
+
+        ExtendedRNASecondaryStructure s = parser.parse(resource("PAN2.mc-annotate.txt"));
+        // Counted on the file: residues A1..A17 and A21..A55; 30 adjacent stackings, 6 non-adjacent stackings
+        // and 26 lines in the Base-pairs section
+        assertEquals(52, s.getSequence().length());
+        assertEquals(62, s.getPairs().size());
+
+        // "A14-A17 : outward pairing antiparallel cis" and "A14-A16 : inward pairing": A14, A16, A17 are the
+        // residues at positions 13, 15, 16
+        Pair outward = getStacking(s.getPairs(), 13, 16);
+        assertNotNull(outward, "stacking A14-A17");
+        assertEquals("outward", outward.getStackingTopology());
+        Pair inward = getStacking(s.getPairs(), 13, 15);
+        assertNotNull(inward, "stacking A14-A16");
+        assertEquals("inward", inward.getStackingTopology());
+    }
+
+    @Test
+    @DisplayName("residue names starting with a digit (4SU, 5MU) are read: no syntax error, every residue line counts")
+    void testResidueNamesStartingWithADigit() throws Exception {
+        // SYNTHETIC input: lines copied from the real 5LZA chain v output: v8 : 4SU, v20 : H2U, v54 : 5MU,
+        // v55 : PSU; the full file is not used because it also contains an insertion-code residue not
+        // supported here
+        String text = String.join(
+            "\n",
+            "Residue conformations -------------------------------------------",
+            "v7 : G C2p_endo anti",
+            "v8 : 4SU",
+            "v9 : G C2p_endo anti",
+            "v20 : H2U",
+            "v54 : 5MU",
+            "v55 : PSU",
+            "Adjacent stackings ----------------------------------------------",
+            "Non-Adjacent stackings ------------------------------------------",
+            "Number of stackings = 0",
+            "Number of adjacent stackings = 0",
+            "Number of non adjacent stackings = 0",
+            "Base-pairs ------------------------------------------------------"
+        ) + "\n";
+
+        assertEquals(0, countSyntaxErrors(text), "syntax errors");
+
+        ExtendedRNASecondaryStructure s = parser.parse(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+        // a one-letter name is kept, a longer name becomes N
+        assertEquals(6, s.getSequence().length());
+        assertEquals("GNGNNN", s.getSequence());
     }
 }

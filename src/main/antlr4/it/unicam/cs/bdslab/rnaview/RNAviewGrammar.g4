@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,7 +64,7 @@ SYN: 'syn' ;
 
 SAENGER: '!' ( '1H' )? '(' [bs] '_' [bs] ')' '.'?     // Saenger classification (e.g., !(b_s))
        | 'n/a'                                        // Not available
-       | [XVI]+ ;                                     // Roman numerals (e.g., XI, VI)
+       | [XVI]+ (',' [XVI]+)* ;                       // Roman numerals (e.g., XI, VI, or a comma-separated list such as XII,XIII)
 
 WS : [ \t\r\n]+ -> skip ;                             // Skip whitespace
 
