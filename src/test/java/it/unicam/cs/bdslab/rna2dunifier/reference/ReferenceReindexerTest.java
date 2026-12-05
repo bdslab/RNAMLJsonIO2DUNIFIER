@@ -433,30 +433,28 @@ class ReferenceReindexerTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("6a. 5LZA catena v: i numeri 17 e 18 vanno alle posizioni 16 e 18 (zero-based); 17A, posizione 18, non è raggiungibile senza codice")
+    @DisplayName("6a. 5LZA catena v, tool che non riporta il codice: il numero 17 è ambiguo e le coppie che lo usano sono scartate; 17A non è raggiungibile senza codice")
     void insertionCodeInRealReference() throws IOException {
         ChainReference ref = reference(F_5LZA_V, "v");
         // Checked on the file (see ChainReferenceReaderTest): position 17 = author 17 without code, position 18 =
-        // author 17 with code A, position 19 = author 18. So 17 -> reference position 17 (zero-based 16) and
-        // 18 -> reference position 19 (zero-based 18); position 18 (zero-based 17) is never produced.
+        // author 17 with code A, position 19 = author 18, position 20 = author 19. A tool that does not report the
+        // codes cannot say which of the two residues numbered 17 it means.
         assertEquals("A", ref.residueAt(18).insertionCode());
-        ExtendedRNASecondaryStructure in = structureOf(pairOf(0, 1, 17, 18, "v", "v"), pairOf(2, 3, 18, 17, null, null));
+        ExtendedRNASecondaryStructure in = structureOf(
+            pairOf(0, 1, 17, 18, "v", "v"),
+            pairOf(2, 3, 18, 17, null, null),
+            pairOf(4, 5, 18, 19, "v", "v")
+        );
         ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(in, ToolType.BPNET, ref);
 
-        assertEquals(2, out.getPairs().size());
-        assertEquals(16, out.getPairs().get(0).getPos1());
-        assertEquals(18, out.getPairs().get(0).getPos2());
-        assertEquals(18, out.getPairs().get(1).getPos1());
-        assertEquals(16, out.getPairs().get(1).getPos2());
-        for (Pair p : out.getPairs()) {
-            assertNotEquals(17, p.getPos1(), "17A (position 18) is not reachable without a code");
-            assertNotEquals(17, p.getPos2());
-            assertNull(p.getResidue1().getInsertionCode(), "the tool reported no code");
-        }
+        assertEquals(1, out.getPairs().size(), "the two pairs with number 17 are discarded");
+        assertEquals(18, out.getPairs().get(0).getPos1());
+        assertEquals(19, out.getPairs().get(0).getPos2());
+        assertNull(out.getPairs().get(0).getResidue1().getInsertionCode(), "the tool reported no code");
     }
 
     @Test
-    @DisplayName("6b. Riferimento sintetico: un numero che esiste solo con codice fa scartare la coppia; con e senza codice usa quello senza")
+    @DisplayName("6b. Riferimento sintetico, tool che non riporta il codice: un numero che esiste solo con codice fa scartare la coppia; con e senza codice è ambiguo e la scarta")
     void insertionCodeSyntheticReference() {
         // positions 1-6 have author numbers 1, 2, 3, 4, 5 with code A, 6: number 5 exists only with a code
         List<ReferenceResidue> onlyCode = new ArrayList<>();
@@ -473,7 +471,7 @@ class ReferenceReindexerTest {
         assertEquals(1, out.getPairs().get(0).getPos1());
         assertEquals(2, out.getPairs().get(0).getPos2());
 
-        // number 5 both without code (position 5) and with code A (position 6): the one without code is chosen
+        // number 5 both without code (position 5) and with code A (position 6): it is ambiguous, no residue is chosen
         List<ReferenceResidue> both = new ArrayList<>();
         for (int i = 1; i <= 6; i++) {
             both.add(new ReferenceResidue(i, "A", 'A', true, i <= 5 ? i : 5, i == 6 ? "A" : null));
@@ -484,9 +482,7 @@ class ReferenceReindexerTest {
             ToolType.BPNET,
             refBoth
         );
-        assertEquals(2, out2.getPairs().size());
-        assertEquals(4, out2.getPairs().get(0).getPos1());
-        assertEquals(4, out2.getPairs().get(1).getPos1());
+        assertTrue(out2.getPairs().isEmpty(), "both pairs use number 5");
     }
 
     // ------------------------------------------------------------------ //
@@ -743,5 +739,183 @@ class ReferenceReindexerTest {
         assertEquals("structure", assertThrows(NullPointerException.class, () -> ReferenceReindexer.reindex(null, ToolType.BPNET, ref)).getMessage());
         assertEquals("toolType", assertThrows(NullPointerException.class, () -> ReferenceReindexer.reindex(s, null, ref)).getMessage());
         assertEquals("reference", assertThrows(NullPointerException.class, () -> ReferenceReindexer.reindex(s, ToolType.BPNET, null)).getMessage());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  12. Insertion codes reported or unknown                            //
+    // ------------------------------------------------------------------ //
+    //
+    // 5LZA chain v, checked on the text of the fixture (_pdbx_poly_seq_scheme): seq_id 17 = C, author 17 without
+    // code; seq_id 18 = U, author 17 with code A; seq_id 19 = G, author 18. Zero-based positions 16, 17 and 18.
+    // Every other author number of the first 16 residues is equal to its seq_id.
+
+    /** A cWW pair of two residues given by author number and insertion code ({@code null} for none). */
+    private static Pair pairWithCodes(int pos1, int pos2, int auth1, String code1, int auth2, String code2) {
+        return new Pair.Builder()
+            .setPos1(pos1)
+            .setPos2(pos2)
+            .setType(BondType.LEONTIS_WESTHOF_cWW)
+            .setResidue1(new ResidueId.Builder().setAuthSeqId(auth1).setInsertionCode(code1).build())
+            .setResidue2(new ResidueId.Builder().setAuthSeqId(auth2).setInsertionCode(code2).build())
+            .build();
+    }
+
+    private static ExtendedRNASecondaryStructure structureWithCodes(boolean reportsInsertionCodes, Pair... pairs) {
+        ExtendedRNASecondaryStructure.Builder b = new ExtendedRNASecondaryStructure.Builder()
+            .setSequence("AAAA")
+            .setReportsInsertionCodes(reportsInsertionCodes);
+        for (Pair p : pairs) {
+            b.addPair(p);
+        }
+        return b.build();
+    }
+
+    private static void assertPositions(Pair p, int pos1, int pos2) {
+        assertEquals(pos1, p.getPos1(), "pos1");
+        assertEquals(pos2, p.getPos2(), "pos2");
+    }
+
+    /** Synthetic reference of six residues, author numbers and codes given position by position. */
+    private static ChainReference syntheticReference(int[] numbers, String[] codes) {
+        List<ReferenceResidue> residues = new ArrayList<>();
+        for (int i = 0; i < numbers.length; i++) {
+            residues.add(new ReferenceResidue(i + 1, "A", 'A', true, numbers[i], codes[i]));
+        }
+        return new ChainReference("A", 1, ReferenceSource.PDB, residues);
+    }
+
+    @Test
+    @DisplayName("12a. 5LZA catena v, tool che riporta il codice: 17 senza codice e 18 vanno alle posizioni 16 e 18; il codice resta null")
+    void reportedNoCodeIsExact() throws IOException {
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+            structureWithCodes(true, pairWithCodes(0, 1, 17, null, 18, null)),
+            ToolType.X3DNA,
+            reference(F_5LZA_V, "v")
+        );
+        assertEquals(1, out.getPairs().size());
+        assertPositions(out.getPairs().get(0), 16, 18);
+        assertNull(out.getPairs().get(0).getResidue1().getInsertionCode());
+    }
+
+    @Test
+    @DisplayName("12b. 5LZA catena v, codice A: 17A va alla posizione 17; 17 e 17A non finiscono mai sulla stessa posizione")
+    void reportedCodeIsExact() throws IOException {
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+            structureWithCodes(true, pairWithCodes(0, 1, 17, "A", 2, null), pairWithCodes(2, 3, 17, null, 17, "A")),
+            ToolType.X3DNA,
+            reference(F_5LZA_V, "v")
+        );
+        assertEquals(2, out.getPairs().size());
+        assertPositions(out.getPairs().get(0), 17, 1);
+        assertEquals(17, out.getPairs().get(0).getResidue1().getAuthSeqId());
+        assertEquals("A", out.getPairs().get(0).getResidue1().getInsertionCode());
+        assertPositions(out.getPairs().get(1), 16, 17);
+    }
+
+    @Test
+    @DisplayName("12c. 5LZA catena v, codice B che nel riferimento non c'è: la coppia è scartata, le valide restano")
+    void unknownCodeDiscardsThePair() throws IOException {
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+            structureWithCodes(true, pairWithCodes(0, 1, 17, "B", 2, null), pairWithCodes(2, 3, 18, null, 3, null)),
+            ToolType.X3DNA,
+            reference(F_5LZA_V, "v")
+        );
+        assertEquals(1, out.getPairs().size(), "the pair with 17B is discarded");
+        assertPositions(out.getPairs().get(0), 18, 2);
+    }
+
+    @Test
+    @DisplayName("12d. 5LZA catena v, tool che non riporta il codice: il numero 17 è ambiguo e la coppia è scartata; le altre restano")
+    void ambiguousNumberWithoutReportedCodesDiscardsThePair() throws IOException {
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+            structureWithCodes(false, pairWithCodes(0, 1, 17, null, 2, null), pairWithCodes(2, 3, 18, null, 3, null)),
+            ToolType.BPNET,
+            reference(F_5LZA_V, "v")
+        );
+        assertEquals(1, out.getPairs().size(), "the pair with the ambiguous number is discarded");
+        assertPositions(out.getPairs().get(0), 18, 2);
+    }
+
+    @Test
+    @DisplayName("12e. 5LZA catena v, flag false ma residuo con codice A: vale la chiave esatta, posizione 17")
+    void codeOfTheResidueWinsOverTheFlag() throws IOException {
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+            structureWithCodes(false, pairWithCodes(0, 1, 17, "A", 2, null)),
+            ToolType.BPNET,
+            reference(F_5LZA_V, "v")
+        );
+        assertEquals(1, out.getPairs().size());
+        assertPositions(out.getPairs().get(0), 17, 1);
+    }
+
+    @Test
+    @DisplayName("12f. Riferimento sintetico: un numero che esiste solo con codice, chiesto senza codice, fa scartare la coppia con o senza flag")
+    void numberOnlyWithCodeAskedWithoutCode() {
+        // positions 1-6: author numbers 1, 2, 3, 4, 5 with code A, 6
+        ChainReference ref = syntheticReference(new int[] { 1, 2, 3, 4, 5, 6 }, new String[] { null, null, null, null, "A", null });
+        for (boolean flag : new boolean[] { true, false }) {
+            ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
+                structureWithCodes(flag, pairWithCodes(0, 1, 5, null, 2, null), pairWithCodes(2, 3, 2, null, 3, null)),
+                ToolType.BPNET,
+                ref
+            );
+            assertEquals(1, out.getPairs().size(), "flag " + flag);
+            assertPositions(out.getPairs().get(0), 1, 2);
+        }
+    }
+
+    @Test
+    @DisplayName("12g. Riferimento sintetico con 5 e 5A: con il flag vanno a posizioni distinte, senza flag e senza codice la coppia è scartata")
+    void numberWithAndWithoutCode() {
+        // positions 1-6: author numbers 1, 2, 3, 4, 5, 5 with code A
+        ChainReference ref = syntheticReference(new int[] { 1, 2, 3, 4, 5, 5 }, new String[] { null, null, null, null, null, "A" });
+        ExtendedRNASecondaryStructure reported = ReferenceReindexer.reindex(
+            structureWithCodes(true, pairWithCodes(0, 1, 5, null, 2, null), pairWithCodes(2, 3, 5, "A", 3, null)),
+            ToolType.X3DNA,
+            ref
+        );
+        assertEquals(2, reported.getPairs().size());
+        assertPositions(reported.getPairs().get(0), 4, 1);
+        assertPositions(reported.getPairs().get(1), 5, 2);
+
+        ExtendedRNASecondaryStructure unknown = ReferenceReindexer.reindex(
+            structureWithCodes(false, pairWithCodes(0, 1, 5, null, 2, null), pairWithCodes(2, 3, 2, null, 3, null)),
+            ToolType.BPNET,
+            ref
+        );
+        assertEquals(1, unknown.getPairs().size(), "number 5 is ambiguous");
+        assertPositions(unknown.getPairs().get(0), 1, 2);
+    }
+
+    @Test
+    @DisplayName("12h. Sei tool su 2K95 catena A: la struttura letta non dichiara di riportare i codici di inserzione")
+    void toolsThatDoNotReportInsertionCodes() throws IOException {
+        for (Case c : CASES_2K95_A) {
+            if (c.tool() != ToolType.X3DNA) {
+                assertFalse(parse(c).reportsInsertionCodes(), c.toString());
+            }
+        }
+        assertEquals(7, CASES_2K95_A.size());
+    }
+
+    @Test
+    @DisplayName("12i. SINTETICO, identificativi DSSR su 5LZA catena v: v.C17 e v.U17^A vanno alle posizioni 16 e 17")
+    void dssrIdentifiersOnTheReference() throws Exception {
+        // Synthetic input built from real DSSR identifier forms; the residues and their names are those of the fixture
+        String json =
+            "{\"num_pairs\": 3, \"pairs\": [" +
+            "{\"index\": 1, \"nt1\": \"v.C17\", \"nt2\": \"v.G2\", \"LW\": \"cWW\"}, " +
+            "{\"index\": 2, \"nt1\": \"v.U17^A\", \"nt2\": \"v.G4\", \"LW\": \"cWW\"}, " +
+            "{\"index\": 3, \"nt1\": \"v.G18\", \"nt2\": \"v.C3\", \"LW\": \"cWW\"}], \"program\": \"synthetic\"}";
+        ExtendedRNASecondaryStructure parsed = ParserFactory
+            .getParser(ToolType.X3DNA)
+            .parse(new java.io.ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(parsed, ToolType.X3DNA, reference(F_5LZA_V, "v"));
+
+        assertEquals(3, out.getPairs().size());
+        assertPositions(out.getPairs().get(0), 16, 1);
+        assertPositions(out.getPairs().get(1), 17, 3);
+        assertEquals("A", out.getPairs().get(1).getResidue1().getInsertionCode());
+        assertPositions(out.getPairs().get(2), 18, 2);
     }
 }

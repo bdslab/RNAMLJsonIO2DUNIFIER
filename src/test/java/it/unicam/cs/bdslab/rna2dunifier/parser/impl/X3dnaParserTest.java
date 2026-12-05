@@ -599,4 +599,11 @@ class X3dnaParserTest {
         assertNull(first.getInsertionCode());
         assertEquals("A", pair.getResidue2().getAuthAsymId());
     }
+
+    @Test
+    @DisplayName("the parsed structure declares that DSSR reports the insertion codes")
+    void testReportsInsertionCodes() throws Exception {
+        assertTrue(parser.parse(resource("4PLX_B_dssr.json")).reportsInsertionCodes());
+        assertTrue(parser.parse(resource("1FJG_A_1_dssr.json")).reportsInsertionCodes());
+    }
 }

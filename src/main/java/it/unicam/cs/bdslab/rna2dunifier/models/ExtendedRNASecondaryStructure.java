@@ -46,6 +46,9 @@ public class ExtendedRNASecondaryStructure {
     /** Optional metadata (e.g., "PDB ID", "Chain ID", "strand_name"). */
     private Map<String, String> headerInfo;
 
+    /** Whether the format of the tool states the insertion code of every residue (see {@link #reportsInsertionCodes()}). */
+    private boolean reportsInsertionCodes;
+
     /**
      * Basic constructor, mostly for testing purposes.
      *
@@ -69,6 +72,7 @@ public class ExtendedRNASecondaryStructure {
         this.pairs = builder.pairs;
         this.canonical = builder.canonical;
         this.headerInfo = builder.headerInfo;
+        this.reportsInsertionCodes = builder.reportsInsertionCodes;
     }
 
     /**
@@ -116,6 +120,18 @@ public class ExtendedRNASecondaryStructure {
     }
 
     /**
+     * Tells whether the format of the tool that produced this structure states the insertion code of every residue.
+     *
+     * <p>{@code true}: a residue without an insertion code has none, so "no code" is information. {@code false}: the
+     * tool does not report insertion codes, so a {@code null} code means "unknown".
+     *
+     * @return {@code true} if the tool reports the insertion codes
+     */
+    public boolean reportsInsertionCodes() {
+        return reportsInsertionCodes;
+    }
+
+    /**
      * Returns a human‑readable string representation of the structure,
      * including header info, sequence, canonical pairs, and all pairs.
      *
@@ -153,6 +169,7 @@ public class ExtendedRNASecondaryStructure {
         private List<Pair> pairs = new ArrayList<>();
         private List<Pair> canonical = new ArrayList<>();
         private Map<String, String> headerInfo = new HashMap<>();
+        private boolean reportsInsertionCodes;
 
         /**
          * Sets the nucleotide sequence.
@@ -214,6 +231,18 @@ public class ExtendedRNASecondaryStructure {
          */
         public Builder addHeaderInfo(String key, String value) {
             this.headerInfo.put(key, value);
+            return this;
+        }
+
+        /**
+         * Declares whether the format of the tool states the insertion code of every residue (default
+         * {@code false}; see {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}).
+         *
+         * @param reportsInsertionCodes {@code true} if "no insertion code" is information
+         * @return this builder
+         */
+        public Builder setReportsInsertionCodes(boolean reportsInsertionCodes) {
+            this.reportsInsertionCodes = reportsInsertionCodes;
             return this;
         }
 

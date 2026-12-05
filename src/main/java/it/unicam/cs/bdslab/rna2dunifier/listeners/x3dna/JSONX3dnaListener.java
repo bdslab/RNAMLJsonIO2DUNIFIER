@@ -49,6 +49,8 @@ import org.slf4j.LoggerFactory;
  *       ensure consistent indexing: the residues are ordered by number and, with the same number, the one without a
  *       code comes first, then the others in the order of their codes.</li>
  *   <li>Skipping, with a warning, a pair of which one of the two residues cannot be read.</li>
+ *   <li>Declaring that the insertion codes are reported
+ *       ({@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}).</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
  *       structure's header info under the key {@code "Tool Version"}.</li>
  *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
@@ -116,7 +118,8 @@ public class JSONX3dnaListener extends JSONBaseListener {
      */
     @Override
     public void enterJson(JSONParser.JsonContext ctx) {
-        structureBuilder = new ExtendedRNASecondaryStructure.Builder();
+        // DSSR writes the insertion code in the identifiers: a residue without it has none
+        structureBuilder = new ExtendedRNASecondaryStructure.Builder().setReportsInsertionCodes(true);
         residueParser = new ResidueParser(positionMap);
         if (logger.isDebugEnabled()) logger.debug("Started parsing x3dna JSON file");
     }

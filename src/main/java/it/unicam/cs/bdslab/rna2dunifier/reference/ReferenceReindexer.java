@@ -38,19 +38,29 @@ import org.slf4j.LoggerFactory;
  * residues of the reference without coordinates are in the sequence and in no pair.
  *
  * <p><strong>Six tools (FR3D, x3dna, mc-annotate, RNAview, Barnaba, bpnet): by author number.</strong> Each side of
- * each pair is looked up in the reference by its author number ({@link ResidueId#getAuthSeqId()}), with
- * {@link ChainReference#findByAuthor(int, String) findByAuthor(number, null)}. A pair is discarded, with one
- * {@code WARN}, if one of its two residues:
+ * each pair is looked up in the reference by its author number ({@link ResidueId#getAuthSeqId()}) and insertion code
+ * ({@link ResidueId#getInsertionCode()}), among the modelled residues of the reference
+ * ({@link ChainReference#findByAuthor(int, String)}). A pair is discarded, with one {@code WARN} that gives the
+ * reason, if one of its two residues:
  * <ul>
  *   <li>has no {@code ResidueId} or no author number;</li>
  *   <li>has an author chain ({@link ResidueId#getAuthAsymId()}, when not {@code null}) different from
  *       {@link ChainReference#authChainId()} (several chains are not defined);</li>
- *   <li>is not in the reference as a modelled residue with that number (it does not exist, or it has no
- *       coordinates), or exists only with an insertion code.</li>
+ *   <li>cannot be identified in the reference by the rules below.</li>
  * </ul>
- * <strong>Provisional rule for insertion codes</strong> (to be reviewed): today's tools report none, so the exact key
- * is (number, no code). If other residues of the reference have the same number with a code, a {@code WARN} is
- * logged, once per number.
+ *
+ * <p><strong>Insertion codes.</strong> Whether a residue without a code has none, or the code is simply unknown,
+ * depends on the tool: see {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}.
+ * <ul>
+ *   <li>A residue <em>with</em> a code is looked up by the exact key (number, code), whatever the tool. It is not
+ *       identified if the reference has no modelled residue with that number and code.</li>
+ *   <li>A residue without a code, from a tool that reports the codes, is looked up by the exact key (number, no
+ *       code). It is not identified if there is none, also when the number exists with codes only.</li>
+ *   <li>A residue without a code, from a tool that does not report the codes, is identified only if its number is
+ *       not ambiguous: it is not if the number does not exist, if it exists with codes only, or if it exists both
+ *       without and with a code (no residue is then preferred; a {@code WARN} is also logged, once per such
+ *       number).</li>
+ * </ul>
  *
  * <p><strong>RNApolis: by modelled flags.</strong> It has only the dot-bracket, with no author numbers: the compacted
  * index of a residue (its ordinal among the residues with coordinates) is mapped to the reference position of the
@@ -129,10 +139,13 @@ public final class ReferenceReindexer {
         ExtendedRNASecondaryStructure.Builder builder
     ) {
         Set<Integer> ambiguousLogged = new HashSet<>();
+        boolean reportsCodes = structure.reportsInsertionCodes();
         int kept = 0;
         for (Pair pair : structure.getPairs()) {
-            Lookup first = lookup(pair.getResidue1(), reference, toolType, ambiguousLogged);
-            Lookup second = first.failure() != null ? null : lookup(pair.getResidue2(), reference, toolType, ambiguousLogged);
+            Lookup first = lookup(pair.getResidue1(), reportsCodes, reference, toolType, ambiguousLogged);
+            Lookup second = first.failure() != null
+                ? null
+                : lookup(pair.getResidue2(), reportsCodes, reference, toolType, ambiguousLogged);
             String failure = first.failure() != null ? first.failure() : second.failure();
             if (failure != null) {
                 logger.warn(
@@ -150,7 +163,13 @@ public final class ReferenceReindexer {
         return kept;
     }
 
-    private static Lookup lookup(ResidueId id, ChainReference reference, ToolType toolType, Set<Integer> ambiguousLogged) {
+    private static Lookup lookup(
+        ResidueId id,
+        boolean reportsInsertionCodes,
+        ChainReference reference,
+        ToolType toolType,
+        Set<Integer> ambiguousLogged
+    ) {
         if (id == null) {
             return new Lookup(null, "no residue identity");
         }
@@ -164,26 +183,47 @@ public final class ReferenceReindexer {
                 "chain " + id.getAuthAsymId() + " is not the reference chain " + reference.authChainId()
             );
         }
+        String code = id.getInsertionCode();
         List<ReferenceResidue> sameNumber = reference.findAllByAuthSeqId(number);
-        ReferenceResidue found = reference.findByAuthor(number, null).orElse(null);
+        ReferenceResidue found = reference.findByAuthor(number, code).orElse(null);
+        if (code != null) {
+            return found != null ? new Lookup(found, null) : new Lookup(null, missingCode(number, code, sameNumber));
+        }
         if (found == null) {
             if (sameNumber.isEmpty()) {
                 return new Lookup(null, "number " + number + " is not a modelled residue of the reference");
             }
             return new Lookup(null, "number " + number + " exists in the reference only with an insertion code");
         }
-        if (sameNumber.size() > 1 && ambiguousLogged.add(number)) {
+        boolean ambiguous = sameNumber.stream().anyMatch(r -> r.insertionCode() != null);
+        if (reportsInsertionCodes || !ambiguous) {
+            return new Lookup(found, null);
+        }
+        if (ambiguousLogged.add(number)) {
             logger.warn(
-                "{}: author number {} is ambiguous in the reference (also with an insertion code): the one without code is used",
+                "{}: author number {} is ambiguous in the reference (also with an insertion code) and the tool does not report the code: the pairs that use it are discarded",
                 toolType,
                 number
             );
         }
-        return new Lookup(found, null);
+        return new Lookup(null, "number " + number + " is ambiguous in the reference and the tool does not report the insertion code");
+    }
+
+    /** Why a residue given with an insertion code is not in the reference, and which residues have its number. */
+    private static String missingCode(int number, String code, List<ReferenceResidue> sameNumber) {
+        String reason = "residue " + number + "^" + code + " is not a modelled residue of the reference";
+        if (sameNumber.isEmpty()) {
+            return reason + " (no residue has number " + number + ")";
+        }
+        List<String> codes = sameNumber.stream().map(r -> r.insertionCode() == null ? "none" : r.insertionCode()).toList();
+        return reason + " (number " + number + " exists with insertion code: " + String.join(", ", codes) + ")";
     }
 
     private static String describe(ResidueId id) {
-        return id == null || id.getAuthSeqId() == null ? "?" : String.valueOf(id.getAuthSeqId());
+        if (id == null || id.getAuthSeqId() == null) {
+            return "?";
+        }
+        return id.getInsertionCode() == null ? String.valueOf(id.getAuthSeqId()) : id.getAuthSeqId() + "^" + id.getInsertionCode();
     }
 
     // ------------------------------------------------------------------ //
