@@ -36,15 +36,19 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li>Extracting base‑pair information only from the top‑level {@code "pairs"} array,
  *       ignoring nested arrays with the same name (e.g., inside {@code "helices"} or {@code "stems"}).</li>
- *   <li>Parsing nucleotide identifiers in formats like {@code "A.G2"}, {@code "A.GTP1"}, or {@code "A.A23/76"}
- *       into a nucleotide letter (or {@code "N"} for non‑standard residues) and a PDB position number.</li>
+ *   <li>Parsing nucleotide identifiers in formats like {@code "A.G2"}, {@code "A.GTP1"}, {@code "A.A23/76"} or
+ *       {@code "A.C190^A"} into a nucleotide letter (or {@code "N"} for non‑standard residues), a PDB position
+ *       number and, from the {@code ^X} suffix, an insertion code.</li>
  *   <li>Extracting the chain prefix (e.g. {@code "A"} in {@code "A.G2"}) into a {@link ResidueId}
  *       per residue, previously discarded entirely.</li>
  *   <li>Keeping the raw, non‑"N"-normalised residue code (e.g. {@code "GTP"}) in that same
  *       {@link ResidueId}, while {@code nt1}/{@code nt2} stay normalised on
  *       {@link Pair#getNucleotide1()}/{@link Pair#getNucleotide2()} for compatibility.</li>
  *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
- *   <li>Building a zero‑based position map from the PDB numbers to ensure consistent indexing.</li>
+ *   <li>Building a zero‑based position map from the residues, identified by PDB number and insertion code, to
+ *       ensure consistent indexing: the residues are ordered by number and, with the same number, the one without a
+ *       code comes first, then the others in the order of their codes.</li>
+ *   <li>Skipping, with a warning, a pair of which one of the two residues cannot be read.</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
  *       structure's header info under the key {@code "Tool Version"}.</li>
  *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
@@ -71,8 +75,14 @@ public class JSONX3dnaListener extends JSONBaseListener {
     /** Builder for the current base pair being processed. */
     private Pair.Builder currentPairBuilder;
 
-    /** Maps original PDB residue numbers to zero‑based indices. */
-    private final Map<Integer, Integer> positionMap = new HashMap<>();
+    /** Maps residues (PDB number and insertion code) to zero‑based indices. */
+    private final Map<ResidueKey, Integer> positionMap = new HashMap<>();
+
+    /** Identifier read from {@code "nt1"} of the current pair, as written in the file; for the warnings. */
+    private String currentNt1;
+
+    /** Identifier read from {@code "nt2"} of the current pair, as written in the file; for the warnings. */
+    private String currentNt2;
 
     /** Flag indicating whether we are inside the top‑level {@code "pairs"} array. */
     private boolean inPairs = false;
@@ -134,13 +144,16 @@ public class JSONX3dnaListener extends JSONBaseListener {
     public void enterObject(JSONParser.ObjectContext ctx) {
         if (inPairs) {
             currentPairBuilder = new Pair.Builder();
+            currentNt1 = null;
+            currentNt2 = null;
         }
     }
 
     /**
      * Called when exiting an {@code object} rule.
      * If inside the top‑level {@code "pairs"} array, builds the pair and adds it
-     * to the structure builder (if valid).
+     * to the structure builder, only if both its residues have been read; otherwise the
+     * pair is skipped with a warning.
      *
      * @param ctx the parse tree context
      */
@@ -148,10 +161,20 @@ public class JSONX3dnaListener extends JSONBaseListener {
     public void exitObject(JSONParser.ObjectContext ctx) {
         if (inPairs && currentPairBuilder != null) {
             Pair p = currentPairBuilder.build();
-            if (p.getPos1() >= 0 && p.getPos2() >= 0) {
+            // A residue that cannot be read leaves its side of the pair without a ResidueId. The positions
+            // cannot tell it: the builder starts them from 0, which is a valid position.
+            boolean read1 = p.getResidue1() != null;
+            boolean read2 = p.getResidue2() != null;
+            if (read1 && read2) {
                 structureBuilder.addPair(p);
+            } else if (!read1 && !read2) {
+                logger.warn("Skipping pair: neither residue could be read (nt1='{}', nt2='{}')", currentNt1, currentNt2);
             } else {
-                logger.warn("Skipping invalid pair: ({},{})", p.getPos1(), p.getPos2());
+                logger.warn(
+                    "Skipping pair: the residue of {} could not be read ('{}')",
+                    read1 ? "nt2" : "nt1",
+                    read1 ? currentNt2 : currentNt1
+                );
             }
         }
         currentPairBuilder = null;
@@ -197,9 +220,11 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
             switch (key) {
                 case "nt1":
+                    currentNt1 = val;
                     residueParser.setResidue(currentPairBuilder, val, true);
                     break;
                 case "nt2":
+                    currentNt2 = val;
                     residueParser.setResidue(currentPairBuilder, val, false);
                     break;
                 case "LW":
@@ -244,13 +269,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
 
     /**
      * Builds the position map by scanning the top‑level {@code "pairs"} array.
-     * Collects all unique PDB residue numbers from {@code nt1} and {@code nt2} fields,
-     * sorts them, and assigns a zero‑based index to each.
+     * Collects all unique residues (PDB number and insertion code) from the {@code nt1} and
+     * {@code nt2} fields, sorts them (see {@link ResidueKey}), and assigns a zero‑based index to each.
      *
      * @param ctx the member context of the {@code "pairs"} key
      */
     private void buildPositionMap(JSONParser.MemberContext ctx) {
-        Set<Integer> positions = new HashSet<>();
+        SortedSet<ResidueKey> residues = new TreeSet<>();
         JSONParser.ArrayContext array = ctx.value().array();
         if (array == null) return;
 
@@ -262,18 +287,17 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 if (key.equals("nt1") || key.equals("nt2")) {
                     String full = getStringValue(member.value());
                     if (full != null) {
-                        Integer pos = residueParser.extractPosition(full);
-                        if (pos != null) positions.add(pos);
+                        ResidueKey residue = residueParser.extractKey(full);
+                        if (residue != null) residues.add(residue);
                     }
                 }
             }
         }
 
-        List<Integer> sorted = new ArrayList<>(positions);
-        Collections.sort(sorted);
         positionMap.clear();
-        for (int i = 0; i < sorted.size(); i++) {
-            positionMap.put(sorted.get(i), i);
+        int index = 0;
+        for (ResidueKey residue : residues) {
+            positionMap.put(residue, index++);
         }
         if (logger.isDebugEnabled()) logger.debug("Position map built with {} entries", positionMap.size());
     }
@@ -310,6 +334,26 @@ public class JSONX3dnaListener extends JSONBaseListener {
     }
 
     // ----------------------------------------------------------------------
+    // Key of a residue
+    // ----------------------------------------------------------------------
+
+    /**
+     * Identifies a residue within the chain of the file by its PDB number and its insertion code ({@code null} when
+     * there is none). The natural order is by number; with the same number the residue without a code comes first,
+     * then the codes in the order of {@link String#compareTo(String)}.
+     */
+    private record ResidueKey(int number, String insertionCode) implements Comparable<ResidueKey> {
+        private static final Comparator<ResidueKey> ORDER = Comparator
+            .comparingInt(ResidueKey::number)
+            .thenComparing(ResidueKey::insertionCode, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+        @Override
+        public int compareTo(ResidueKey other) {
+            return ORDER.compare(this, other);
+        }
+    }
+
+    // ----------------------------------------------------------------------
     // Helper class for residue parsing
     // ----------------------------------------------------------------------
 
@@ -326,7 +370,13 @@ public class JSONX3dnaListener extends JSONBaseListener {
      *   <li>Slash format: the name is the part before the separator and the position is the digits
      *       after it: {@code "A23/76"} → {@code "A23"} / {@code 76}; {@code "MA6/1519"} → {@code "MA6"} / {@code 1519}.
      *       A backslash (also doubled, because JSON strings are not unescaped here) is treated as a slash.</li>
+     *   <li>Insertion code: either format may end with {@code ^X}, where {@code X} is the insertion code, as in
+     *       {@code "C190^A"} → {@code "C"} / {@code 190} / code {@code A}, or {@code "A23/76^A"} → {@code "A23"} /
+     *       {@code 76} / code {@code A}. Without the suffix the code is {@code null}; a {@code ^} without a code
+     *       (e.g. {@code "G190^"}) is not a valid identifier.</li>
      * </ul>
+     * A residue is placed by its number and its insertion code ({@link ResidueKey}), so that {@code 190},
+     * {@code 190^A} and {@code 190^B} are three residues, in this order.
      * The raw residue name is kept as-is in {@link ResidueId#getResidueName()}. The one-letter
      * nucleotide is derived from the letters of the name only: one letter is used as is; with
      * several letters, the last one is used if it is A, C, G or U (e.g. {@code "2MG"} → {@code "G"},
@@ -342,15 +392,17 @@ public class JSONX3dnaListener extends JSONBaseListener {
         // "namenumber": the number is the trailing digits, the name is everything before them
         // (it may start with a digit or contain digits, e.g. "2MG966", "G7M527").
         private static final Pattern TRAILING_NUMBER_PATTERN = Pattern.compile("^(.*[A-Za-z])([0-9]+)$");
+        // "...^code": the insertion code is what follows the caret, it cannot be empty nor contain another caret.
+        private static final Pattern INSERTION_CODE_PATTERN = Pattern.compile("^(.+)\\^([^\\^]+)$");
 
-        private final Map<Integer, Integer> positionMap;
+        private final Map<ResidueKey, Integer> positionMap;
 
         /**
          * Creates a new residue parser with the given position mapping.
          *
-         * @param positionMap mapping from original PDB numbers to zero‑based indices
+         * @param positionMap mapping from residues (PDB number and insertion code) to zero‑based indices
          */
-        ResidueParser(Map<Integer, Integer> positionMap) {
+        ResidueParser(Map<ResidueKey, Integer> positionMap) {
             this.positionMap = positionMap;
         }
 
@@ -377,9 +429,10 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 return;
             }
 
-            Integer idx = positionMap.get(pdbPos);
+            String insertionCode = parsed[3];
+            Integer idx = positionMap.get(new ResidueKey(pdbPos, insertionCode));
             if (idx == null) {
-                logger.warn("Position {} not in map", pdbPos);
+                logger.warn("Residue '{}' not in map", residuePart);
                 return;
             }
 
@@ -389,6 +442,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
             ResidueId residueId = new ResidueId.Builder()
                 .setAuthAsymId(extractChain(fullIdentifier))
                 .setAuthSeqId(pdbPos)
+                .setInsertionCode(insertionCode)
                 .setResidueName(parsed[2])
                 .build();
 
@@ -400,18 +454,18 @@ public class JSONX3dnaListener extends JSONBaseListener {
         }
 
         /**
-         * Extracts just the PDB position number from a full identifier.
+         * Extracts just the key (PDB number and insertion code) of the residue of a full identifier.
          *
-         * @param fullIdentifier the full string (e.g., {@code "A.G2"})
-         * @return the original PDB position number, or {@code null} if extraction fails
+         * @param fullIdentifier the full string (e.g., {@code "A.G2"} or {@code "A.C190^A"})
+         * @return the key of the residue, or {@code null} if extraction fails
          */
-        Integer extractPosition(String fullIdentifier) {
+        ResidueKey extractKey(String fullIdentifier) {
             String residuePart = extractIdentifier(fullIdentifier);
             if (residuePart == null) return null;
             String[] parsed = parse(residuePart);
             if (parsed == null) return null;
             try {
-                return Integer.parseInt(parsed[1]);
+                return new ResidueKey(Integer.parseInt(parsed[1]), parsed[3]);
             } catch (NumberFormatException e) {
                 return null;
             }
@@ -449,21 +503,31 @@ public class JSONX3dnaListener extends JSONBaseListener {
         }
 
         /**
-         * Parses a residue string into an array of [base, position, rawBase].
+         * Parses a residue string into an array of [base, position, rawBase, insertionCode].
          * Handles formats such as {@code "G2"}, {@code "GTP1"}, {@code "2MG966"}, {@code "G7M527"},
-         * {@code "A23/76"} and {@code "MA6/1519"} (see the class Javadoc for the rules).
+         * {@code "A23/76"} and {@code "MA6/1519"}, each optionally followed by {@code ^X}
+         * (see the class Javadoc for the rules).
          *
          * @param residue the residue string (without chain prefix)
-         * @return a three‑element array: [base (or "N" for non‑standard), position as string,
-         *         raw base code before "N"-normalisation], or {@code null} if
-         *         parsing fails
+         * @return a four‑element array: [base (or "N" for non‑standard), position as string,
+         *         raw base code before "N"-normalisation, insertion code or {@code null}], or
+         *         {@code null} if parsing fails
          */
         private String[] parse(String residue) {
             String rawBase;
             String posStr;
 
-            Matcher slashMatcher = SLASH_PATTERN.matcher(residue);
-            Matcher trailingMatcher = TRAILING_NUMBER_PATTERN.matcher(residue);
+            // the insertion code, if any, is taken off before looking for the name and the number
+            String nameAndNumber = residue;
+            String insertionCode = null;
+            Matcher insertionMatcher = INSERTION_CODE_PATTERN.matcher(residue);
+            if (insertionMatcher.matches()) {
+                nameAndNumber = insertionMatcher.group(1);
+                insertionCode = insertionMatcher.group(2);
+            }
+
+            Matcher slashMatcher = SLASH_PATTERN.matcher(nameAndNumber);
+            Matcher trailingMatcher = TRAILING_NUMBER_PATTERN.matcher(nameAndNumber);
             if (slashMatcher.matches()) {
                 rawBase = slashMatcher.group(1);
                 posStr = slashMatcher.group(2);
@@ -495,7 +559,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 }
             }
 
-            return new String[] { base, posStr, rawBase };
+            return new String[] { base, posStr, rawBase, insertionCode };
         }
     }
 }

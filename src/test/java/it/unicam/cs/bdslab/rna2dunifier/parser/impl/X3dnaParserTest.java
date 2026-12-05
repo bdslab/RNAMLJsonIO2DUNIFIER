@@ -26,7 +26,12 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -400,5 +405,198 @@ class X3dnaParserTest {
         assertEquals(61, positionOf(pair, 76), "position of PDB number 76 in the sparse position map");
         assertEquals("A23", residueOf(pair, 76).getResidueName());
         assertEquals("U", nucleotideOf(pair, 16));
+    }
+
+    // -------------------------------------------------------------------------
+    // Insertion codes: DSSR writes them as a "^X" suffix of the identifier
+    // -------------------------------------------------------------------------
+
+    private static final String DSSR_1FJG = "1FJG_A_1_dssr.json";
+
+    /** The only pair whose first and second residue have the given numbers and insertion codes (nt1, nt2). */
+    private Pair onlyPair(ExtendedRNASecondaryStructure s, int number1, String code1, int number2, String code2) {
+        List<Pair> found = s
+            .getPairs()
+            .stream()
+            .filter(
+                p ->
+                    p.getResidue1().getAuthSeqId() == number1 &&
+                    Objects.equals(p.getResidue1().getInsertionCode(), code1) &&
+                    p.getResidue2().getAuthSeqId() == number2 &&
+                    Objects.equals(p.getResidue2().getInsertionCode(), code2)
+            )
+            .toList();
+        assertEquals(1, found.size(), "pairs " + number1 + "^" + code1 + " - " + number2 + "^" + code2);
+        return found.get(0);
+    }
+
+    private void assertPair(ExtendedRNASecondaryStructure s, int number1, String code1, int number2, String code2, int pos1, int pos2, BondType type) {
+        Pair pair = onlyPair(s, number1, code1, number2, code2);
+        assertEquals(pos1, pair.getPos1(), "pos1 of " + pair);
+        assertEquals(pos2, pair.getPos2(), "pos2 of " + pair);
+        assertEquals(type, pair.getType(), "type of " + pair);
+    }
+
+    private void assertEdges(Pair pair, String first, String second) {
+        assertEquals(first, pair.getFirstEdge(), "first edge of " + pair);
+        assertEquals(second, pair.getSecondEdge(), "second edge of " + pair);
+    }
+
+    /** A minimal pair-only DSSR document with the given {@code {nt1, nt2}} identifiers, in this order. */
+    private ExtendedRNASecondaryStructure parseSyntheticPairs(String[][] identifiers) throws Exception {
+        StringBuilder json = new StringBuilder("{\"num_pairs\": " + identifiers.length + ", \"pairs\": [");
+        for (int i = 0; i < identifiers.length; i++) {
+            if (i > 0) {
+                json.append(", ");
+            }
+            json
+                .append("{\"index\": ").append(i + 1)
+                .append(", \"nt1\": \"").append(identifiers[i][0])
+                .append("\", \"nt2\": \"").append(identifiers[i][1])
+                .append("\", \"bp\": \"C-G\", \"name\": \"WC\", \"Saenger\": \"19-XIX\", \"LW\": \"cWW\", \"DSSR\": \"cW-W\"}");
+        }
+        json.append("], \"program\": \"synthetic\"}");
+        return parser.parse(new ByteArrayInputStream(json.toString().getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    @DisplayName("1FJG_A_1 (real pair-only JSON with insertion codes) – 779 pairs, 1315 residues on 1315 positions")
+    void test1FJG_allPairsAndResidues() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource(DSSR_1FJG));
+        assertEquals(779, s.getPairs().size());
+
+        Set<String> residues = new HashSet<>();
+        Set<Integer> positions = new HashSet<>();
+        ResidueId seven = null;
+        for (Pair p : s.getPairs()) {
+            for (ResidueId r : new ResidueId[] { p.getResidue1(), p.getResidue2() }) {
+                residues.add(r.getAuthSeqId() + "^" + r.getInsertionCode());
+                if (r.getAuthSeqId() == 7) {
+                    seven = r;
+                }
+            }
+            assertTrue(p.getPos1() >= 0 && p.getPos2() >= 0, "position of " + p);
+            positions.add(p.getPos1());
+            positions.add(p.getPos2());
+        }
+        assertEquals(1315, residues.size(), "distinct (authSeqId, insertionCode)");
+        assertEquals(1315, positions.size(), "distinct positions");
+        // A.G7 has no suffix
+        assertNotNull(seven, "residue number 7");
+        assertNull(seven.getInsertionCode());
+    }
+
+    @Test
+    @DisplayName("1FJG_A_1 – pairs of residues with insertion codes: positions, codes and type")
+    void test1FJG_pairsWithInsertionCodes() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource(DSSR_1FJG));
+        // pair 99: A.G129^A - A.C190^C, LW "tW." (the unknown edge gives the type UNKNOWN)
+        assertPair(s, 129, "A", 190, "C", 103, 164, BondType.UNKNOWN);
+        // pair 143: A.C190 - A.G190^I
+        assertPair(s, 190, null, 190, "I", 161, 167, BondType.LEONTIS_WESTHOF_cWW);
+        // pair 144: A.C190^A - A.G190^H
+        assertPair(s, 190, "A", 190, "H", 162, 166, BondType.LEONTIS_WESTHOF_cWW);
+        // pair 145: A.C190^B - A.G190^G
+        assertPair(s, 190, "B", 190, "G", 163, 165, BondType.LEONTIS_WESTHOF_cWW);
+        // pair 559: A.G1030^A - A.G1030^C, the same number with two codes, LW "tSH" (the family is tHS, the
+        // edges stay in the order of the file)
+        assertPair(s, 1030, "A", 1030, "C", 884, 885, BondType.LEONTIS_WESTHOF_tHS);
+        assertEdges(onlyPair(s, 1030, "A", 1030, "C"), "S", "H");
+        // pair 560: A.G1030^A - A.G1031, LW "cSW" (family cWS)
+        assertPair(s, 1030, "A", 1031, null, 884, 886, BondType.LEONTIS_WESTHOF_cWS);
+        assertEdges(onlyPair(s, 1030, "A", 1031, null), "S", "W");
+    }
+
+    @Test
+    @DisplayName("1FJG_A_1 – the ten residues numbered 190 have the positions 161..170: no code first, then the codes in order")
+    void test1FJG_positionsOfNumber190() throws Exception {
+        ExtendedRNASecondaryStructure s = parser.parse(resource(DSSR_1FJG));
+        Map<String, Set<Integer>> positionsByCode = new HashMap<>();
+        for (Pair p : s.getPairs()) {
+            if (p.getResidue1().getAuthSeqId() == 190) {
+                positionsByCode.computeIfAbsent(p.getResidue1().getInsertionCode(), k -> new TreeSet<>()).add(p.getPos1());
+            }
+            if (p.getResidue2().getAuthSeqId() == 190) {
+                positionsByCode.computeIfAbsent(p.getResidue2().getInsertionCode(), k -> new TreeSet<>()).add(p.getPos2());
+            }
+        }
+        String[] codes = { null, "A", "B", "C", "G", "H", "I", "J", "K", "L" };
+        assertEquals(codes.length, positionsByCode.size(), "codes of number 190: " + positionsByCode);
+        for (int i = 0; i < codes.length; i++) {
+            assertEquals(Set.of(161 + i), positionsByCode.get(codes[i]), "position of 190 with code " + codes[i]);
+        }
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – the order of 190, 190^A and 190^B is by code, whatever the order of appearance")
+    void testSynthetic_orderOfInsertionCodes() throws Exception {
+        // Synthetic input built from real DSSR identifiers, with the pairs written out of order
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(
+            new String[][] { { "A.C190^B", "A.G202" }, { "A.C190", "A.G200" }, { "A.C190^A", "A.G201" } }
+        );
+        assertEquals(3, s.getPairs().size());
+        assertPair(s, 190, null, 200, null, 0, 3, BondType.LEONTIS_WESTHOF_cWW);
+        assertPair(s, 190, "A", 201, null, 1, 4, BondType.LEONTIS_WESTHOF_cWW);
+        assertPair(s, 190, "B", 202, null, 2, 5, BondType.LEONTIS_WESTHOF_cWW);
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – insertion code after names with digits and after the slash form")
+    void testSynthetic_insertionCodeAfterNamesWithDigits() throws Exception {
+        // Synthetic input built from real DSSR identifiers
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(
+            new String[][] { { "A.2MG190^A", "A.C10" }, { "A.A23/76^A", "A.C11" }, { "A.G7M527^B", "A.C12" } }
+        );
+        assertEquals(3, s.getPairs().size());
+        // name, number, code and the nucleotide letter that the same name gives without a code
+        Object[][] expected = { { 10, "2MG", 190, "A", "G" }, { 11, "A23", 76, "A", "A" }, { 12, "G7M", 527, "B", "N" } };
+        for (Object[] e : expected) {
+            Pair pair = onlyPair(s, (int) e[2], (String) e[3], (int) e[0], null);
+            assertEquals(e[1], pair.getResidue1().getResidueName());
+            assertEquals("A", pair.getResidue1().getAuthAsymId());
+            assertEquals(e[4], pair.getNucleotide1(), "letter of " + e[1]);
+        }
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – a caret without a code ('A.G190^') is not a valid identifier: the pair is skipped")
+    void testSynthetic_caretWithoutCodeIsSkipped() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(new String[][] { { "A.G190^", "A.C10" }, { "A.G191", "A.C11" } });
+        assertEquals(1, s.getPairs().size());
+        // only the pair without the caret is left
+        assertNotNull(onlyPair(s, 191, null, 11, null));
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – an identifier without a number ('A.G') cannot be read: the pair is skipped")
+    void testSynthetic_identifierWithoutNumberIsSkipped() throws Exception {
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(new String[][] { { "A.G", "A.C10" }, { "A.G191", "A.C11" } });
+        assertEquals(1, s.getPairs().size());
+        assertNotNull(onlyPair(s, 191, null, 11, null));
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – a negative number ('A.G-1') is not handled: the identifier cannot be read and the pair is skipped")
+    void testSynthetic_negativeNumberIsSkipped() throws Exception {
+        // the unreadable residue is the second one of the pair
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(new String[][] { { "A.C10", "A.G-1" }, { "A.G191", "A.C11" } });
+        assertEquals(1, s.getPairs().size());
+        assertNotNull(onlyPair(s, 191, null, 11, null));
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC – an identifier without a chain prefix ('G10') is read as it is: the pair is kept and the chain is null")
+    void testSynthetic_identifierWithoutChainPrefixIsRead() throws Exception {
+        // Synthetic input: DSSR always writes the chain. Reading an identifier without it is a defensive behaviour of
+        // the listener (it logs "No dot ...", and uses the whole string as the residue), not a supported format
+        ExtendedRNASecondaryStructure s = parseSyntheticPairs(new String[][] { { "G10", "A.C20" } });
+        assertEquals(1, s.getPairs().size());
+        Pair pair = onlyPair(s, 10, null, 20, null);
+        ResidueId first = pair.getResidue1();
+        assertEquals(10, first.getAuthSeqId());
+        assertEquals("G", first.getResidueName());
+        assertNull(first.getAuthAsymId(), "no chain in the identifier");
+        assertNull(first.getInsertionCode());
+        assertEquals("A", pair.getResidue2().getAuthAsymId());
     }
 }
