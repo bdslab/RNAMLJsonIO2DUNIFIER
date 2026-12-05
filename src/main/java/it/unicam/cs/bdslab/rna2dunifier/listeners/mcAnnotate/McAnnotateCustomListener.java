@@ -24,6 +24,8 @@ import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.antlr.v4.runtime.tree.TerminalNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,8 +48,11 @@ import org.slf4j.LoggerFactory;
  *       {@code DIRECTION} token ({@code "upward"}/{@code "downward"}/{@code "outward"}/
  *       {@code "inward"}), previously discarded</li>
  * </ul>
- * The listener maps original residue numbers to zero‑based indices and
- * reconstructs the sequence from the residue lines.
+ * The listener reconstructs the sequence from the residue lines and identifies every residue by chain,
+ * number (zero and negative numbers included) and insertion code, written after a dot ({@code A190.A}).
+ * The position of a residue is its ordinal among the residue lines. mc-annotate writes the code of every
+ * residue that has one, so the structure declares
+ * {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}.
  *
  * @author Francesco Palozzi
  * @author Leonardo Castignani
@@ -67,8 +72,16 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     /** StringBuilder for efficient sequence accumulation. */
     private final StringBuilder sequenceBuilder = new StringBuilder();
 
-    /** Maps original residue numbers (from PDB) to zero‑based indices. */
-    private final Map<Integer, Integer> positionMap = new HashMap<>();
+    /** A residue, written in the file as e.g. {@code A190}, {@code A190.A}, {@code '3'1} or {@code A-3}. */
+    private record ResidueKey(String chain, int number, String insertionCode) {}
+
+    private static final String RESIDUE = "(?:'[^']+'|[A-Za-z])-?\\d+(?:\\.[A-Za-z0-9])?";
+
+    /** Two residues joined by {@code -}, which can also be the sign of a number (e.g. {@code A-3-A5}). */
+    private static final Pattern PAIR_IDENTIFIER = Pattern.compile("(" + RESIDUE + ")-(" + RESIDUE + ")");
+
+    /** Maps the residues of the residue section to zero‑based positions. */
+    private final Map<ResidueKey, Integer> positionMap = new HashMap<>();
 
     /**
      * Maps zero‑based indices to the raw (non‑normalised) nucleotide token read from the
@@ -94,7 +107,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      */
     @Override
     public void enterMcAnnotateFile(McAnnotateGrammarParser.McAnnotateFileContext ctx) {
-        this.structureBuilder = new ExtendedRNASecondaryStructure.Builder();
+        // a residue without a code has none
+        this.structureBuilder = new ExtendedRNASecondaryStructure.Builder().setReportsInsertionCodes(true);
         if (logger.isDebugEnabled()) logger.debug("Started parsing mc‑annotate file");
     }
 
@@ -142,10 +156,10 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
     /**
      * Called when entering a {@code residueLine} rule.
-     * Extracts the nucleotide and position, appends the nucleotide to the sequence,
+     * Extracts the nucleotide and the residue, appends the nucleotide to the sequence,
      * and updates the position map.
      * <p>
-     * The first {@code IDENTIFIER} contains the residue identifier (e.g., "A1"),
+     * The first {@code IDENTIFIER} contains the residue identifier (e.g., "A1" or "A190.A"),
      * the second {@code IDENTIFIER} contains the nucleotide type.
      *
      * @param ctx the parse tree context
@@ -159,17 +173,11 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
         sequenceBuilder.append(nucleotide);
 
-        // Extract original residue number (e.g., "A1" → 1)
-        int originalNumber = parseResidueNumber(residueId);
-
-        if (originalNumber > 0) {
-            int index = sequenceBuilder.length() - 1;
-            positionMap.put(originalNumber, index);
-            rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
-            if (logger.isTraceEnabled()) logger.trace("Mapped {} → index {}", originalNumber, index);
-        } else {
-            logger.warn("Could not parse residue number from '{}'", residueId);
-        }
+        ResidueKey residue = parseResidue(residueId);
+        int index = sequenceBuilder.length() - 1;
+        positionMap.put(residue, index);
+        rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
+        if (logger.isTraceEnabled()) logger.trace("Mapped {} → index {}", residueId, index);
     }
 
     private String normalizeNucleotide(String token) {
@@ -183,39 +191,50 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         return "N";
     }
 
-    private int parseResidueNumber(String residueId) {
-        int i = residueId.length();
-        while (i > 0 && Character.isDigit(residueId.charAt(i - 1))) i--;
-        return Integer.parseInt(residueId.substring(i));
+    /**
+     * Takes apart a residue identifier: the insertion code after the dot, if any, then the number (the final
+     * digits, with their sign) and the chain before it.
+     *
+     * @param residueId the residue identifier (e.g. "A1", "A190.A", "'3'1" or "A-3")
+     * @return the residue
+     * @throws NumberFormatException if the identifier has no number
+     */
+    private ResidueKey parseResidue(String residueId) {
+        String id = residueId;
+        String insertionCode = null;
+        int dot = id.length() - 2;
+        if (dot > 0 && id.charAt(dot) == '.') {
+            insertionCode = id.substring(dot + 1);
+            id = id.substring(0, dot);
+        }
+        int number = id.length();
+        while (number > 0 && Character.isDigit(id.charAt(number - 1))) number--;
+        if (number > 0 && id.charAt(number - 1) == '-') number--;
+        return new ResidueKey(parseChain(id.substring(0, number), residueId), Integer.parseInt(id.substring(number)), insertionCode);
     }
 
     /**
-     * Extracts the chain identifier from a {@code RESREF} token, which the
-     * grammar defines as either a quoted chain plus number (e.g. {@code '3'1} → chain
-     * {@code "3"}) or a single letter plus number (e.g. {@code C1} → chain {@code "C"}).
+     * Extracts the chain identifier from what precedes the number of a residue: either a quoted chain
+     * (e.g. {@code '3'} → chain {@code "3"}) or the chain itself (e.g. {@code C}).
      *
-     * @param residueId the residue identifier (e.g. "A1" or "'3'1")
+     * @param prefix    the part of the identifier before the number
+     * @param residueId the whole identifier, for the messages
      * @return the chain identifier, or {@code null} if it could not be parsed
      */
-    private String parseChain(String residueId) {
-        if (residueId == null || residueId.isEmpty()) return null;
-
-        if (residueId.charAt(0) == '\'') {
-            int closingQuote = residueId.indexOf('\'', 1);
+    private String parseChain(String prefix, String residueId) {
+        if (prefix.isEmpty()) {
+            logger.warn("No chain prefix found in residue id '{}'", residueId);
+            return null;
+        }
+        if (prefix.charAt(0) == '\'') {
+            int closingQuote = prefix.indexOf('\'', 1);
             if (closingQuote < 0) {
                 logger.warn("Malformed quoted chain in residue id '{}'", residueId);
                 return null;
             }
-            return residueId.substring(1, closingQuote);
+            return prefix.substring(1, closingQuote);
         }
-
-        int i = residueId.length();
-        while (i > 0 && Character.isDigit(residueId.charAt(i - 1))) i--;
-        if (i == 0) {
-            logger.warn("No chain prefix found in residue id '{}'", residueId);
-            return null;
-        }
-        return residueId.substring(0, i);
+        return prefix;
     }
 
     // ----------------------------------------------------------------------
@@ -357,10 +376,9 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     /**
      * Builds a {@link Pair} object from a pair identifier string and a bond type.
      * <p>
-     * The pair identifier format is {@code A1-U2}, where the first part is the
-     * first residue and the second part is the second residue. Residue numbers
-     * are extracted from the identifiers (e.g., "A1" → position 1) and then
-     * mapped through {@code positionMap} to zero‑based indices.
+     * The pair identifier format is {@code A1-A2}, where the first part is the
+     * first residue and the second part is the second residue (e.g. {@code A187-A190.L}).
+     * Each residue is mapped through {@code positionMap} to its zero‑based position.
      * Nucleotides are retrieved from the reconstructed sequence.
      *
      * @param pos               the pair identifier (e.g., "A1-U2")
@@ -401,19 +419,19 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String saengerClassification,
         String stackingTopology
     ) {
-        String[] parts = pos.split("-");
-        if (parts.length < 2) {
+        Matcher identifiers = PAIR_IDENTIFIER.matcher(pos);
+        if (!identifiers.matches()) {
             logger.warn("Invalid pair identifier '{}' – cannot build pair", pos);
             return null;
         }
 
-        int orig1 = parseResidueNumber(parts[0]);
-        int orig2 = parseResidueNumber(parts[1]);
+        ResidueKey first = parseResidue(identifiers.group(1));
+        ResidueKey second = parseResidue(identifiers.group(2));
 
-        Integer zero1 = positionMap.get(orig1);
-        Integer zero2 = positionMap.get(orig2);
+        Integer zero1 = positionMap.get(first);
+        Integer zero2 = positionMap.get(second);
         if (zero1 == null || zero2 == null) {
-            logger.warn("Residue numbers not found in position map: {} or {} – skipping pair", orig1, orig2);
+            logger.warn("Residues not found in the residue section: {} or {} – skipping pair", identifiers.group(1), identifiers.group(2));
             return null;
         }
 
@@ -447,20 +465,17 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setStrandOrientation(strandOrientation)
             .setSaengerClassification(saengerClassification)
             .setStackingTopology(stackingTopology)
-            .setResidue1(
-                new ResidueId.Builder()
-                    .setAuthAsymId(parseChain(parts[0]))
-                    .setAuthSeqId(orig1)
-                    .setResidueName(rawResidueNameByIndex.get(zero1))
-                    .build()
-            )
-            .setResidue2(
-                new ResidueId.Builder()
-                    .setAuthAsymId(parseChain(parts[1]))
-                    .setAuthSeqId(orig2)
-                    .setResidueName(rawResidueNameByIndex.get(zero2))
-                    .build()
-            )
+            .setResidue1(residueId(first, zero1))
+            .setResidue2(residueId(second, zero2))
+            .build();
+    }
+
+    private ResidueId residueId(ResidueKey residue, int position) {
+        return new ResidueId.Builder()
+            .setAuthAsymId(residue.chain())
+            .setAuthSeqId(residue.number())
+            .setInsertionCode(residue.insertionCode())
+            .setResidueName(rawResidueNameByIndex.get(position))
             .build();
     }
 }

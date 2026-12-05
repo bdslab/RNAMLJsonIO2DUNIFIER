@@ -888,10 +888,13 @@ class ReferenceReindexerTest {
     }
 
     @Test
-    @DisplayName("12h. Sei tool su 2K95 catena A: la struttura letta non dichiara di riportare i codici di inserzione")
+    @DisplayName("12h. Cinque tool su 2K95 catena A: la struttura letta non dichiara di riportare i codici di inserzione")
     void toolsThatDoNotReportInsertionCodes() throws IOException {
         for (Case c : CASES_2K95_A) {
-            if (c.tool() != ToolType.X3DNA) {
+            if (c.tool() == ToolType.MCANNOTATE) {
+                // the format declares it: mc-annotate writes the code of every residue that has one
+                assertTrue(parse(c).reportsInsertionCodes(), c.toString());
+            } else if (c.tool() != ToolType.X3DNA) {
                 assertFalse(parse(c).reportsInsertionCodes(), c.toString());
             }
         }

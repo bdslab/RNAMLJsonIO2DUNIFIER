@@ -109,10 +109,13 @@ SAENGER: [XVI]+;                              // Saenger classification (e.g., X
 
 SUGAR       : [a-zA-Z0-9_]+? ( 'endo' | 'exo' ) ;  // Sugar pucker (e.g., C3p_endo)
 
-PAIR_ID : RESREF '-' RESREF ;                 // C36-C104  or  '3'1-'3'120
-fragment RESREF
-    : '\'' [A-Za-z0-9]+ '\'' [0-9]+           // number chain:  '3'1
-    | [A-Za-z] [0-9]+                         // letter chain:  C1
+PAIR_ID : RESREF '-' RESREF ;                 // C36-C104, '3'1-'3'120, A187-A190.L, A-3-A5
+
+// A residue: chain, number (it can be negative) and, after a dot, the insertion code if the residue has one
+fragment RESREF : CHAINREF '-'? [0-9]+ ( '.' [A-Za-z0-9] )? ;
+fragment CHAINREF
+    : '\'' [A-Za-z0-9]+ '\''                  // number chain:  '3'
+    | [A-Za-z]                                // letter chain:  C
     ;
 
 // Declared before IDENTIFIER and ADDITIONAL: among matches of the same length ANTLR takes the rule
@@ -120,12 +123,12 @@ fragment RESREF
 INT             : [0-9]+ ;
 
 IDENTIFIER
-    : '\'' [A-Za-z0-9]+ '\'' [0-9]+           // residue id, number chain:  '3'1
-    | [A-Za-z] [A-Za-z0-9]*                   // residue id (C1) or nucleotide (A,U,G,C)
+    : RESREF                                  // residue id: C1, '3'1, A190.A, A-3
+    | [A-Za-z] [A-Za-z0-9]*                   // nucleotide (A,U,G,C) or other word
     | [0-9] [A-Za-z0-9]*                      // nucleotide name starting with a digit (4SU, 5MU, 2MG)
     ;
 
 COLON           : ':' ;
 NUCLEOTIDE_PAIR : [ACGU] '-' [ACGU] ;
 BOND            : [a-zA-Z0-9'/]+ '/' [a-zA-Z0-9'/]+ ;  // W/W, O2'/Ww, Hh/O2', ...
-ADDITIONAL      : [a-zA-Z0-9_]+ ;             // antiparallel, parallel, one_hbond, 130, ...
+ADDITIONAL      : [a-zA-Z0-9_]+ ;             // words with '_', e.g. one_hbond (a token made only of digits is an INT)
