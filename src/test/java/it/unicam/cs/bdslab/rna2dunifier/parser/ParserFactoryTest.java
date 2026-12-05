@@ -208,6 +208,22 @@ class ParserFactoryTest {
         }
     }
 
+    @Test
+    @DisplayName("detectTool – synthetic input: Barnaba with a residue map longer than the inspected bytes")
+    void detectBarnabaLongResidueMap() throws IOException {
+        // Synthetic: 400 lines of the shape of the real line "# residue-map 19 18  " of 5LZA_v, so that the
+        // "# sequence " line is beyond the first 4096 bytes
+        StringBuilder content = new StringBuilder();
+        for (int i = 1; i <= 400; i++) {
+            content.append("# residue-map ").append(i).append(' ').append(i).append("  \n");
+        }
+        content.append("# sequence G_1_0-A_2_0-C_3_0\nG_1_0 C_3_0 WCc\n");
+        assertTrue(content.indexOf("# sequence ") > 4096);
+
+        assertEquals(ToolType.BARNABA, ParserFactory.detectTool(toBuffered(content.toString())));
+        assertEquals(ToolType.BARNABA, ParserFactory.detectTool(toBuffered(content.toString().replace("\n", "\r\n"))));
+    }
+
     @ParameterizedTest(name = "detectTool of the {0} outputs")
     @EnumSource(ToolType.class)
     @DisplayName("detectTool – the known outputs of every tool are recognised")
@@ -219,7 +235,15 @@ class ParserFactoryTest {
                 "2K95_A.pdb.ANNOTATE.stacking", "2M8K_A.pdb.ANNOTATE.pairing", "2M8K_A.pdb.ANNOTATE.stacking",
                 "3J6B_A_A.pdb.ANNOTATE.pairing", "3J6B_A_A.pdb.ANNOTATE.stacking", "4PLX_A.pdb.ANNOTATE.pairing",
                 "4PLX_A.pdb.ANNOTATE.stacking", "4PLX_B.pdb.ANNOTATE.pairing", "4PLX_B.pdb.ANNOTATE.stacking",
-                "4PLX_C.pdb.ANNOTATE.pairing", "4PLX_C.pdb.ANNOTATE.stacking"
+                "4PLX_C.pdb.ANNOTATE.pairing", "4PLX_C.pdb.ANNOTATE.stacking",
+                "extrarnas-compact/4PLX_A_1.compact.pdb.ANNOTATE.pairing",
+                "extrarnas-compact/4PLX_A_1.compact.pdb.ANNOTATE.stacking",
+                "extrarnas-compact/4PLX_B_1.compact.pdb.ANNOTATE.pairing",
+                "extrarnas-compact/4PLX_B_1.compact.pdb.ANNOTATE.stacking",
+                "extrarnas-compact/4PLX_C_1.compact.pdb.ANNOTATE.pairing",
+                "extrarnas-compact/4PLX_C_1.compact.pdb.ANNOTATE.stacking",
+                "extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.pairing",
+                "extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.stacking"
             );
             case BPNET -> named(
                 "rna-output/bpnet/%s.out",

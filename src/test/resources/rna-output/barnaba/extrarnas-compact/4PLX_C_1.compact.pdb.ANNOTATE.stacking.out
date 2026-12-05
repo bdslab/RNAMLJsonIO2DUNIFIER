@@ -1,0 +1,118 @@
+# residue-map 1 1  
+# residue-map 2 2  
+# residue-map 3 3  
+# residue-map 4 4  
+# residue-map 5 5  
+# residue-map 6 6  
+# residue-map 7 7  
+# residue-map 8 8  
+# residue-map 9 9  
+# residue-map 10 10  
+# residue-map 11 11  
+# residue-map 12 12  
+# residue-map 13 13  
+# residue-map 14 14  
+# residue-map 15 15  
+# residue-map 16 16  
+# residue-map 17 17  
+# residue-map 18 18  
+# residue-map 19 19  
+# residue-map 20 20  
+# residue-map 21 21  
+# residue-map 22 22  
+# residue-map 23 23  
+# residue-map 24 24  
+# residue-map 25 25  
+# residue-map 26 26  
+# residue-map 27 27  
+# residue-map 28 28  
+# residue-map 29 29  
+# residue-map 30 30  
+# residue-map 31 31  
+# residue-map 32 32  
+# residue-map 33 33  
+# residue-map 34 34  
+# residue-map 35 35  
+# residue-map 36 36  
+# residue-map 37 37  
+# residue-map 38 38  
+# residue-map 39 39  
+# residue-map 40 40  
+# residue-map 41 41  
+# residue-map 42 42  
+# residue-map 43 43  
+# residue-map 44 44  
+# residue-map 45 45  
+# residue-map 46 46  
+# residue-map 47 47  
+# residue-map 48 48  
+# residue-map 49 49  
+# residue-map 50 50  
+# residue-map 51 51  
+# residue-map 52 52  
+# residue-map 53 53  
+# residue-map 54 54  
+# residue-map 55 60  
+# residue-map 56 61  
+# residue-map 57 62  
+# residue-map 58 63  
+# residue-map 59 64  
+# residue-map 60 65  
+# residue-map 61 66  
+# residue-map 62 67  
+# residue-map 63 68  
+# residue-map 64 69  
+# residue-map 65 70  
+# residue-map 66 71  
+# residue-map 67 72  
+# residue-map 68 73  
+# residue-map 69 74  
+# residue-map 70 75  
+# residue-map 71 76  
+# Loading 4PLX_C_1.compact.pdb 
+# Skipping unknown residue GTP1 
+# Skipping unknown residue A2371 
+# /home/barnaba/bin/barnaba ANNOTATE --pdb 4PLX_C_1.compact.pdb 
+#RES1       RES2       ANNO 
+# sequence G_2_0-A_3_0-A_4_0-G_5_0-G_6_0-U_7_0-U_8_0-U_9_0-U_10_0-U_11_0-C_12_0-U_13_0-U_14_0-U_15_0-U_16_0-C_17_0-C_18_0-U_19_0-G_20_0-A_21_0-G_22_0-G_23_0-C_24_0-G_25_0-A_26_0-A_27_0-A_28_0-G_29_0-U_30_0-C_31_0-U_32_0-C_33_0-A_34_0-G_35_0-G_36_0-U_37_0-U_38_0-U_39_0-U_40_0-G_41_0-C_42_0-U_43_0-U_44_0-U_45_0-U_46_0-U_47_0-G_48_0-G_49_0-C_50_0-C_51_0-U_52_0-U_53_0-U_54_0-A_55_0-A_56_0-A_57_0-A_58_0-A_59_0-A_60_0-A_61_0-A_62_0-A_63_0-A_64_0-A_65_0-G_66_0-C_67_0-A_68_0-A_69_0-A_70_0
+# PDB 4PLX_C_1.compact.pdb 
+G_2_0      A_3_0        >> 
+A_3_0      A_4_0        >> 
+A_4_0      G_5_0        >> 
+G_6_0      U_7_0        >> 
+U_7_0      U_8_0        >> 
+U_8_0      U_9_0        >> 
+U_9_0      U_10_0       >> 
+U_10_0     U_11_0       >> 
+U_13_0     U_14_0       >> 
+U_14_0     U_15_0       >> 
+U_15_0     U_16_0       >> 
+U_16_0     C_17_0       >> 
+C_17_0     C_18_0       >> 
+C_18_0     U_19_0       >> 
+G_20_0     A_34_0       <> 
+A_21_0     G_22_0       >> 
+G_23_0     C_24_0       >> 
+A_26_0     A_27_0       >> 
+A_27_0     A_28_0       >> 
+G_29_0     U_30_0       >> 
+C_31_0     U_32_0       >> 
+A_34_0     G_35_0       >> 
+G_36_0     U_37_0       >> 
+U_37_0     U_38_0       >> 
+U_39_0     A_70_0       <> 
+U_40_0     A_69_0       <> 
+G_41_0     C_42_0       >> 
+G_41_0     A_68_0       <> 
+C_42_0     U_43_0       >> 
+U_43_0     U_44_0       >> 
+U_44_0     U_45_0       >> 
+U_45_0     U_46_0       >> 
+U_46_0     U_47_0       >> 
+C_50_0     A_61_0       >< 
+U_52_0     U_53_0       >> 
+U_53_0     U_54_0       >> 
+A_57_0     A_58_0       >> 
+A_58_0     A_59_0       >> 
+A_59_0     A_60_0       >> 
+G_66_0     C_67_0       >> 

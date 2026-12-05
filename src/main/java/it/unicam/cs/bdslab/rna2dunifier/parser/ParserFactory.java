@@ -41,6 +41,9 @@ public class ParserFactory {
      */
     private static final Pattern FR3D_TEXT_LINE = Pattern.compile("[^|\\t]*(?:\\|[^|\\t]*){3}\\|-?\\d+(?:\\|[^|\\t]*)*\\t");
 
+    /** The start of a line of the residue map of a Barnaba output on a compacted PDB file. */
+    private static final Pattern BARNABA_MAP_LINE = Pattern.compile("^# residue-map ", Pattern.MULTILINE);
+
     /**
      * Returns a parser instance for the specified tool type.
      *
@@ -69,7 +72,8 @@ public class ParserFactory {
      *   <li><b>RNAview</b>  – contains the literal {@code BEGIN_base-pair}</li>
      *   <li><b>McAnnotate</b> – contains {@code Residue conformations}</li>
      *   <li><b>RNApolis</b>  – contains a FASTA-style header ({@code >…}) followed by {@code seq}</li>
-     *   <li><b>Barnaba</b>   – contains the sequence header line {@code # sequence }</li>
+     *   <li><b>Barnaba</b>   – contains the sequence header line {@code # sequence }, or a line that starts with
+     *       {@code # residue-map } (a long map pushes the sequence line beyond the inspected bytes)</li>
      *   <li><b>FR3D</b>      – JSON containing the key {@code "annotations"}</li>
      *   <li><b>X3DNA</b>     – JSON containing the key {@code "pairs"}</li>
      *   <li><b>Bpnet</b>     – lines containing a {@code ?} separator and a bond token like {@code W:WC}</li>
@@ -99,8 +103,8 @@ public class ParserFactory {
         if (preview.contains("Residue conformations")) return ToolType.MCANNOTATE;
         if (preview.contains(">") && preview.contains("seq ")) return ToolType.RNAPOLIS;
 
-        // Barnaba: sequence header line
-        if (preview.contains("# sequence ")) return ToolType.BARNABA;
+        // Barnaba: sequence header line, or residue map
+        if (preview.contains("# sequence ") || BARNABA_MAP_LINE.matcher(preview).find()) return ToolType.BARNABA;
 
         // JSON formats: distinguish by dominant key
         if (preview.trim().startsWith("{") || preview.trim().startsWith("[")) {

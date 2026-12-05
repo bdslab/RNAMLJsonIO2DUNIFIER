@@ -22,7 +22,10 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import java.text.ParseException;
 import java.util.*;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,12 +38,27 @@ import org.slf4j.LoggerFactory;
  *   <li>Residue specifications (nucleotide type and position mapping)</li>
  *   <li>Interaction lines (base‑pair and stacking annotations)</li>
  *   <li>Comment lines containing sequence information, PDB file names,
- *       and skipping directives for uncommon residues</li>
+ *       skipping directives for uncommon residues and the residue map</li>
  * </ul>
  * The listener rebuilds the RNA sequence from the "# sequence" comment (only the residues
  * listed there are appended: residues that Barnaba skipped get no placeholder, so positions
  * are ordinal over the listed residues) and builds a list of base‑pair interactions with
- * appropriate bond types.
+ * appropriate bond types. Every residue takes one letter of the sequence: a name of more than one
+ * character becomes {@code N}, while {@code ResidueId.residueName} keeps the name read.
+ *
+ * <p>A residue is written {@code name_index_chain}. A file may carry a residue map, one line
+ * {@code # residue-map <index> <number> [<code>]} per residue, for a PDB file that was compacted before
+ * running Barnaba:
+ * <ul>
+ *   <li>without map lines, the index of a residue is its author number;</li>
+ *   <li>with at least one map line, the index only links the lines of the file: {@code authSeqId} and
+ *       {@code insertionCode} come from the map, and the structure declares
+ *       {@code reportsInsertionCodes} (a residue without a code has none).</li>
+ * </ul>
+ * A malformed map line, an index that appears twice in the map, or an index of the sequence or of an
+ * interaction line without a map entry rejects the file: the walk ends with a
+ * {@link ParseCancellationException} whose cause is a {@link ParseException}, with a message
+ * {@code line L:C <description>}, and no structure is built.
  *
  * @author Francesco Palozzi
  * @author Leonardo Castignani
@@ -60,9 +78,18 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     /** The final built structure. */
     private ExtendedRNASecondaryStructure structure;
 
+    /** The author number and insertion code ({@code null} if none) that the residue map gives to an index. */
+    private record MappedResidue(int number, String insertionCode) {}
+
+    /** A residue as written in the file; {@code index} is the number that precedes the chain index. */
+    private record ResidueText(String name, int index) {}
+
+    /** The residue map of the file, by index; empty if the file has no map line. */
+    private final Map<Integer, MappedResidue> residueMap = new HashMap<>();
+
     /**
-     * Maps original PDB residue numbers to zero‑based indices in the reconstructed sequence. The index
-     * is only an ordinal over the listed residues; the PDB number itself is kept as {@code authSeqId}.
+     * Maps the residue indices of the file to zero‑based positions in the reconstructed sequence. The position
+     * is only an ordinal over the listed residues.
      */
     private final Map<Integer, Integer> nucleotidePositionMap = new HashMap<>();
 
@@ -89,13 +116,58 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
 
     /**
      * Called when entering the root {@code barnabaFile} rule.
-     * Initialises the structure builder.
+     * Initialises the structure builder and reads the residue map, so that it is complete before any residue is read.
      *
      * @param ctx the parse tree context
      */
     @Override
     public void enterBarnabaFile(BarnabaGrammarParser.BarnabaFileContext ctx) {
         this.structureBuilder = new ExtendedRNASecondaryStructure.Builder();
+        ctx.commentLine().forEach(line -> readMapLine(line.COMMENT().getSymbol()));
+        if (!residueMap.isEmpty()) {
+            structureBuilder.setReportsInsertionCodes(true);
+        }
+    }
+
+    private void readMapLine(Token comment) {
+        String[] fields = comment.getText().substring(1).strip().split("\\s+");
+        if (!fields[0].equals("residue-map")) {
+            return;
+        }
+        if (fields.length < 3 || fields.length > 4 || (fields.length == 4 && fields[3].length() != 1)) {
+            throw malformedMapLine(comment);
+        }
+        int index;
+        int number;
+        try {
+            index = Integer.parseInt(fields[1]);
+            number = Integer.parseInt(fields[2]);
+        } catch (NumberFormatException e) {
+            throw malformedMapLine(comment);
+        }
+        if (residueMap.put(index, new MappedResidue(number, fields.length == 4 ? fields[3] : null)) != null) {
+            throw rejection(comment, "index " + index + " appears twice in the residue map");
+        }
+    }
+
+    private static ParseCancellationException malformedMapLine(Token comment) {
+        return rejection(
+            comment,
+            "malformed residue-map line, expected '# residue-map <index> <number> [<code>]': " + comment.getText().strip()
+        );
+    }
+
+    private static ParseCancellationException rejection(Token token, String description) {
+        int column = token.getCharPositionInLine();
+        String message = "line " + token.getLine() + ":" + column + " " + description;
+        return new ParseCancellationException(new ParseException(message, column));
+    }
+
+    /** With a residue map every index of the file must have an entry. */
+    private void requireMapEntry(int index, Token token) {
+        if (!residueMap.isEmpty() && !residueMap.containsKey(index)) {
+            throw rejection(token, "index " + index + " has no residue-map entry");
+        }
     }
 
     /**
@@ -137,7 +209,8 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
             case "sequence":
                 if (parts.length > 1) {
                     String seqRaw = parts[1];
-                    Arrays.stream(seqRaw.split("-")).forEach(this::processSequenceElement);
+                    // the '-' between two elements is never preceded by '_', unlike the sign of a negative number
+                    Arrays.stream(seqRaw.split("(?<!_)-")).forEach(element -> processSequenceElement(element, ctx.COMMENT().getSymbol()));
                     structureBuilder.setSequence(sequenceBuilder.toString());
                 }
                 break;
@@ -149,17 +222,32 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         }
     }
 
-    private void processSequenceElement(String element) {
+    private void processSequenceElement(String element, Token comment) {
         String[] fields = element.split("_");
-        if (fields.length != 3) {
+        if (fields.length != 3 || fields[0].isEmpty()) {
             logger.warn("Malformed sequence element: {}", element);
             return;
         }
-        String nucleotide = fields[0];
-        int pdbNumber = Integer.parseInt(fields[1]);
-        int currentIndex = sequenceBuilder.length();
-        nucleotidePositionMap.put(pdbNumber, currentIndex);
-        sequenceBuilder.append(nucleotide);
+        int index = Integer.parseInt(fields[1]);
+        requireMapEntry(index, comment);
+        if (fields[0].length() > 1) {
+            logger.warn("Uncommon residue '{}' – transforming to 'N'", fields[0]);
+        }
+        // one letter per residue: the length is the number of residues already read
+        nucleotidePositionMap.put(index, sequenceBuilder.length());
+        sequenceBuilder.append(oneLetter(fields[0]));
+    }
+
+    /** The letter that stands for a residue in the sequence and in a pair. */
+    private static String oneLetter(String name) {
+        return name.length() > 1 ? "N" : name;
+    }
+
+    /** Takes apart {@code name_index_chain}: the name is all that precedes the last but one {@code _}. */
+    private static ResidueText residueText(String text) {
+        int chain = text.lastIndexOf('_');
+        int index = text.lastIndexOf('_', chain - 1);
+        return new ResidueText(text.substring(0, index), Integer.parseInt(text.substring(index + 1, chain)));
     }
 
     /**
@@ -205,28 +293,34 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
      */
     @Override
     public void enterResidueSpec(BarnabaGrammarParser.ResidueSpecContext ctx) {
-        int pdbNumber = Integer.parseInt(ctx.INT().getFirst().getText());
-        // The second integer of a residue specification (the "_0" suffix in e.g. "A_1_0", ctx.INT(1))
-        // is intentionally not read. It is the Barnaba chain index (confirmed by the speaker in the
-        // meeting of 07/09/2026) and is not required by the current workflow; it is always "_0" in
-        // the current samples. ResidueId.authAsymId is therefore left unset for Barnaba.
-        Integer index = nucleotidePositionMap.get(pdbNumber);
-        // The PDB number read here is the residue's authSeqId; the position set below is only the
-        // ordinal index in the sequence. Only authSeqId is set: residueName falls back to the nucleotide.
-        ResidueId residue = new ResidueId.Builder().setAuthSeqId(pdbNumber).build();
-        if (index == null) {
-            logger.warn("Residue {} not found in sequence mapping. Skipping pair.", pdbNumber);
+        ResidueText text = residueText(ctx.RESIDUE().getText());
+        // The integer after the last '_' (the "_0" suffix in e.g. "A_1_0") is intentionally not read. It is the
+        // Barnaba chain index (confirmed by the speaker in the meeting of 07/09/2026) and is not required by the
+        // current workflow; it is always "_0" in the current samples. ResidueId.authAsymId is therefore left unset
+        // for Barnaba.
+        requireMapEntry(text.index(), ctx.RESIDUE().getSymbol());
+        Integer position = nucleotidePositionMap.get(text.index());
+        if (position == null) {
+            logger.warn("Residue {} not found in sequence mapping. Skipping pair.", text.index());
             skipCurrentPair = true;
             return;
         }
+        // the position set below is only the ordinal in the sequence; the residue is identified by the author
+        // number, which is the index of the file unless a residue map gives another one
+        MappedResidue mapped = residueMap.get(text.index());
+        ResidueId residue = new ResidueId.Builder()
+            .setAuthSeqId(mapped == null ? text.index() : mapped.number())
+            .setInsertionCode(mapped == null ? null : mapped.insertionCode())
+            .setResidueName(text.name())
+            .build();
         if (!nt1Viewed) {
-            this.pairBuilder.setNucleotide1(ctx.NUCLEOTIDE().getText());
-            this.pairBuilder.setPos1(index);
+            this.pairBuilder.setNucleotide1(oneLetter(text.name()));
+            this.pairBuilder.setPos1(position);
             this.pairBuilder.setResidue1(residue);
             nt1Viewed = true;
         } else {
-            this.pairBuilder.setNucleotide2(ctx.NUCLEOTIDE().getText());
-            this.pairBuilder.setPos2(index);
+            this.pairBuilder.setNucleotide2(oneLetter(text.name()));
+            this.pairBuilder.setPos2(position);
             this.pairBuilder.setResidue2(residue);
             nt1Viewed = false;
         }
