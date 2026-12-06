@@ -30,8 +30,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,13 +47,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  * positions are the ones of the complete sequence of the reference, residues without coordinates included. The files of
  * Extrarnas are read normalising CRLF to LF, because the working copy on Windows can convert them.
  *
- * <p><strong>One difference is known and accepted.</strong> The first and the last residue of each 4PLX chain are modified
- * ({@code GTP} at position 1 and {@code A23} at position 76). Extrarnas writes the letter of the parent ({@code G} and
- * {@code A}); the library writes {@code N}, because the mmCIF file does not declare the parent of these two residues
- * ({@code _pdbx_struct_mod_residue}). The test asserts exactly these two letters, and nothing else may differ: not the
- * partners, not the other letters, not the bond columns, not the spacing. The four modified residues of 5LZA {@code v}
- * have their parent declared and give no difference. When the rule of the letter of a modified residue changes, this
- * difference has to go and the test has to be narrowed to full equality.
+ * <p>The equality is complete: the text of the library is the text of Extrarnas, row by row, spacing included. That includes
+ * the letter of the modified residues: the first and the last residue of each 4PLX chain ({@code GTP} at position 1 and
+ * {@code A23} at position 76) have the letters {@code G} and {@code A} that the canonical sequence of the mmCIF file gives
+ * (the four modified residues of 5LZA {@code v} have the letter U of their parent).
  */
 @DisplayName("Parity with the BPSEQ and the extended BPSEQ of Extrarnas")
 class ExtrarnasParityTest {
@@ -141,52 +136,24 @@ class ExtrarnasParityTest {
         return Arrays.asList(text.substring(0, text.length() - 1).split("\n", -1));
     }
 
-    /**
-     * The known difference: position (1-based) to the letter of the library and the letter of Extrarnas. Position 1 is
-     * {@code GTP} (Extrarnas {@code G}) and position 76 is {@code A23} (Extrarnas {@code A}) in the three chains of 4PLX; 5LZA
-     * {@code v} has none.
-     */
-    private static Map<Integer, String[]> knownLetterDifferences(Chain chain) {
-        Map<Integer, String[]> known = new TreeMap<>();
-        if (chain.id().startsWith("4PLX")) {
-            known.put(1, new String[] { "N", "G" });
-            known.put(76, new String[] { "N", "A" });
-        }
-        return known;
-    }
-
     // ------------------------------------------------------------------ //
     //  a) Canonical BPSEQ                                                 //
     // ------------------------------------------------------------------ //
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("combinations")
-    @DisplayName("a. BPSEQ canonico = Extrarnas, riga per riga: l'unica differenza sono le lettere di GTP e A23 in 4PLX, asserite in modo esatto")
+    @DisplayName("a. BPSEQ canonico = Extrarnas, riga per riga, uguaglianza completa")
     void canonicalBpseqMatchesExtrarnas(Combination c) throws Exception {
-        List<String> mine = lines(library(c, OutputFormat.BPSEQ));
-        List<String> theirs = lines(raw(c.reference("bpseq")));
-        assertEquals(c.chain().length(), theirs.size(), "rows of Extrarnas");
-        assertEquals(theirs.size(), mine.size(), "rows of the library");
-
-        Map<Integer, String[]> differences = new TreeMap<>();
-        for (int k = 0; k < theirs.size(); k++) {
-            String[] a = mine.get(k).split(" ");
-            String[] b = theirs.get(k).split(" ");
-            assertEquals(3, a.length, mine.get(k));
-            assertEquals(3, b.length, theirs.get(k));
-            assertEquals(String.valueOf(k + 1), a[0], "position");
-            assertEquals(b[0], a[0], "position");
-            assertEquals(b[2], a[2], "partner of position " + (k + 1));
-            if (!a[1].equals(b[1])) {
-                differences.put(k + 1, new String[] { a[1], b[1] });
-            } else {
-                assertEquals(theirs.get(k), mine.get(k), "row " + (k + 1));
-            }
+        String mine = library(c, OutputFormat.BPSEQ);
+        String theirs = raw(c.reference("bpseq"));
+        List<String> mineLines = lines(mine);
+        List<String> theirLines = lines(theirs);
+        assertEquals(c.chain().length(), theirLines.size(), "rows of Extrarnas");
+        assertEquals(theirLines.size(), mineLines.size(), "rows of the library");
+        for (int k = 0; k < theirLines.size(); k++) {
+            assertEquals(theirLines.get(k), mineLines.get(k), "row " + (k + 1));
         }
-
-        Map<Integer, String[]> known = knownLetterDifferences(c.chain());
-        assertEquals(known.keySet(), differences.keySet(), "positions with a different letter");
-        known.forEach((position, letters) -> assertArrayEquals(letters, differences.get(position), "letters of position " + position));
+        assertEquals(theirs, mine);
     }
 
     // ------------------------------------------------------------------ //
@@ -195,41 +162,19 @@ class ExtrarnasParityTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("combinations")
-    @DisplayName("b. BPSEQ esteso = Extrarnas, riga per riga e colonna per colonna: l'unica differenza sono le stesse lettere, nella colonna nt")
+    @DisplayName("b. BPSEQ esteso = Extrarnas, riga per riga e colonna per colonna, uguaglianza completa (spaziatura compresa)")
     void extendedBpseqMatchesExtrarnas(Combination c) throws Exception {
-        List<String> mine = lines(library(c, OutputFormat.BPSEQE));
-        List<String> theirs = lines(raw(c.reference("bpseqe")));
-        assertEquals(c.chain().length() + 1, theirs.size(), "rows of Extrarnas, with the header");
-        assertEquals(theirs.size(), mine.size(), "rows of the library");
-        assertEquals(theirs.get(0), mine.get(0), "header");
-        assertEquals("id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS", theirs.get(0));
-
-        Map<Integer, String[]> differences = new TreeMap<>();
-        for (int k = 1; k < theirs.size(); k++) {
-            String[] a = mine.get(k).trim().split("\\s+");
-            String[] b = theirs.get(k).trim().split("\\s+");
-            assertEquals(14, a.length, mine.get(k));
-            assertEquals(14, b.length, theirs.get(k));
-            for (int column = 0; column < 14; column++) {
-                if (column != 1) {
-                    assertEquals(b[column], a[column], "position " + k + ", column " + column);
-                }
-            }
-            if (!a[1].equals(b[1])) {
-                differences.put(k, new String[] { a[1], b[1] });
-            } else {
-                assertEquals(theirs.get(k), mine.get(k), "row of position " + k + ", spacing included");
-            }
+        String mine = library(c, OutputFormat.BPSEQE);
+        String theirs = raw(c.reference("bpseqe"));
+        List<String> mineLines = lines(mine);
+        List<String> theirLines = lines(theirs);
+        assertEquals(c.chain().length() + 1, theirLines.size(), "rows of Extrarnas, with the header");
+        assertEquals(theirLines.size(), mineLines.size(), "rows of the library");
+        assertEquals("id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS", theirLines.get(0));
+        for (int k = 0; k < theirLines.size(); k++) {
+            assertEquals(theirLines.get(k), mineLines.get(k), k == 0 ? "header" : "row of position " + k);
         }
-
-        Map<Integer, String[]> known = knownLetterDifferences(c.chain());
-        assertEquals(known.keySet(), differences.keySet(), "positions with a different letter");
-        known.forEach((position, letters) -> {
-            assertArrayEquals(letters, differences.get(position), "letters of position " + position);
-            // the rest of the row is the same, spacing included: the letter takes the same width
-            String expected = theirs.get(position).replaceFirst(" " + letters[1] + " ", " " + letters[0] + " ");
-            assertEquals(expected, mine.get(position), "row of position " + position);
-        });
+        assertEquals(theirs, mine);
     }
 
     // ------------------------------------------------------------------ //
