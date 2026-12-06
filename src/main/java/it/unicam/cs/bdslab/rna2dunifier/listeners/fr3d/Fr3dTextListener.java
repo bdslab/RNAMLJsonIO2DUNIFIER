@@ -222,7 +222,18 @@ public class Fr3dTextListener extends Fr3dTextGrammarBaseListener {
     }
 
     private static int model(Fr3dTextGrammarParser.UnitContext ctx) {
-        return Integer.parseInt(ctx.model.getText());
+        return integer(ctx.model);
+    }
+
+    /** The value of an integer token. A number out of the range of {@code int} rejects the file, at the token. */
+    private static int integer(Token token) {
+        try {
+            return Integer.parseInt(token.getText());
+        } catch (NumberFormatException e) {
+            int column = token.getCharPositionInLine();
+            String message = "line " + token.getLine() + ":" + column + " the number '" + token.getText() + "' is out of the range of int";
+            throw new ParseCancellationException(new ParseException(message, column));
+        }
     }
 
     private static String chain(Fr3dTextGrammarParser.UnitContext ctx) {
@@ -231,7 +242,7 @@ public class Fr3dTextListener extends Fr3dTextGrammarBaseListener {
 
     private static Unit unit(Fr3dTextGrammarParser.UnitContext ctx) {
         return new Unit(
-            new ResidueKey(Integer.parseInt(ctx.number.getText()), ctx.insertion == null ? null : ctx.insertion.getText()),
+            new ResidueKey(integer(ctx.number), ctx.insertion == null ? null : ctx.insertion.getText()),
             model(ctx),
             chain(ctx),
             ctx.base.getText()

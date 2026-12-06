@@ -595,7 +595,7 @@ class Fr3dTextParserTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("JSON preceded by blank lines or by a byte order mark, and an empty input, are read as before")
+    @DisplayName("JSON preceded by blank lines or by a byte order mark is read as before; an empty input, or one of only blanks, is rejected")
     void jsonPathIsUnchanged() throws Exception {
         String json;
         try (InputStream is = resource("rna-output/fr3d/4PLX_B_B_basepair.json")) {
@@ -607,7 +607,10 @@ class Fr3dTextParserTest {
             assertEquals("B", s.getHeaderInfo().get("Chain ID"));
             assertFalse(s.reportsInsertionCodes());
         }
-        assertTrue(parseText("").getPairs().isEmpty());
-        assertTrue(parseText(" \r\n\t\n").getPairs().isEmpty());
+        for (String blank : List.of("", " \r\n\t\n")) {
+            ParseException e = assertThrows(ParseException.class, () -> parseText(blank));
+            assertTrue(e.getMessage().startsWith("line 1:0 "), e.getMessage());
+            assertEquals(0, e.getErrorOffset());
+        }
     }
 }

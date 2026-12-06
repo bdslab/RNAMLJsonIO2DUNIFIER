@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Francesco Palozzi
+ * Copyright 2026 Francesco Palozzi, Leonardo Castignani
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,6 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
-import org.antlr.v4.runtime.tree.ParseTreeWalker;
 
 /**
  * Parser implementation for x3dna JSON output files.
@@ -37,7 +36,14 @@ import org.antlr.v4.runtime.tree.ParseTreeWalker;
  * (specifically adapted for x3dna output). It reads an input stream, walks the parse tree
  * with a {@link JSONX3dnaListener}, and builds an {@link ExtendedRNASecondaryStructure} object.
  *
+ * <p>The input is read as UTF-8, and an initial byte order mark is ignored. An input that is empty or has only blank
+ * characters is rejected, and so is an input with a lexical or syntax error: the parsing fails with a {@link ParseException}
+ * whose message is {@code line L:C <description>} and whose error offset is the column {@code C}, and no partial result is
+ * built. A line that does not belong to the format, or a character that the grammar does not allow, no longer gives an
+ * empty or reduced structure without a report, as it did when ANTLR recovered by itself.
+ *
  * @author Francesco Palozzi
+ * @author Leonardo Castignani
  * @see RnaStructureParser
  * @see JSONX3dnaListener
  */
@@ -49,24 +55,27 @@ public class X3dnaParser implements RnaStructureParser {
      * @param inputStream the input stream containing the x3dna JSON content
      * @return an {@link ExtendedRNASecondaryStructure} representing the parsed data
      * @throws IOException    if an I/O error occurs while reading the stream
-     * @throws ParseException if the input does not conform to the expected JSON structure
+     * @throws ParseException if the input is empty or has only blank characters, or has a lexical or syntax error;
+     *                        the message is {@code line L:C <description>} and the error offset is the column {@code C}
      */
     @Override
     public ExtendedRNASecondaryStructure parse(InputStream inputStream) throws IOException, ParseException {
         // Create ANTLR stream
-        CharStream charStream = CharStreams.fromStream(inputStream);
+        CharStream charStream = CharStreams.fromString(ParserSupport.readText(inputStream));
 
         // Lexer and parser from ANTLR
         JSONLexer lexer = new JSONLexer(charStream);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
         JSONParser parser = new JSONParser(tokens);
+        ParserSupport.FirstSyntaxError errors = ParserSupport.listen(lexer, parser);
 
         // Parsing
         ParseTree tree = parser.json();
+        errors.throwIfAny();
 
         // Listener builds the structure
         JSONX3dnaListener listener = new JSONX3dnaListener();
-        ParseTreeWalker.DEFAULT.walk(listener, tree);
+        ParserSupport.walk(listener, tree);
 
         // Return secondary structure
         return listener.getStructure();

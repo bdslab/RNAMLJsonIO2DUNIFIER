@@ -22,9 +22,13 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import java.text.ParseException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
+import org.antlr.v4.runtime.tree.TerminalNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -144,8 +148,8 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         // bpnet lines start with TWO integers: the progressive serial number of the residue in the
         // file (INT(0), the dense index that drives the 0-based positions) and the residue number
         // as in the PDB, i.e. the author sequence number (INT(1), used as authSeqId).
-        currentPosition = Integer.parseInt(ctx.INT().getFirst().getText());
-        int currentAuthSeqId = Integer.parseInt(ctx.INT(1).getText());
+        currentPosition = integer(ctx.INT().getFirst());
+        int currentAuthSeqId = integer(ctx.INT(1));
         String currentNucleotideRaw = ctx.TEXT().getFirst().getText();
         currentNucleotide = currentNucleotideRaw.length() > 1 ? "N" : currentNucleotideRaw;
 
@@ -181,8 +185,8 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         BondType type = getType(bond);
         // Same two-integer layout as the header: serial number (INT(0), drives pos2) and
         // PDB residue number (INT(1), the partner's authSeqId).
-        int partnerPosition = Integer.parseInt(ctx.INT().getFirst().getText());
-        int partnerAuthSeqId = Integer.parseInt(ctx.INT(1).getText());
+        int partnerPosition = integer(ctx.INT().getFirst());
+        int partnerAuthSeqId = integer(ctx.INT(1));
         if (type == null) {
             logger.warn("Bond type is null for pair {}‑{} (bond={})", currentPosition, partnerPosition, bond);
         }
@@ -217,6 +221,26 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
             .setResidue2(partnerResidue)
             .build();
         pairs.putIfAbsent(pairKey(pair), pair);
+    }
+
+    /**
+     * The value of an integer token of the file. A number out of the range of {@code int} rejects the file: the walk
+     * ends with a {@link ParseCancellationException} whose cause is a {@link ParseException}, with the message
+     * {@code line L:C <description>}.
+     */
+    private static int integer(TerminalNode node) {
+        try {
+            return Integer.parseInt(node.getText());
+        } catch (NumberFormatException e) {
+            Token token = node.getSymbol();
+            int column = token.getCharPositionInLine();
+            throw new ParseCancellationException(
+                new ParseException(
+                    "line " + token.getLine() + ":" + column + " the number '" + token.getText() + "' is out of the range of int",
+                    column
+                )
+            );
+        }
     }
 
     /**
