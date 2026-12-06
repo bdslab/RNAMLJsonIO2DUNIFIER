@@ -10,7 +10,7 @@ The auto-detection heuristic did not recognise any known signature in the first 
  
 When a parser cannot find an explicit nucleotide label for a position, it inserts `'N'` as a placeholder. This is expected for positions that appear in interaction lines but not in the sequence header. A `WARN` log entry is emitted for each such case.
  
-When you align to a reference, the sequence is the one of the reference. A modified nucleotide keeps `N` unless the reference is an mmCIF file whose `_pdbx_struct_mod_residue` category gives a parent that is exactly A, C, G or U; with a PDB reference every modified nucleotide is `N`.
+When you align to a reference, the sequence is the one of the reference. A modified nucleotide keeps `N` unless the reference is an mmCIF file that gives its letter: the canonical sequence of the entity (for a chain with the full sequence) or the parent of `_pdbx_struct_mod_residue`, in both cases exactly A, C, G or U; with a PDB reference every modified nucleotide is `N`.
  
 ---
  
@@ -42,16 +42,22 @@ Check that `authChainId` is the author chain identifier (`auth_asym_id`) of a ch
  
 ## Pairs are missing when I use a reference
  
-A pair is discarded, with a `WARN` log, when one of its residues belongs to a different chain, is not in the reference or has no coordinates. Make sure that the tool output and the reference describe the same chain of the same structure.
+A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: its chain is not the chain of the reference, it is not in the reference, has no coordinates, has an ambiguous number or (RNAview, bpnet) is at a position or has a number that is not the one of the reference. Make sure that the tool output and the reference describe the same chain of the same structure. With or without a reference, the parser also discards, with a `WARN`, a pair with a missing position or bond type, or with a position out of range.
  
 ---
  
 ## Wrong pairs or missing interactions
  
-- Make sure you passed the correct `ToolType`. Mismatched tool types can cause a grammar mismatch and silently produce incomplete structures or throw `ParseException`.
+- Make sure you passed the correct `ToolType`. A mismatched tool type usually throws a `ParseException` with the line and the column of the first error; no partial structure is returned.
 - Check `WARN`-level log output: skipped pairs are always reported with a reason. See [[Logging]] for how to enable `WARN` output.
 ---
  
+## Pairs on the wrong residues with a Barnaba file of a compacted structure
+
+The output of Barnaba for a PDB file that was compacted before running it has the indexes of the compacted file, not the author numbers. Without the `# residue-map` lines the index is read as the author number, and the pairs of a reference with insertion codes can end up on other residues, with `WARN` messages that say that the tool and the reference letters differ at a position. Keep the `# residue-map` lines; see [[Known Limitations]].
+
+---
+
 ## Numbers don't match expected output
  
 Positions in the `Pair` model are **zero-based**. The BPSEQ output is **1-based** (the exporter adds 1 when printing). If you read positions from `Pair.getPos1()` / `getPos2()` directly, add 1 to compare with BPSEQ output.

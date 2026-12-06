@@ -49,7 +49,7 @@ show.accept("<analysis", 10);
         <numbering-table length="76">1 2 3 4 5 6 7 8 9 10
 11 12 13 14 15 16 17 18 19 20
 ...
-      <seq-data>NGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAN</seq-data>
+      <seq-data>GGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAA</seq-data>
 ...
           <base-pair>
             <base-id-5p>
@@ -124,7 +124,7 @@ The numbering table is always `1 2 ... N`, where N is the number of positions: w
  
 ## Numbering and unmodelled residues
  
-- The **author number is not exported** to RNAML: the numbering table contains the positions, never the author numbers. The author numbers are available in the JSON document.
+- The **author number and the insertion code are not exported** to RNAML: the numbering table contains the positions, never the author numbers. The author numbers and the insertion codes are available in the JSON document.
 - A residue without coordinates keeps its position in the numbering table and its letter in `seq-data`. **There is no marker for it** in RNAML.
 - Without the sequence of the tool, the letter of each position is the one of `residueName` if it is `A`, `C`, `G` or `U`, otherwise `N` (also for a position that no interaction uses). With a reference the sequence is the one of the reference.
  

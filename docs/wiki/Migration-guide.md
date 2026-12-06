@@ -65,7 +65,7 @@ extended BPSEQ:  48 lines (header + one row per position)
 | Canonical BPSEQ, a position in several pairs | The first pair found for the position | One partner per position: the pairs are stably sorted by their first position and a pair is kept only if neither position is already used; the discarded pair is reported with a `WARN` |
 | Canonical pair | Only `cWW` | Only `cWW` (unchanged: `tWW` has never been canonical, even if some pages of the old wiki said so) |
 | Extended BPSEQ | Header `id nt cWW ... tSS`, space-aligned columns | Unchanged |
-| Sequence and letters | Sequence of the tool, `N` where it is unknown | The same without a reference. With a reference, the sequence of the reference chain; a modified nucleotide has the letter of its parent when the mmCIF file says it, otherwise `N` |
+| Sequence and letters | Sequence of the tool, `N` where it is unknown | The same without a reference. With a reference, the sequence of the reference chain; a modified nucleotide has the letter of the canonical sequence of the entity at its position or of its parent in `_pdbx_struct_mod_residue` when the mmCIF file says it, otherwise `N` (a PDB reference always gives `N`) |
 | x3dna-DSSR identifiers | Only a name made of letters followed by the number (`G2`, `GTP1`) | Also names that start or contain digits (`2MG966`, `G7M527`) and the slash form (`A23/76`) |
 | bpnet insertion code | - | The column of bpnet (always `?`) is not stored: the insertion code of the residue is `null` |
 | Author number | - | FR3D, Barnaba and the other tools keep the number that the tool reports (`ResidueId.getAuthSeqId()`); see [[Numbering and Identifiers]] |

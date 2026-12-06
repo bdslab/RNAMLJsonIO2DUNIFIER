@@ -26,7 +26,7 @@ Every field is optional: a getter returns `null` when the information is not ava
 | `getModelId()` | The model number: `1` without a reference; the `modelNumber` of the reference with one |
 | `getAuthAsymId()` | The author chain |
 | `getAuthSeqId()` | The author number; `null` for a residue of the reference without coordinates |
-| `getInsertionCode()` | The insertion code |
+| `getInsertionCode()` | The insertion code; `null` when the residue has none or the tool does not report it |
 | `getResidueName()` | The residue name |
 | `getLabelAsymId()` | The label chain, from an mmCIF reference |
 | `getLabelSeqId()` | The position in the full sequence, from an mmCIF reference with the full sequence |
@@ -151,7 +151,7 @@ JSON:   962 lines
 RNAML:  538 lines
 BPSEQE: 77 lines (header + 76 positions)
 id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
-1  N  0   0   0   0   0   0   0   0   0   0   0   0
+1  G  0   0   0   0   0   0   0   0   0   0   0   0
 2  G  54  0   0   0   0   0   0   0   0   0   0   0
 ```
  

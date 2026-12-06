@@ -16,13 +16,15 @@
  
 **Canonical pair** — In RNA2DUnifier, a pair of the `cWW` family. It is the only kind of pair in the canonical BPSEQ.
  
+**Canonical sequence** — The sequence of a polymer entity written with the letter of the parent for every modified residue: `_entity_poly.pdbx_seq_one_letter_code_can` in an mmCIF file. With a reference that has the full sequence, it gives the letter of a modified nucleotide. See [[Reference Sequence]].
+
 **cis / trans** — The orientation of the glycosidic bonds of a base pair, the first letter of the name of the family (`cWW`, `tWH`).
  
 **Enriched model** — `EnrichedRNASecondaryStructure`: the structure with its interactions, the identity of the residues and the provenance, written by the JSON and RNAML exporters. See [[Enriched Model]].
  
 **`_entity_poly_seq`** (SEQRES) — The mmCIF category (the `SEQRES` records in a PDB file) that lists the full sequence of each polymer, including the residues without coordinates. Its `num` is the position used by the reference. See [[Reference Sequence]].
  
-**Insertion code** — A letter (`pdbx_PDB_ins_code`) that distinguishes residues with the same author number. No tool supported by the library reports one.
+**Insertion code** — A letter (`pdbx_PDB_ins_code`) that distinguishes residues with the same author number. x3dna-DSSR, mc-annotate, FR3D (text format) and Barnaba (with a residue map) report it; the other tools and formats do not. See [[Reference Sequence]].
  
 **`label_asym_id`** (label chain) — The chain identifier given by the PDB, unique in an mmCIF file; `structure.labelAsymId` in the JSON. It can differ from the author chain.
  
@@ -32,9 +34,9 @@
  
 **Modelled / unmodelled residue** — A residue is modelled when the structure file has its coordinates. An unmodelled residue is in the sequence but has no atoms, so no tool can annotate it. In the JSON, an unmodelled residue has `authSeqId` `null`.
  
-**Modified nucleotide** — A nucleotide other than `A`, `C`, `G`, `U` (`PSU`, `5MC`, `GTP`...). Its letter is the one of its parent when the mmCIF file gives it, otherwise `N`.
+**Modified nucleotide** — A nucleotide other than `A`, `C`, `G`, `U` (`PSU`, `5MC`, `GTP`...). Its letter, with an mmCIF reference that has the full sequence, is the one that the canonical sequence has at its position, or the one of its parent when the file gives it; otherwise `N`.
  
-**Parent nucleotide** — The standard nucleotide (`A`, `C`, `G` or `U`) from which a modified nucleotide derives; the column `parent_comp_id` of `_pdbx_struct_mod_residue`.
+**Parent nucleotide** — The standard nucleotide (`A`, `C`, `G` or `U`) from which a modified nucleotide derives; the column `parent_comp_id` of `_pdbx_struct_mod_residue`. It gives the letter of a modified nucleotide when the canonical sequence does not.
  
 **Position** — The 1-based index of a residue in the output of the library. With a reference it is the position in the full sequence of the chain. See [[Numbering and Identifiers]].
  

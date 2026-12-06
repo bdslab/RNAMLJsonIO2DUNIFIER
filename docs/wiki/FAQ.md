@@ -16,11 +16,11 @@ Only for the methods `process` and `parse` that take a PDB ID: they download the
  
 ## Why is there an `N` in the sequence?
  
-The tool gave no letter for the position, or the residue is a modified nucleotide whose parent is not known: only an mmCIF reference with `_pdbx_struct_mod_residue` gives the letter of the parent. See [[Reference Sequence]] and [[Troubleshooting]].
+The tool gave no letter for the position, or the residue is a modified nucleotide whose letter is not known: with an mmCIF reference that has the full sequence, the canonical sequence of the entity or `_pdbx_struct_mod_residue` gives it; a chain without the full sequence uses only `_pdbx_struct_mod_residue`, and a PDB reference gives no letter. See [[Reference Sequence]] and [[Troubleshooting]].
  
 ## Why does a pair disappear?
  
-With a reference, a pair is discarded when one of its residues is in another chain, is not in the reference, or has no coordinates; every discard is reported with a `WARN`. In the canonical BPSEQ, only one cWW pair is kept for each position. See [[Reference Sequence]] and [[Output Formats]].
+With a reference, a pair is discarded when one of its residues cannot be found in the reference (it is in another chain, it is not in the reference or has no coordinates, its number is ambiguous, or its position or number is not the one of the reference); every discard is reported with a `WARN`. With or without a reference, the parser also discards a pair, with a `WARN`, when a position or the bond type is missing or out of range. In the canonical BPSEQ, only one cWW pair is kept for each position. See [[Reference Sequence]] and [[Output Formats]].
  
 ## Which output format should I use?
  
