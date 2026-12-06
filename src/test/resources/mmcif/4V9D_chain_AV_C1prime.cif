@@ -1,0 +1,359 @@
+data_4V9D
+# 
+_entry.id   4V9D 
+# 
+_cell.entry_id           4V9D 
+_cell.length_a           211.670 
+_cell.length_b           438.070 
+_cell.length_c           613.420 
+_cell.angle_alpha        90.00 
+_cell.angle_beta         90.00 
+_cell.angle_gamma        90.00 
+_cell.Z_PDB              8 
+_cell.pdbx_unique_axis   ? 
+_cell.length_a_esd       ? 
+_cell.length_b_esd       ? 
+_cell.length_c_esd       ? 
+_cell.angle_alpha_esd    ? 
+_cell.angle_beta_esd     ? 
+_cell.angle_gamma_esd    ? 
+# 
+_symmetry.entry_id                         4V9D 
+_symmetry.space_group_name_H-M             'P 21 21 21' 
+_symmetry.pdbx_full_space_group_name_H-M   ? 
+_symmetry.cell_setting                     ? 
+_symmetry.Int_Tables_number                19 
+_symmetry.space_group_name_Hall            ? 
+# 
+loop_
+_entity.id 
+_entity.type 
+_entity.src_method 
+_entity.pdbx_description 
+_entity.formula_weight 
+_entity.pdbx_number_of_molecules 
+_entity.pdbx_ec 
+_entity.pdbx_mutation 
+_entity.pdbx_fragment 
+_entity.details 
+22 polymer     man 'phenylalanine specific transfer RNA' 24485.539  2    ? ? ? ? 
+# 
+loop_
+_entity_poly.entity_id 
+_entity_poly.type 
+_entity_poly.nstd_linkage 
+_entity_poly.nstd_monomer 
+_entity_poly.pdbx_seq_one_letter_code 
+_entity_poly.pdbx_seq_one_letter_code_can 
+_entity_poly.pdbx_strand_id 
+_entity_poly.pdbx_target_identifier 
+22 polyribonucleotide no no GCCCGGAUAGCUCAGUCGGUAGAGCAGGGGAUUGAAAAUCCCCGUGUCCUUGGUUCGAUUCCGAGUCCGGGCACCA 
+GCCCGGAUAGCUCAGUCGGUAGAGCAGGGGAUUGAAAAUCCCCGUGUCCUUGGUUCGAUUCCGAGUCCGGGCACCA AV,BV ? 
+# 
+loop_
+_entity_poly_seq.entity_id 
+_entity_poly_seq.num 
+_entity_poly_seq.mon_id 
+_entity_poly_seq.hetero 
+22 1    G   n 
+22 2    C   n 
+22 3    C   n 
+22 4    C   n 
+22 5    G   n 
+22 6    G   n 
+22 7    A   n 
+22 8    U   n 
+22 9    A   n 
+22 10   G   n 
+22 11   C   n 
+22 12   U   n 
+22 13   C   n 
+22 14   A   n 
+22 15   G   n 
+22 16   U   n 
+22 17   C   n 
+22 18   G   n 
+22 19   G   n 
+22 20   U   n 
+22 21   A   n 
+22 22   G   n 
+22 23   A   n 
+22 24   G   n 
+22 25   C   n 
+22 26   A   n 
+22 27   G   n 
+22 28   G   n 
+22 29   G   n 
+22 30   G   n 
+22 31   A   n 
+22 32   U   n 
+22 33   U   n 
+22 34   G   n 
+22 35   A   n 
+22 36   A   n 
+22 37   A   n 
+22 38   A   n 
+22 39   U   n 
+22 40   C   n 
+22 41   C   n 
+22 42   C   n 
+22 43   C   n 
+22 44   G   n 
+22 45   U   n 
+22 46   G   n 
+22 47   U   n 
+22 48   C   n 
+22 49   C   n 
+22 50   U   n 
+22 51   U   n 
+22 52   G   n 
+22 53   G   n 
+22 54   U   n 
+22 55   U   n 
+22 56   C   n 
+22 57   G   n 
+22 58   A   n 
+22 59   U   n 
+22 60   U   n 
+22 61   C   n 
+22 62   C   n 
+22 63   G   n 
+22 64   A   n 
+22 65   G   n 
+22 66   U   n 
+22 67   C   n 
+22 68   C   n 
+22 69   G   n 
+22 70   G   n 
+22 71   G   n 
+22 72   C   n 
+22 73   A   n 
+22 74   C   n 
+22 75   C   n 
+22 76   A   n 
+# 
+loop_
+_chem_comp.id 
+_chem_comp.type 
+_chem_comp.mon_nstd_flag 
+_chem_comp.name 
+_chem_comp.pdbx_synonyms 
+_chem_comp.formula 
+_chem_comp.formula_weight 
+A   'RNA linking'       y "ADENOSINE-5'-MONOPHOSPHATE" ? 'C10 H14 N5 O7 P' 347.221 
+C   'RNA linking'       y "CYTIDINE-5'-MONOPHOSPHATE"  ? 'C9 H14 N3 O8 P'  323.197 
+G   'RNA linking'       y "GUANOSINE-5'-MONOPHOSPHATE" ? 'C10 H14 N5 O8 P' 363.221 
+U   'RNA linking'       y "URIDINE-5'-MONOPHOSPHATE"   ? 'C9 H13 N2 O9 P'  324.181 
+# 
+_exptl.crystals_number   5 
+_exptl.entry_id          4V9D 
+_exptl.method            'X-RAY DIFFRACTION' 
+# 
+_struct.entry_id                  4V9D 
+_struct.title                     'Structures of the bacterial ribosome in classical and hybrid states of tRNA binding' 
+_struct.pdbx_model_details        ? 
+_struct.pdbx_CASP_flag            ? 
+_struct.pdbx_model_type_details   ? 
+# 
+_struct_keywords.entry_id        4V9D 
+_struct_keywords.text            
+'Protein biosynthesis, RNA, tRNA, transfer RNA, 30S, 70S, 16S, ribosomal subunit, ribosome recycling factor, RRF, RIBOSOME' 
+_struct_keywords.pdbx_keywords   RIBOSOME 
+# 
+loop_
+_struct_asym.id 
+_struct_asym.pdbx_blank_PDB_chainid_flag 
+_struct_asym.pdbx_modified 
+_struct_asym.entity_id 
+_struct_asym.details 
+V  N N 22 ? 
+# 
+loop_
+_atom_site.group_PDB 
+_atom_site.id 
+_atom_site.type_symbol 
+_atom_site.label_atom_id 
+_atom_site.label_alt_id 
+_atom_site.label_comp_id 
+_atom_site.label_asym_id 
+_atom_site.label_entity_id 
+_atom_site.label_seq_id 
+_atom_site.pdbx_PDB_ins_code 
+_atom_site.Cartn_x 
+_atom_site.Cartn_y 
+_atom_site.Cartn_z 
+_atom_site.occupancy 
+_atom_site.B_iso_or_equiv 
+_atom_site.pdbx_formal_charge 
+_atom_site.auth_seq_id 
+_atom_site.auth_comp_id 
+_atom_site.auth_asym_id 
+_atom_site.auth_atom_id 
+_atom_site.pdbx_PDB_model_num 
+ATOM   51562  C  "C1'" . G   V  22 1    ? -102.947 -26.479  48.063   1.00 37.24  ? 1    G   AV "C1'" 1 
+ATOM   51585  C  "C1'" . C   V  22 2    ? -101.848 -21.063  49.642   1.00 27.92  ? 2    C   AV "C1'" 1 
+ATOM   51605  C  "C1'" . C   V  22 3    ? -101.176 -16.004  48.414   1.00 25.54  ? 3    C   AV "C1'" 1 
+ATOM   51625  C  "C1'" . C   V  22 4    ? -102.140 -11.564  45.207   1.00 24.02  ? 4    C   AV "C1'" 1 
+ATOM   51645  C  "C1'" . G   V  22 5    ? -104.263 -10.005  40.587   1.00 38.61  ? 5    G   AV "C1'" 1 
+ATOM   51668  C  "C1'" . G   V  22 6    ? -107.426 -9.894   36.071   1.00 44.67  ? 6    G   AV "C1'" 1 
+ATOM   51691  C  "C1'" . A   V  22 7    ? -113.408 -10.961  33.839   1.00 47.60  ? 7    A   AV "C1'" 1 
+ATOM   51713  C  "C1'" . U   V  22 8    ? -116.610 -4.095   31.368   1.00 56.87  ? 8    U   AV "C1'" 1 
+ATOM   51733  C  "C1'" . A   V  22 9    ? -119.779 -3.224   24.112   1.00 73.91  ? 9    A   AV "C1'" 1 
+ATOM   51755  C  "C1'" . G   V  22 10   ? -118.024 -7.657   18.767   1.00 88.39  ? 10   G   AV "C1'" 1 
+ATOM   51778  C  "C1'" . C   V  22 11   ? -112.371 -7.042   19.235   1.00 90.88  ? 11   C   AV "C1'" 1 
+ATOM   51798  C  "C1'" . U   V  22 12   ? -108.062 -3.776   22.735   1.00 70.28  ? 12   U   AV "C1'" 1 
+ATOM   51818  C  "C1'" . C   V  22 13   ? -108.630 -1.074   27.234   1.00 61.44  ? 13   C   AV "C1'" 1 
+ATOM   51838  C  "C1'" . A   V  22 14   ? -110.015 3.223    31.037   1.00 72.18  ? 14   A   AV "C1'" 1 
+ATOM   51860  C  "C1'" . G   V  22 15   ? -113.687 3.255    35.264   1.00 64.09  ? 15   G   AV "C1'" 1 
+ATOM   51883  C  "C1'" . U   V  22 16   ? -115.986 4.181    40.724   1.00 109.30 ? 16   U   AV "C1'" 1 
+ATOM   51903  C  "C1'" . C   V  22 17   ? -115.231 4.062    49.050   1.00 126.55 ? 17   C   AV "C1'" 1 
+ATOM   51923  C  "C1'" . G   V  22 18   ? -120.295 2.078    47.466   1.00 147.25 ? 18   G   AV "C1'" 1 
+ATOM   51946  C  "C1'" . G   V  22 19   ? -125.004 5.185    42.192   1.00 151.87 ? 19   G   AV "C1'" 1 
+ATOM   51969  C  "C1'" . U   V  22 20   ? -127.773 7.640    34.497   1.00 127.33 ? 20   U   AV "C1'" 1 
+ATOM   51989  C  "C1'" . A   V  22 21   ? -120.857 2.211    32.253   1.00 97.53  ? 21   A   AV "C1'" 1 
+ATOM   52011  C  "C1'" . G   V  22 22   ? -116.824 5.391    29.135   1.00 90.73  ? 22   G   AV "C1'" 1 
+ATOM   52034  C  "C1'" . A   V  22 23   ? -112.958 5.568    25.079   1.00 88.39  ? 23   A   AV "C1'" 1 
+ATOM   52056  C  "C1'" . G   V  22 24   ? -110.526 3.523    20.449   1.00 86.60  ? 24   G   AV "C1'" 1 
+ATOM   52079  C  "C1'" . C   V  22 25   ? -111.286 -0.014   16.319   1.00 61.86  ? 25   C   AV "C1'" 1 
+ATOM   52099  C  "C1'" . A   V  22 26   ? -114.858 -0.184   12.360   1.00 70.55  ? 26   A   AV "C1'" 1 
+ATOM   52121  C  "C1'" . G   V  22 27   ? -119.143 1.343    9.356    1.00 78.79  ? 27   G   AV "C1'" 1 
+ATOM   52144  C  "C1'" . G   V  22 28   ? -122.787 4.894    8.146    1.00 58.57  ? 28   G   AV "C1'" 1 
+ATOM   52167  C  "C1'" . G   V  22 29   ? -124.022 9.749    8.181    1.00 36.41  ? 29   G   AV "C1'" 1 
+ATOM   52190  C  "C1'" . G   V  22 30   ? -123.007 14.919   8.721    1.00 12.12  ? 30   G   AV "C1'" 1 
+ATOM   52213  C  "C1'" . A   V  22 31   ? -119.297 19.151   9.008    1.00 19.68  ? 31   A   AV "C1'" 1 
+ATOM   52235  C  "C1'" . U   V  22 32   ? -115.447 21.825   6.875    1.00 5.52   ? 32   U   AV "C1'" 1 
+ATOM   52255  C  "C1'" . U   V  22 33   ? -113.381 22.398   1.039    1.00 20.60  ? 33   U   AV "C1'" 1 
+ATOM   52275  C  "C1'" . G   V  22 34   ? -114.241 25.529   -5.356   1.00 15.29  ? 34   G   AV "C1'" 1 
+ATOM   52298  C  "C1'" . A   V  22 35   ? -112.986 20.165   -5.134   1.00 11.71  ? 35   A   AV "C1'" 1 
+ATOM   52320  C  "C1'" . A   V  22 36   ? -110.244 15.352   -3.579   1.00 16.38  ? 36   A   AV "C1'" 1 
+ATOM   52342  C  "C1'" . A   V  22 37   ? -107.325 14.251   0.771    1.00 19.48  ? 37   A   AV "C1'" 1 
+ATOM   52364  C  "C1'" . A   V  22 38   ? -106.410 15.332   5.663    1.00 14.12  ? 38   A   AV "C1'" 1 
+ATOM   52386  C  "C1'" . U   V  22 39   ? -109.151 16.915   10.051   1.00 13.88  ? 39   U   AV "C1'" 1 
+ATOM   52406  C  "C1'" . C   V  22 40   ? -113.896 17.688   13.252   1.00 19.49  ? 40   C   AV "C1'" 1 
+ATOM   52426  C  "C1'" . C   V  22 41   ? -119.158 16.045   14.993   1.00 20.06  ? 41   C   AV "C1'" 1 
+ATOM   52446  C  "C1'" . C   V  22 42   ? -123.175 12.381   15.485   1.00 33.17  ? 42   C   AV "C1'" 1 
+ATOM   52466  C  "C1'" . C   V  22 43   ? -124.820 6.855    15.288   1.00 51.49  ? 43   C   AV "C1'" 1 
+ATOM   52486  C  "C1'" . G   V  22 44   ? -123.763 1.410    20.768   1.00 91.14  ? 44   G   AV "C1'" 1 
+ATOM   52509  C  "C1'" . U   V  22 45   ? -125.609 -3.456   20.293   1.00 84.59  ? 45   U   AV "C1'" 1 
+ATOM   52529  C  "C1'" . G   V  22 46   ? -124.273 -4.354   28.069   1.00 85.66  ? 46   G   AV "C1'" 1 
+ATOM   52552  C  "C1'" . U   V  22 47   ? -127.714 -9.305   32.754   1.00 109.22 ? 47   U   AV "C1'" 1 
+ATOM   52572  C  "C1'" . C   V  22 48   ? -119.959 -4.441   33.664   1.00 68.48  ? 48   C   AV "C1'" 1 
+ATOM   52592  C  "C1'" . C   V  22 49   ? -117.678 -13.310  34.232   1.00 81.18  ? 49   C   AV "C1'" 1 
+ATOM   52612  C  "C1'" . U   V  22 50   ? -121.467 -16.575  38.168   1.00 83.24  ? 50   U   AV "C1'" 1 
+ATOM   52632  C  "C1'" . U   V  22 51   ? -124.304 -16.921  43.498   1.00 97.19  ? 51   U   AV "C1'" 1 
+ATOM   52652  C  "C1'" . G   V  22 52   ? -125.407 -14.832  48.074   1.00 118.13 ? 52   G   AV "C1'" 1 
+ATOM   52675  C  "C1'" . G   V  22 53   ? -124.791 -9.919   52.216   1.00 118.90 ? 53   G   AV "C1'" 1 
+ATOM   52698  C  "C1'" . U   V  22 54   ? -124.977 -3.882   53.106   1.00 132.29 ? 54   U   AV "C1'" 1 
+ATOM   52718  C  "C1'" . U   V  22 55   ? -127.805 -0.172   50.818   1.00 125.05 ? 55   U   AV "C1'" 1 
+ATOM   52738  C  "C1'" . C   V  22 56   ? -133.498 3.172    48.607   1.00 154.47 ? 56   C   AV "C1'" 1 
+ATOM   52758  C  "C1'" . G   V  22 57   ? -129.636 1.489    45.240   1.00 122.33 ? 57   G   AV "C1'" 1 
+ATOM   52781  C  "C1'" . A   V  22 58   ? -123.862 -2.788   43.749   1.00 114.77 ? 58   A   AV "C1'" 1 
+ATOM   52803  C  "C1'" . U   V  22 59   ? -119.506 -2.880   37.552   1.00 113.23 ? 59   U   AV "C1'" 1 
+ATOM   52823  C  "C1'" . U   V  22 60   ? -118.094 -0.946   41.945   1.00 106.94 ? 60   U   AV "C1'" 1 
+ATOM   52843  C  "C1'" . C   V  22 61   ? -118.496 -2.752   48.685   1.00 128.51 ? 61   C   AV "C1'" 1 
+ATOM   52863  C  "C1'" . C   V  22 62   ? -118.576 -7.440   51.790   1.00 99.73  ? 62   C   AV "C1'" 1 
+ATOM   52883  C  "C1'" . G   V  22 63   ? -118.676 -12.605  51.539   1.00 112.75 ? 63   G   AV "C1'" 1 
+ATOM   52906  C  "C1'" . A   V  22 64   ? -118.400 -17.535  49.284   1.00 97.25  ? 64   A   AV "C1'" 1 
+ATOM   52928  C  "C1'" . G   V  22 65   ? -118.044 -19.775  43.541   1.00 104.89 ? 65   G   AV "C1'" 1 
+ATOM   52951  C  "C1'" . U   V  22 66   ? -115.923 -20.653  38.821   1.00 97.85  ? 66   U   AV "C1'" 1 
+ATOM   52971  C  "C1'" . C   V  22 67   ? -112.136 -19.301  34.305   1.00 76.35  ? 67   C   AV "C1'" 1 
+ATOM   52991  C  "C1'" . C   V  22 68   ? -107.420 -16.967  33.637   1.00 45.38  ? 68   C   AV "C1'" 1 
+ATOM   53011  C  "C1'" . G   V  22 69   ? -102.323 -14.541  35.014   1.00 28.06  ? 69   G   AV "C1'" 1 
+ATOM   53034  C  "C1'" . G   V  22 70   ? -97.901  -14.171  38.733   1.00 10.58  ? 70   G   AV "C1'" 1 
+ATOM   53057  C  "C1'" . G   V  22 71   ? -95.475  -16.476  42.831   1.00 16.61  ? 71   G   AV "C1'" 1 
+ATOM   53080  C  "C1'" . C   V  22 72   ? -95.098  -20.506  45.834   1.00 0.01   ? 72   C   AV "C1'" 1 
+ATOM   53100  C  "C1'" . A   V  22 73   ? -96.367  -25.269  47.528   1.00 6.94   ? 73   A   AV "C1'" 1 
+ATOM   53122  C  "C1'" . C   V  22 74   ? -97.487  -30.519  46.163   1.00 22.05  ? 74   C   AV "C1'" 1 
+ATOM   53142  C  "C1'" . C   V  22 75   ? -94.226  -38.807  47.959   1.00 1.21   ? 75   C   AV "C1'" 1 
+ATOM   53162  C  "C1'" . A   V  22 76   ? -102.372 -41.779  47.498   1.00 18.83  ? 76   A   AV "C1'" 1 
+# 
+loop_
+_pdbx_poly_seq_scheme.asym_id 
+_pdbx_poly_seq_scheme.entity_id 
+_pdbx_poly_seq_scheme.seq_id 
+_pdbx_poly_seq_scheme.mon_id 
+_pdbx_poly_seq_scheme.ndb_seq_num 
+_pdbx_poly_seq_scheme.pdb_seq_num 
+_pdbx_poly_seq_scheme.auth_seq_num 
+_pdbx_poly_seq_scheme.pdb_mon_id 
+_pdbx_poly_seq_scheme.auth_mon_id 
+_pdbx_poly_seq_scheme.pdb_strand_id 
+_pdbx_poly_seq_scheme.pdb_ins_code 
+_pdbx_poly_seq_scheme.hetero 
+V  22 1    G   1    1    1    G   G   AV . n 
+V  22 2    C   2    2    2    C   C   AV . n 
+V  22 3    C   3    3    3    C   C   AV . n 
+V  22 4    C   4    4    4    C   C   AV . n 
+V  22 5    G   5    5    5    G   G   AV . n 
+V  22 6    G   6    6    6    G   G   AV . n 
+V  22 7    A   7    7    7    A   A   AV . n 
+V  22 8    U   8    8    8    U   U   AV . n 
+V  22 9    A   9    9    9    A   A   AV . n 
+V  22 10   G   10   10   10   G   G   AV . n 
+V  22 11   C   11   11   11   C   C   AV . n 
+V  22 12   U   12   12   12   U   U   AV . n 
+V  22 13   C   13   13   13   C   C   AV . n 
+V  22 14   A   14   14   14   A   A   AV . n 
+V  22 15   G   15   15   15   G   G   AV . n 
+V  22 16   U   16   16   16   U   U   AV . n 
+V  22 17   C   17   17   17   C   C   AV . n 
+V  22 18   G   18   18   18   G   G   AV . n 
+V  22 19   G   19   19   19   G   G   AV . n 
+V  22 20   U   20   20   20   U   U   AV . n 
+V  22 21   A   21   21   21   A   A   AV . n 
+V  22 22   G   22   22   22   G   G   AV . n 
+V  22 23   A   23   23   23   A   A   AV . n 
+V  22 24   G   24   24   24   G   G   AV . n 
+V  22 25   C   25   25   25   C   C   AV . n 
+V  22 26   A   26   26   26   A   A   AV . n 
+V  22 27   G   27   27   27   G   G   AV . n 
+V  22 28   G   28   28   28   G   G   AV . n 
+V  22 29   G   29   29   29   G   G   AV . n 
+V  22 30   G   30   30   30   G   G   AV . n 
+V  22 31   A   31   31   31   A   A   AV . n 
+V  22 32   U   32   32   32   U   U   AV . n 
+V  22 33   U   33   33   33   U   U   AV . n 
+V  22 34   G   34   34   34   G   G   AV . n 
+V  22 35   A   35   35   35   A   A   AV . n 
+V  22 36   A   36   36   36   A   A   AV . n 
+V  22 37   A   37   37   37   A   A   AV . n 
+V  22 38   A   38   38   38   A   A   AV . n 
+V  22 39   U   39   39   39   U   U   AV . n 
+V  22 40   C   40   40   40   C   C   AV . n 
+V  22 41   C   41   41   41   C   C   AV . n 
+V  22 42   C   42   42   42   C   C   AV . n 
+V  22 43   C   43   43   43   C   C   AV . n 
+V  22 44   G   44   44   44   G   G   AV . n 
+V  22 45   U   45   45   45   U   U   AV . n 
+V  22 46   G   46   46   46   G   G   AV . n 
+V  22 47   U   47   47   47   U   U   AV . n 
+V  22 48   C   48   48   48   C   C   AV . n 
+V  22 49   C   49   49   49   C   C   AV . n 
+V  22 50   U   50   50   50   U   U   AV . n 
+V  22 51   U   51   51   51   U   U   AV . n 
+V  22 52   G   52   52   52   G   G   AV . n 
+V  22 53   G   53   53   53   G   G   AV . n 
+V  22 54   U   54   54   54   U   U   AV . n 
+V  22 55   U   55   55   55   U   U   AV . n 
+V  22 56   C   56   56   56   C   C   AV . n 
+V  22 57   G   57   57   57   G   G   AV . n 
+V  22 58   A   58   58   58   A   A   AV . n 
+V  22 59   U   59   59   59   U   U   AV . n 
+V  22 60   U   60   60   60   U   U   AV . n 
+V  22 61   C   61   61   61   C   C   AV . n 
+V  22 62   C   62   62   62   C   C   AV . n 
+V  22 63   G   63   63   63   G   G   AV . n 
+V  22 64   A   64   64   64   A   A   AV . n 
+V  22 65   G   65   65   65   G   G   AV . n 
+V  22 66   U   66   66   66   U   U   AV . n 
+V  22 67   C   67   67   67   C   C   AV . n 
+V  22 68   C   68   68   68   C   C   AV . n 
+V  22 69   G   69   69   69   G   G   AV . n 
+V  22 70   G   70   70   70   G   G   AV . n 
+V  22 71   G   71   71   71   G   G   AV . n 
+V  22 72   C   72   72   72   C   C   AV . n 
+V  22 73   A   73   73   73   A   A   AV . n 
+V  22 74   C   74   74   74   C   C   AV . n 
+V  22 75   C   75   75   75   C   C   AV . n 
+V  22 76   A   76   76   76   A   A   AV . n 
+# 

@@ -1,0 +1,169 @@
+Residue conformations -------------------------------------------
+v1 : C C3p_endo anti
+v2 : G C3p_endo anti
+v3 : C C3p_endo anti
+v4 : G C3p_endo anti
+v5 : G C3p_endo anti
+v6 : G C3p_endo anti
+v7 : G C2p_endo anti
+v8 : 4SU
+v9 : G C2p_endo anti
+v10 : G C3p_endo anti
+v11 : A C3p_endo anti
+v12 : G C3p_endo anti
+v13 : C C3p_endo anti
+v14 : A C3p_endo anti
+v15 : G C3p_endo anti
+v16 : C C3p_endo anti
+v17 : C C3p_endo anti
+v17.A : U C3p_endo anti
+v18 : G C3p_endo anti
+v19 : G C2p_endo anti
+v20 : H2U
+v21 : A C3p_endo anti
+v22 : G C3p_endo anti
+v23 : C C3p_endo anti
+v24 : U C3p_endo anti
+v25 : C C3p_endo anti
+v26 : G C3p_endo anti
+v27 : U C3p_endo anti
+v28 : C C3p_endo anti
+v29 : G C3p_endo anti
+v30 : G C3p_endo anti
+v31 : G C3p_endo anti
+v32 : C C3p_endo anti
+v33 : U C3p_endo anti
+v34 : C C3p_endo anti
+v35 : A C3p_endo anti
+v36 : U C3p_endo anti
+v37 : A C3p_endo anti
+v38 : A C3p_endo anti
+v39 : C C3p_endo anti
+v40 : C C3p_endo anti
+v41 : C C3p_endo anti
+v42 : G C3p_endo anti
+v43 : A C3p_endo anti
+v44 : A C3p_endo anti
+v45 : G C3p_endo anti
+v46 : A C3p_endo anti
+v47 : U C3p_endo anti
+v48 : C C2p_endo anti
+v49 : G C3p_endo anti
+v50 : U C3p_endo anti
+v51 : C C3p_endo anti
+v52 : G C3p_endo anti
+v53 : G C3p_endo anti
+v54 : 5MU
+v55 : PSU
+v56 : C C3p_endo anti
+v57 : A C3p_endo anti
+v58 : A C2p_endo anti
+v59 : A C3p_endo anti
+v60 : U C2p_endo anti
+v61 : C C3p_endo anti
+v62 : C C3p_endo anti
+v63 : G C3p_endo anti
+v64 : G C3p_endo anti
+v65 : C C3p_endo anti
+v66 : C C3p_endo anti
+v67 : C C3p_endo anti
+v68 : C C3p_endo anti
+v69 : C C3p_endo anti
+v70 : G C3p_endo anti
+v71 : C C3p_endo anti
+v72 : A C3p_endo anti
+v73 : A C3p_endo anti
+v74 : C C3p_endo anti
+v75 : C C3p_endo anti
+v76 : A C2p_endo anti
+Adjacent stackings ----------------------------------------------
+v2-v3 : adjacent_5p upward 
+v3-v4 : adjacent_5p upward 
+v4-v5 : adjacent_5p upward 
+v5-v6 : adjacent_5p upward 
+v6-v7 : adjacent_5p upward 
+v10-v11 : adjacent_5p upward 
+v11-v12 : adjacent_5p upward 
+v12-v13 : adjacent_5p upward 
+v14-v15 : adjacent_5p upward 
+v22-v23 : adjacent_5p upward 
+v23-v24 : adjacent_5p upward 
+v24-v25 : adjacent_5p upward 
+v25-v26 : adjacent_5p upward 
+v26-v27 : adjacent_5p upward 
+v28-v29 : adjacent_5p upward 
+v29-v30 : adjacent_5p upward 
+v30-v31 : adjacent_5p upward 
+v31-v32 : adjacent_5p upward 
+v34-v35 : adjacent_5p upward 
+v35-v36 : adjacent_5p upward 
+v36-v37 : adjacent_5p upward 
+v37-v38 : adjacent_5p upward 
+v38-v39 : adjacent_5p upward 
+v41-v42 : adjacent_5p upward 
+v42-v43 : adjacent_5p upward 
+v43-v44 : adjacent_5p upward 
+v44-v45 : adjacent_5p upward 
+v49-v50 : adjacent_5p upward 
+v51-v52 : adjacent_5p upward 
+v52-v53 : adjacent_5p upward 
+v56-v57 : adjacent_5p upward 
+v59-v60 : adjacent_5p upward 
+v63-v64 : adjacent_5p upward 
+v64-v65 : adjacent_5p upward 
+v68-v69 : adjacent_5p upward 
+v69-v70 : adjacent_5p upward 
+v70-v71 : adjacent_5p upward 
+v71-v72 : adjacent_5p upward 
+v72-v73 : adjacent_5p upward 
+v75-v76 : adjacent_5p upward 
+Non-Adjacent stackings ------------------------------------------
+v2-v72 : outward 
+v4-v70 : outward 
+v7-v49 : upward 
+v9-v45 : inward 
+v9-v46 : outward 
+v14-v22 : outward 
+v15-v59 : upward 
+v18-v57 : inward 
+v18-v58 : outward 
+v21-v46 : inward 
+v21-v48 : outward 
+v29-v42 : outward 
+v52-v63 : outward 
+v58-v61 : upward 
+Number of stackings = 54
+Number of adjacent stackings = 40
+Number of non adjacent stackings = 14
+Base-pairs ------------------------------------------------------
+v2-v71 : G-C Ww/Ww pairing antiparallel cis XIX 
+v3-v70 : C-G Ww/Ww pairing antiparallel cis XIX 
+v4-v69 : G-C Ww/Ww pairing antiparallel cis XIX 
+v5-v68 : G-C Ww/Ww pairing antiparallel cis XIX 
+v6-v67 : G-C Ww/Ww pairing antiparallel cis XIX 
+v7-v66 : G-C Ww/Ww pairing antiparallel cis XIX 
+v9-v10 : G-G O2'/Hh adjacent_5p pairing 
+v10-v25 : G-C Ww/Ww pairing antiparallel cis 
+v10-v45 : G-G Hh/Bs pairing parallel cis 33 
+v11-v24 : A-U Ww/Ww pairing antiparallel cis XX 
+v12-v23 : G-C Ww/Ww pairing antiparallel cis XIX 
+v13-v22 : C-G Ww/Ww pairing antiparallel cis XIX 
+v14-v21 : A-A Ww/O2' Bh/O2' pairing 
+v15-v48 : G-C Ww/Ww pairing parallel trans XXII 
+v18-v60 : G-U O2'/Ww pairing 
+v19-v56 : G-C Ww/Ww pairing antiparallel cis XIX 
+v21-v47 : A-U Bh/O2' Hh/O2' pairing 
+v26-v44 : G-A Ww/Ww pairing antiparallel cis VIII 
+v27-v43 : U-A Ww/Ww pairing antiparallel cis XX 
+v28-v42 : C-G Ww/Ww pairing antiparallel cis XIX 
+v29-v41 : G-C Ww/Ww pairing antiparallel cis XIX 
+v30-v40 : G-C Ww/Ww pairing antiparallel cis XIX 
+v31-v39 : G-C Ww/Ww pairing antiparallel cis XIX 
+v32-v38 : C-A Ws/Wh pairing antiparallel trans one_hbond 78 
+v33-v35 : U-A Ww/O2P pairing 
+v33-v36 : U-U Ww/O2P pairing 
+v49-v65 : G-C Ww/Ww pairing antiparallel cis XIX 
+v50-v64 : U-G Ws/Ww pairing antiparallel cis XXVIII 
+v51-v63 : C-G Ww/Ww pairing antiparallel cis XIX 
+v52-v62 : G-C Ww/Ww pairing antiparallel cis XIX 
+v53-v61 : G-C Ww/Ww pairing antiparallel cis XIX 

@@ -22,7 +22,7 @@ SHA-256 of the three downloaded originals (before any reduction):
 - `2K95.cif`: `0327ef1732a414321eb4a547b49d55fdabd17a4f452578418eba8b45d496db90`
 - `5LZA.cif`: `49831d0b4b42a1635ebba0e15c4bd92a1c52ee328575eebe7640e0309514c9dc`
 
-The limit for a committed file is 2 MB. The whole directory is about 2.4 MB.
+The limit for a committed file is 2 MB. The whole directory is about 3.2 MB.
 
 ## `4PLX.cif`
 
@@ -121,3 +121,45 @@ than one model). Same reduction as `2K95_model1.cif`, keeping two models instead
   last one is the model number) and wrote the file with the rows of the two models.
 
 With this file the directory is about 3.0 MB (the limit of 2 MB is for a single file).
+
+## `1FJG_chain_A_C1prime.cif`
+
+The 16S rRNA of *Thermus thermophilus*, author chain `A` (`label_asym_id` A, entity 1, 1,522 nucleotides).
+
+- Source: `https://files.rcsb.org/download/1FJG.cif`, downloaded on **2026-12-05** (6,081,106 bytes, SHA-256
+  `f07334ecdd7ce4daf17800893e3caa583dbf57be62934e67848af78ce4d2b99e`). Committed size: 247,127 bytes (LF), SHA-256
+  `f5505fb48724e914d3f5a2877a00c1a1b37134b086734a17b1f57201dee5f07f`.
+- Kept blocks: `data_1FJG`, `_entry`, `_exptl`, `_struct`, `_struct_keywords`, `_cell`, `_symmetry` unchanged; `_entity`,
+  `_entity_poly`, `_entity_poly_seq` only for entity 1; `_struct_asym` only `A`; `_pdbx_poly_seq_scheme` only `asym_id == A`;
+  `_chem_comp` only the 4 components of the chain (`A C G U`); `_atom_site` only `auth_asym_id == A` and
+  `label_atom_id == C1'`, model 1 (1,507 rows). The chain has no `_pdbx_struct_mod_residue` row. All other blocks are dropped.
+- Why: it is the chain of the RNAview output `1FJG_A_1.pdb.out`. It has many insertion codes and residues without
+  coordinates, so the ordinal of a residue among the modelled ones is neither its sequence position nor its author number.
+- Checked facts: 1,507 of the 1,522 residues are modelled (no coordinates for SEQRES positions 1-5 and 1513-1522). 19
+  modelled residues have an insertion code: 129A, 190A to 190L (SEQRES positions 186-197), 1003A, 1030A to 1030D, 1361A.
+  The numbers 129, 190, 1003, 1030 and 1361 exist both without and with a code.
+- Procedure: the same reduction as `5LZA_chain_v_C1prime.cif`, made by a throwaway script (not committed). A second
+  throwaway script checked the file against the original: every line is a line of the original, and the `_atom_site`
+  rows are exactly the ones selected by the filter above.
+
+## `4V9D_chain_AV_C1prime.cif`
+
+A tRNA of a ribosome structure, author chain `AV` (`label_asym_id` V, entity 22, 76 nucleotides).
+
+- Source: `https://files.rcsb.org/download/4V9D.cif`, downloaded on **2026-12-05** (35,769,608 bytes, SHA-256
+  `08e7f999b088c75dfec79b8cc5e5f9abf1b669a9bdc82d92da97d4c78dbce69d`). Committed size: 16,392 bytes (LF), SHA-256
+  `1e43ecbe09d9357a56909546a9565fae9c555a97417213296bd0868c420709c4`.
+- Kept blocks: `data_4V9D`, `_entry`, `_exptl`, `_struct`, `_struct_keywords`, `_cell`, `_symmetry` unchanged; `_entity`,
+  `_entity_poly`, `_entity_poly_seq` only for entity 22; `_struct_asym` only `V`; `_pdbx_poly_seq_scheme` only
+  `asym_id == V`; `_chem_comp` only the 4 components of the chain (`A C G U`); `_atom_site` only `auth_asym_id == AV` and
+  `label_atom_id == C1'`, model 1 (76 rows). The chain has no `_pdbx_struct_mod_residue` row. All other blocks are dropped.
+- Why: it is the chain of the RNAview output `4V9D_AV_1.pdb.out`, where the tool writes the chain as `V` while the
+  author chain is `AV`.
+- Checked facts: the 76 residues are all modelled, their author numbers are 1-76 (equal to the SEQRES positions) and
+  none has an insertion code.
+- Procedure: the same as for `1FJG_chain_A_C1prime.cif`, with the same check against the original.
+- Reading it, BioJava 6.0.0 logs one `WARN`: `_entity_poly` still lists the two author chains of the entity (`AV,BV`)
+  while `_struct_asym` keeps only `V`. The chain read by `ChainReferenceReader` is the same as the one read from the
+  original (same residues, chain identifiers and source), and the original does not give that `WARN`.
+
+With these two files the directory is about 3.2 MB.
