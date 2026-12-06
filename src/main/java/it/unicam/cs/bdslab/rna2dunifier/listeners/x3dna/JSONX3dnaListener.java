@@ -48,7 +48,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Building a zero‑based position map from the residues, identified by PDB number and insertion code, to
  *       ensure consistent indexing: the residues are ordered by number and, with the same number, the one without a
  *       code comes first, then the others in the order of their codes.</li>
- *   <li>Skipping, with a warning, a pair of which one of the two residues cannot be read.</li>
+ *   <li>Skipping, with a warning, a pair of which one of the two residues cannot be read, or that has no bond
+ *       type ({@code "LW"} absent or {@code null}).</li>
  *   <li>Declaring that the insertion codes are reported
  *       ({@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}).</li>
  *   <li>Reading the top‑level {@code "program"} field (DSSR's own version string) into the
@@ -155,7 +156,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
     /**
      * Called when exiting an {@code object} rule.
      * If inside the top‑level {@code "pairs"} array, builds the pair and adds it
-     * to the structure builder, only if both its residues have been read; otherwise the
+     * to the structure builder, only if both its residues have been read and it has a bond type; otherwise the
      * pair is skipped with a warning.
      *
      * @param ctx the parse tree context
@@ -169,7 +170,16 @@ public class JSONX3dnaListener extends JSONBaseListener {
             boolean read1 = p.getResidue1() != null;
             boolean read2 = p.getResidue2() != null;
             if (read1 && read2) {
-                structureBuilder.addPair(p);
+                // only "LW" sets the type: without it the pair has none
+                if (p.getType() != null) {
+                    structureBuilder.addPair(p);
+                } else {
+                    logger.warn(
+                        "Skipping pair: the bond type could not be read (LW is missing, nt1='{}', nt2='{}')",
+                        currentNt1,
+                        currentNt2
+                    );
+                }
             } else if (!read1 && !read2) {
                 logger.warn("Skipping pair: neither residue could be read (nt1='{}', nt2='{}')", currentNt1, currentNt2);
             } else {

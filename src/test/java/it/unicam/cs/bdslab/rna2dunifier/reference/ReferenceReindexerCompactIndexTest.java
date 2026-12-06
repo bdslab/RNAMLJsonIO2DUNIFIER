@@ -466,14 +466,59 @@ class ReferenceReindexerCompactIndexTest {
     @Test
     @DisplayName("SINTETICO, bpnet su 5LZA catena v: il seriale 18 va a 17A (seq_id 18) e il seriale 17 a 17 senza codice (seq_id 17)")
     void syntheticBpnetResidueWithCode() throws IOException {
-        // Synthetic file. Its two lines are built from the real lines of the fixture
+        // Synthetic file. Its two bond lines are built from the real lines of the fixture
         //   "    29      28   C ? v       43    42   G ? v    W:WC BP 0.17"
         //   "    28      27   U ? v       44    43   A ? v    W:WC BP 0.16"
         // replacing the residue of the line with the serials 17 (real line "17 17 C ? v") and 18 ("18 17 U ? v"),
         // which have no partner in the real file; the partners keep their real serial, number and name.
+        // A bpnet file lists every residue, so the file also has the residue lines of the serials 1 to 44 that the
+        // two bond lines do not replace, as in the real file but without their bonds: the sequence has the 44
+        // residues that the serials of the partners (43 and 44) need.
         String text =
+            "     1       1   C ? v\n" +
+            "     2       2   G ? v\n" +
+            "     3       3   C ? v\n" +
+            "     4       4   G ? v\n" +
+            "     5       5   G ? v\n" +
+            "     6       6   G ? v\n" +
+            "     7       7   G ? v\n" +
+            "     8       8 4SU ? v\n" +
+            "     9       9   G ? v\n" +
+            "    10      10   G ? v\n" +
+            "    11      11   A ? v\n" +
+            "    12      12   G ? v\n" +
+            "    13      13   C ? v\n" +
+            "    14      14   A ? v\n" +
+            "    15      15   G ? v\n" +
+            "    16      16   C ? v\n" +
             "    17      17   C ? v       43    42   G ? v    W:WC BP 0.17\n" +
-            "    18      17   U ? v       44    43   A ? v    W:WC BP 0.16\n";
+            "    18      17   U ? v       44    43   A ? v    W:WC BP 0.16\n" +
+            "    19      18   G ? v\n" +
+            "    20      19   G ? v\n" +
+            "    21      20 H2U ? v\n" +
+            "    22      21   A ? v\n" +
+            "    23      22   G ? v\n" +
+            "    24      23   C ? v\n" +
+            "    25      24   U ? v\n" +
+            "    26      25   C ? v\n" +
+            "    27      26   G ? v\n" +
+            "    28      27   U ? v\n" +
+            "    29      28   C ? v\n" +
+            "    30      29   G ? v\n" +
+            "    31      30   G ? v\n" +
+            "    32      31   G ? v\n" +
+            "    33      32   C ? v\n" +
+            "    34      33   U ? v\n" +
+            "    35      34   C ? v\n" +
+            "    36      35   A ? v\n" +
+            "    37      36   U ? v\n" +
+            "    38      37   A ? v\n" +
+            "    39      38   A ? v\n" +
+            "    40      39   C ? v\n" +
+            "    41      40   C ? v\n" +
+            "    42      41   C ? v\n" +
+            "    43      42   G ? v\n" +
+            "    44      43   A ? v\n";
         ExtendedRNASecondaryStructure in = parse(ToolType.BPNET, new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
         assertEquals(2, in.getPairs().size());
         ChainReference ref = reference(F_5LZA_V, "v");

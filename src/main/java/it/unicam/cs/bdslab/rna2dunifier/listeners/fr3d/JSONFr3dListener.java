@@ -36,7 +36,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Collecting residue sequence IDs from the "modified" and "annotations" arrays</li>
  *   <li>Mapping original sequence IDs to zero‑based indices (a dense rank among the IDs seen,
  *       not the author residue number)</li>
- *   <li>Building base‑pair objects from the "annotations" array</li>
+ *   <li>Building base‑pair objects from the "annotations" array; a pair without {@code seq_id1},
+ *       {@code seq_id2} or {@code bp} is skipped, with a warning that names the missing fields</li>
  *   <li>Keeping the raw {@code nt1}/{@code nt2} residue code (before "N"-normalisation) in a
  *       {@link ResidueId} per residue</li>
  *   <li>Keeping the original {@code seq_id1}/{@code seq_id2} number as the {@code authSeqId} of
@@ -425,8 +426,9 @@ public class JSONFr3dListener extends JSONBaseListener {
         }
 
         /**
-         * Builds the completed pair, or returns {@code null} if the pair is invalid
-         * (builder missing or indices out of range).
+         * Builds the completed pair, or returns {@code null} if the pair is invalid: the builder is missing, or a
+         * position ({@code seq_id1}, {@code seq_id2}) or the bond type ({@code bp}) was not read. In the second case
+         * a warning names the fields that are missing.
          *
          * @return the built {@link Pair}, or {@code null}
          */
@@ -441,8 +443,14 @@ public class JSONFr3dListener extends JSONBaseListener {
                 currentBuilder.setResidue2(new ResidueId.Builder().setResidueName(rawName2).setAuthSeqId(originalId2).build());
             }
             Pair p = currentBuilder.build();
-            if (p.getPos1() < 0 || p.getPos2() < 0) {
-                logger.warn("Skipping pair with invalid indices: ({},{})", p.getPos1(), p.getPos2());
+            // The positions of the builder start from 0, which is a valid position, so their value cannot tell a
+            // position that was not read: the original number is set only when it was.
+            List<String> missing = new ArrayList<>();
+            if (originalId1 == null) missing.add("seq_id1");
+            if (originalId2 == null) missing.add("seq_id2");
+            if (p.getType() == null) missing.add("bp (the bond type)");
+            if (!missing.isEmpty()) {
+                logger.warn("Skipping pair: missing {}", String.join(", ", missing));
                 return null;
             }
             return p;
