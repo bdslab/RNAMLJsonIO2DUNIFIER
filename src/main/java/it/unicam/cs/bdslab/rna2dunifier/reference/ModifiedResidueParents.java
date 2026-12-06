@@ -37,7 +37,8 @@ import org.rcsb.cif.schema.mm.PdbxStructModResidue;
  *
  * <p>Only a parent that is exactly {@code A}, {@code C}, {@code G} or {@code U} gives a letter. A missing parent
  * ({@code ?} or {@code .}), a parent that is not RNA ({@code DA}, an amino acid...) or any other value give nothing: the
- * caller keeps {@code N}. Nothing is deduced from the name of the residue.
+ * caller then has no parent letter (it uses the canonical sequence of the entity first, see {@link CanonicalSequences}, and
+ * {@code N} when neither gives a letter). Nothing is deduced from the name of the residue.
  *
  * <p>A row is found in two ways: by the position in the entity ({@code label_asym_id} and {@code label_seq_id}), or by
  * the author identifiers ({@code auth_asym_id}, {@code auth_seq_id} and {@code PDB_ins_code}, which is {@code null} when

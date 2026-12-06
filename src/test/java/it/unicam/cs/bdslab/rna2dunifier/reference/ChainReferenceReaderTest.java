@@ -136,6 +136,7 @@ class ChainReferenceReaderTest {
     /** The invariants every reference with SEQRES must meet, checked against the text of the file. */
     private static void assertMatchesFile(ChainReference ref, MiniCif cif, String labelAsymId, String entityId) {
         List<String> monIds = entityPolySeq(cif, entityId);
+        String canonical = canonicalSequence(cif, entityId, monIds.size());
         Map<Integer, Integer> auth = authBySeqId(cif, labelAsymId);
         assertEquals(monIds.size(), ref.length());
         StringBuilder letters = new StringBuilder();
@@ -143,7 +144,7 @@ class ChainReferenceReaderTest {
             ReferenceResidue r = ref.residueAt(pos);
             assertEquals(pos, r.position());
             assertEquals(monIds.get(pos - 1), r.residueName(), "name at " + pos);
-            char expected = expectedLetter(cif, labelAsymId, pos, monIds.get(pos - 1));
+            char expected = expectedLetter(canonical, cif, labelAsymId, pos, monIds.get(pos - 1));
             assertEquals(expected, r.letter(), "letter at " + pos);
             letters.append(expected);
             if (auth.containsKey(pos)) {
@@ -159,13 +160,31 @@ class ChainReferenceReaderTest {
     }
 
     /**
-     * The letter a residue must have, read from the file text: the name if it is A, C, G or U; for any other name the
-     * parent of the row of {@code _pdbx_struct_mod_residue} with that {@code label_asym_id} and {@code label_seq_id},
-     * if it is exactly A, C, G or U; otherwise N.
+     * The canonical sequence of an entity, read from the file text ({@code _entity_poly.pdbx_seq_one_letter_code_can}, with
+     * its blanks and line ends taken out), or {@code null} if it is missing ({@code ?}) or does not have {@code length} letters.
      */
-    private static char expectedLetter(MiniCif cif, String labelAsymId, int position, String monId) {
+    private static String canonicalSequence(MiniCif cif, String entityId, int length) {
+        for (Map<String, String> row : cif.rows("_entity_poly")) {
+            if (row.get("entity_id").equals(entityId)) {
+                String can = row.getOrDefault("pdbx_seq_one_letter_code_can", "?").replaceAll("\\s", "");
+                return can.length() == length && !can.equals("?") ? can : null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The letter a residue must have, read from the file text: the name if it is A, C, G or U; for any other name the letter
+     * of the canonical sequence at the position, if it is exactly A, C, G or U; otherwise the parent of the row of
+     * {@code _pdbx_struct_mod_residue} with that {@code label_asym_id} and {@code label_seq_id}, if it is exactly A, C, G or
+     * U; otherwise N.
+     */
+    private static char expectedLetter(String canonical, MiniCif cif, String labelAsymId, int position, String monId) {
         if (List.of("A", "C", "G", "U").contains(monId)) {
             return monId.charAt(0);
+        }
+        if (canonical != null && "ACGU".indexOf(canonical.charAt(position - 1)) >= 0) {
+            return canonical.charAt(position - 1);
         }
         for (Map<String, String> row : cif.rows("_pdbx_struct_mod_residue")) {
             if (row.get("label_asym_id").equals(labelAsymId) && row.get("label_seq_id").equals(String.valueOf(position))) {
@@ -201,12 +220,12 @@ class ChainReferenceReaderTest {
 
         ReferenceResidue gtp = ref.residueAt(1);
         assertEquals("GTP", gtp.residueName());
-        assertEquals('N', gtp.letter());
+        assertEquals('G', gtp.letter()); // the canonical sequence has G at position 1
         assertTrue(gtp.modelled());
         assertEquals(1, gtp.authSeqId());
         ReferenceResidue a23 = ref.residueAt(76);
         assertEquals("A23", a23.residueName());
-        assertEquals('N', a23.letter());
+        assertEquals('A', a23.letter()); // and A at position 76
         assertEquals(76, a23.authSeqId());
 
         for (int pos : List.of(56, 57, 58)) {
@@ -865,6 +884,16 @@ class ChainReferenceReaderTest {
         return out;
     }
 
+    /** A copy of a file, in the same directory, where the canonical sequence of the entity is {@code ?}. */
+    private static Path withoutCanonicalSequence(Path dir, Path source) throws IOException {
+        String text = Files.readString(source, StandardCharsets.UTF_8);
+        String changed = text.replaceFirst("(?m)^(_entity_poly\\.pdbx_seq_one_letter_code_can\\s+)\\S+", "$1?");
+        assertNotEquals(text, changed, "the canonical sequence is in the file");
+        Path out = dir.resolve("nocan-" + source.getFileName());
+        Files.writeString(out, changed, StandardCharsets.UTF_8);
+        return out;
+    }
+
     private static String modResidueBlock(String... rows) {
         StringBuilder block = new StringBuilder(MOD_RESIDUE_HEADER);
         int id = 1;
@@ -876,28 +905,32 @@ class ChainReferenceReaderTest {
     }
 
     @Test
-    @DisplayName("14a. Senza _pdbx_struct_mod_residue (4PLX, 4PLX senza SEQRES, 2K95) e con un PDB i modificati restano N: la sequenza è quella della regola precedente")
+    @DisplayName("14a. Senza _pdbx_struct_mod_residue: 4PLX con SEQRES prende G e A dalla sequenza canonica; 4PLX senza SEQRES e il PDB restano N")
     void withoutTheCategoryModifiedResiduesStayN() throws IOException {
         // Checked on the files: 4PLX.cif, 4PLX_no_seqres.cif and 2K95_model1.cif have no _pdbx_struct_mod_residue; a
-        // PDB file cannot have it. GTP (position 1) and A23 (position 76) of 4PLX are modified residues.
+        // PDB file cannot have it. GTP (position 1) and A23 (position 76) of 4PLX are modified residues. Without
+        // _entity_poly_seq (4PLX_no_seqres.cif) the position is not the one of the canonical sequence, so they stay N.
         for (String fixture : List.of(F_4PLX, F_NO_SEQRES, F_2K95)) {
             assertFalse(new MiniCif(fixture).has("_pdbx_struct_mod_residue"), fixture);
         }
         for (String chain : List.of("A", "B", "C")) {
             ChainReference ref = ChainReferenceReader.read(file(F_4PLX), chain);
-            assertEquals('N', ref.residueAt(1).letter());
+            // the canonical sequence of the entity (the file has no _pdbx_struct_mod_residue to say it otherwise)
+            assertEquals('G', ref.residueAt(1).letter());
             assertEquals("GTP", ref.residueAt(1).residueName());
-            assertEquals('N', ref.residueAt(76).letter());
+            assertEquals('A', ref.residueAt(76).letter());
             assertEquals("A23", ref.residueAt(76).residueName());
-            // the rule before the task: the name if it is A, C, G or U, otherwise N, for every position
-            StringBuilder before = new StringBuilder();
-            for (String mon : entityPolySeq(new MiniCif(F_4PLX), "1")) before.append(letterOf(mon));
-            assertEquals(before.toString(), ref.sequence());
+            // the sequence is the canonical sequence, which is the one of the names with G and A at the modified residues
+            StringBuilder expected = new StringBuilder();
+            for (String mon : entityPolySeq(new MiniCif(F_4PLX), "1")) expected.append(letterOf(mon));
+            expected.setCharAt(0, 'G');
+            expected.setCharAt(75, 'A');
+            assertEquals(expected.toString(), ref.sequence());
         }
         ChainReference noSeqres = ChainReferenceReader.read(file(F_NO_SEQRES), "B");
         assertEquals('N', noSeqres.residueAt(1).letter());
         assertEquals('N', noSeqres.residueAt(noSeqres.length()).letter());
-        // the PDB file: GTP first and A23 last, always N
+        // the PDB file has no canonical sequence either: GTP first and A23 last, always N
         ChainReference pdb = ChainReferenceReader.read(file(F_PDB), "B");
         assertEquals("GTP", pdb.residueAt(1).residueName());
         assertEquals('N', pdb.residueAt(1).letter());
@@ -908,17 +941,21 @@ class ChainReferenceReaderTest {
     }
 
     @Test
-    @DisplayName("14b. Solo un padre A, C, G o U esatto dà la lettera: '?', '.', DA, un amminoacido, T, 'a' minuscolo o due lettere lasciano N; i nomi A, C, G, U non cambiano")
+    @DisplayName("14b. Senza sequenza canonica, solo un padre A, C, G o U esatto dà la lettera: '?', '.', DA, un amminoacido, T, 'a' minuscolo o due lettere lasciano N; i nomi A, C, G, U non cambiano")
     void onlyAnExactRnaParentGivesTheLetter(@TempDir Path dir) throws IOException {
-        // 4PLX chain B: position 76 is A23 (checked on _entity_poly_seq), position 2 is G
+        // 4PLX chain B: position 76 is A23 (checked on _entity_poly_seq), position 2 is G. The canonical sequence of
+        // the file is set to '?', so that only the parent can give the letter (with it, the canonical letter A wins).
         for (String parent : List.of("?", ".", "DA", "ALA", "T", "a", "AA", "N", "X")) {
-            Path cif = withModResidues(dir, F_4PLX, "parent-" + parent.hashCode() + ".cif", "B A23 76 B A23 76 ? " + parent);
+            Path cif = withoutCanonicalSequence(
+                dir,
+                withModResidues(dir, F_4PLX, "parent-" + parent.hashCode() + ".cif", "B A23 76 B A23 76 ? " + parent)
+            );
             ChainReference ref = ChainReferenceReader.read(cif.toFile(), "B");
             assertEquals("A23", ref.residueAt(76).residueName(), "parent " + parent);
             assertEquals('N', ref.residueAt(76).letter(), "parent '" + parent + "' gives no letter");
         }
         for (String parent : List.of("A", "C", "G", "U")) {
-            Path cif = withModResidues(dir, F_4PLX, "ok-" + parent + ".cif", "B A23 76 B A23 76 ? " + parent);
+            Path cif = withoutCanonicalSequence(dir, withModResidues(dir, F_4PLX, "ok-" + parent + ".cif", "B A23 76 B A23 76 ? " + parent));
             ChainReference ref = ChainReferenceReader.read(cif.toFile(), "B");
             assertEquals(parent.charAt(0), ref.residueAt(76).letter(), "parent " + parent);
             assertEquals("A23", ref.residueAt(76).residueName(), "the name is not changed");
@@ -928,11 +965,12 @@ class ChainReferenceReaderTest {
             assertEquals('N', ChainReferenceReader.read(cif.toFile(), "C").residueAt(76).letter());
         }
         // a row for a residue that is already G (position 2): the letter is the name, not the parent
-        Path cif = withModResidues(dir, F_4PLX, "standard.cif", "B G 2 B G 2 ? C");
+        Path cif = withoutCanonicalSequence(dir, withModResidues(dir, F_4PLX, "standard.cif", "B G 2 B G 2 ? C"));
         assertEquals("G", ChainReferenceReader.read(cif.toFile(), "B").residueAt(2).residueName());
         assertEquals('G', ChainReferenceReader.read(cif.toFile(), "B").residueAt(2).letter());
-        // and the same file without the rows gives the same sequence
-        assertEquals(ChainReferenceReader.read(file(F_4PLX), "B").sequence(), ChainReferenceReader.read(cif.toFile(), "B").sequence());
+        // and the same file without the rows (and without the canonical sequence) gives the same sequence
+        Path plain = withoutCanonicalSequence(dir, file(F_4PLX).toPath());
+        assertEquals(ChainReferenceReader.read(plain.toFile(), "B").sequence(), ChainReferenceReader.read(cif.toFile(), "B").sequence());
     }
 
     @Test
