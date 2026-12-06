@@ -27,9 +27,7 @@ import java.text.ParseException;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.antlr.v4.runtime.tree.ParseTree;
-import org.antlr.v4.runtime.tree.ParseTreeWalker;
 
 /**
  * Parser implementation for Barnaba output files.
@@ -37,6 +35,12 @@ import org.antlr.v4.runtime.tree.ParseTreeWalker;
  * <p>This parser uses the ANTLR-generated lexer and parser for the Barnaba grammar.
  * It reads an input stream, walks the parse tree with a {@link BarnabaCustomListener},
  * and builds an {@link ExtendedRNASecondaryStructure} object.
+ *
+ * <p>The input is read as UTF-8, and an initial byte order mark is ignored. An input that is empty or has only blank
+ * characters is rejected, and so is an input with a lexical or syntax error: the parsing fails with a {@link ParseException}
+ * whose message is {@code line L:C <description>} and whose error offset is the column {@code C}, and no partial result is
+ * built. A line that does not belong to the format, or a character that the grammar does not allow, no longer gives an
+ * empty or reduced structure without a report, as it did when ANTLR recovered by itself.
  *
  * @author Francesco Palozzi
  * @author Leonardo Castignani
@@ -51,33 +55,31 @@ public class BarnabaParser implements RnaStructureParser {
      * @param inputStream the input stream containing the Barnaba file content
      * @return an {@link ExtendedRNASecondaryStructure} representing the parsed data
      * @throws IOException    if an I/O error occurs while reading the stream
-     * @throws ParseException if the residue map of the file is malformed or incomplete
-     *                        (see {@link BarnabaCustomListener})
+     * @throws ParseException if the input is empty or has only blank characters, or has a lexical or syntax error, or if the residue map of the file is malformed or incomplete
+     *                        (see {@link BarnabaCustomListener}); the message is {@code line L:C <description>}
+     *                        and the error offset is the column {@code C}
      */
     @Override
     public ExtendedRNASecondaryStructure parse(InputStream inputStream) throws IOException, ParseException {
         // Create ANTLR stream
-        CharStream charStream = CharStreams.fromStream(inputStream);
+        CharStream charStream = CharStreams.fromString(ParserSupport.readText(inputStream));
 
         // Lexer and parser from ANTLR
         BarnabaGrammarLexer lexer = new BarnabaGrammarLexer(charStream);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
         BarnabaGrammarParser parser = new BarnabaGrammarParser(tokens);
 
+        // The first lexical or syntax error rejects the file
+        ParserSupport.FirstSyntaxError errors = ParserSupport.listen(lexer, parser);
+
         // Parsing
         ParseTree tree = parser.barnabaFile();
+        errors.throwIfAny();
 
         // Listener builds the structure
         BarnabaCustomListener listener = new BarnabaCustomListener();
-        try {
-            ParseTreeWalker.DEFAULT.walk(listener, tree);
-        } catch (ParseCancellationException e) {
-            // the listener rejects the file and builds no structure
-            if (e.getCause() instanceof ParseException rejection) {
-                throw rejection;
-            }
-            throw e;
-        }
+        // a rejection of the listener builds no structure
+        ParserSupport.walk(listener, tree);
 
         // Return secondary structure
         return listener.getStructure();

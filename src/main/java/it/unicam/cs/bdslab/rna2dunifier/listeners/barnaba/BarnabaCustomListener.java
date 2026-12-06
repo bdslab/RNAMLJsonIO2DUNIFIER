@@ -55,8 +55,8 @@ import org.slf4j.LoggerFactory;
  *       {@code insertionCode} come from the map, and the structure declares
  *       {@code reportsInsertionCodes} (a residue without a code has none).</li>
  * </ul>
- * A malformed map line, an index that appears twice in the map, or an index of the sequence or of an
- * interaction line without a map entry rejects the file: the walk ends with a
+ * A malformed map line, an index that appears twice in the map, an index of the sequence or of an
+ * interaction line without a map entry, or an index that is not an integer in the range of {@code int} rejects the file: the walk ends with a
  * {@link ParseCancellationException} whose cause is a {@link ParseException}, with a message
  * {@code line L:C <description>}, and no structure is built.
  *
@@ -157,6 +157,15 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         );
     }
 
+    /** An integer of the file: a number that is not one, or is out of the range of {@code int}, rejects the file. */
+    private static int integer(String text, Token token, String what) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw rejection(token, what + " '" + text + "' is not an integer in the range of int");
+        }
+    }
+
     private static ParseCancellationException rejection(Token token, String description) {
         int column = token.getCharPositionInLine();
         String message = "line " + token.getLine() + ":" + column + " " + description;
@@ -228,7 +237,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
             logger.warn("Malformed sequence element: {}", element);
             return;
         }
-        int index = Integer.parseInt(fields[1]);
+        int index = integer(fields[1], comment, "residue index");
         requireMapEntry(index, comment);
         if (fields[0].length() > 1) {
             logger.warn("Uncommon residue '{}' – transforming to 'N'", fields[0]);
@@ -244,10 +253,10 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     }
 
     /** Takes apart {@code name_index_chain}: the name is all that precedes the last but one {@code _}. */
-    private static ResidueText residueText(String text) {
+    private static ResidueText residueText(String text, Token token) {
         int chain = text.lastIndexOf('_');
         int index = text.lastIndexOf('_', chain - 1);
-        return new ResidueText(text.substring(0, index), Integer.parseInt(text.substring(index + 1, chain)));
+        return new ResidueText(text.substring(0, index), integer(text.substring(index + 1, chain), token, "residue index"));
     }
 
     /**
@@ -293,7 +302,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
      */
     @Override
     public void enterResidueSpec(BarnabaGrammarParser.ResidueSpecContext ctx) {
-        ResidueText text = residueText(ctx.RESIDUE().getText());
+        ResidueText text = residueText(ctx.RESIDUE().getText(), ctx.RESIDUE().getSymbol());
         // The integer after the last '_' (the "_0" suffix in e.g. "A_1_0") is intentionally not read. It is the
         // Barnaba chain index (confirmed by the speaker in the meeting of 07/09/2026) and is not required by the
         // current workflow; it is always "_0" in the current samples. ResidueId.authAsymId is therefore left unset

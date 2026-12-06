@@ -22,10 +22,13 @@ import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
 import it.unicam.cs.bdslab.rna2dunifier.models.ResidueId;
+import java.text.ParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.antlr.v4.runtime.tree.TerminalNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -173,7 +176,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
         sequenceBuilder.append(nucleotide);
 
-        ResidueKey residue = parseResidue(residueId);
+        ResidueKey residue = parseResidue(residueId, ctx.IDENTIFIER(0).getSymbol());
         int index = sequenceBuilder.length() - 1;
         positionMap.put(residue, index);
         rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
@@ -197,9 +200,10 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      *
      * @param residueId the residue identifier (e.g. "A1", "A190.A", "'3'1" or "A-3")
      * @return the residue
-     * @throws NumberFormatException if the identifier has no number
+     * @throws ParseCancellationException (with a {@link ParseException} as cause) if the identifier has no number or its number
+     *         is out of the range of {@code int}
      */
-    private ResidueKey parseResidue(String residueId) {
+    private ResidueKey parseResidue(String residueId, Token token) {
         String id = residueId;
         String insertionCode = null;
         int dot = id.length() - 2;
@@ -210,7 +214,18 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         int number = id.length();
         while (number > 0 && Character.isDigit(id.charAt(number - 1))) number--;
         if (number > 0 && id.charAt(number - 1) == '-') number--;
-        return new ResidueKey(parseChain(id.substring(0, number), residueId), Integer.parseInt(id.substring(number)), insertionCode);
+        String digits = id.substring(number);
+        int value;
+        try {
+            value = Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            int column = token.getCharPositionInLine();
+            String reason = digits.chars().anyMatch(Character::isDigit) ? "its number is out of the range of int" : "it has no number";
+            throw new ParseCancellationException(
+                new ParseException("line " + token.getLine() + ":" + column + " the residue identifier '" + residueId + "' is not valid: " + reason, column)
+            );
+        }
+        return new ResidueKey(parseChain(id.substring(0, number), residueId), value, insertionCode);
     }
 
     /**
@@ -258,7 +273,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterAdjacentLine(McAnnotateGrammarParser.AdjacentLineContext ctx) {
         String pairId = ctx.PAIR_ID().getText();
         String stackingTopology = ctx.DIRECTION() != null ? ctx.DIRECTION().getText() : null;
-        Pair p = buildPair(pairId, BondType.STACKING, stackingTopology);
+        Pair p = buildPair(ctx.PAIR_ID().getSymbol(), pairId, BondType.STACKING, stackingTopology);
         structureBuilder.addPair(p);
     }
 
@@ -275,7 +290,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterNonAdjacentLine(McAnnotateGrammarParser.NonAdjacentLineContext ctx) {
         String pairId = ctx.PAIR_ID().getText();
         String stackingTopology = ctx.DIRECTION() != null ? ctx.DIRECTION().getText() : null;
-        Pair p = buildPair(pairId, BondType.STACKING, stackingTopology);
+        Pair p = buildPair(ctx.PAIR_ID().getSymbol(), pairId, BondType.STACKING, stackingTopology);
         structureBuilder.addPair(p);
     }
 
@@ -312,6 +327,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
         BondEdges bondEdges = getBondType(orientation, bondText);
         Pair p = buildPair(
+            ctx.PAIR_ID().getSymbol(),
             ctx.PAIR_ID().getText(),
             bondEdges.type(),
             bondEdges.firstEdge(),
@@ -381,6 +397,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * Each residue is mapped through {@code positionMap} to its zero‑based position.
      * Nucleotides are retrieved from the reconstructed sequence.
      *
+     * @param token             the token of the pair identifier, where a rejection of the input is reported
      * @param pos               the pair identifier (e.g., "A1-U2")
      * @param bondType          the type of interaction (always {@link BondType#STACKING} for
      *                          the two call sites that use this overload)
@@ -388,8 +405,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      *                          or {@code null}
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
-    private Pair buildPair(String pos, BondType bondType, String stackingTopology) {
-        return buildPair(pos, bondType, null, null, null, null, stackingTopology);
+    private Pair buildPair(Token token, String pos, BondType bondType, String stackingTopology) {
+        return buildPair(token, pos, bondType, null, null, null, null, stackingTopology);
     }
 
     /**
@@ -401,6 +418,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * topology ({@code null} for base‑pair lines, which have no stacking‑topology
      * concept).
      *
+     * @param token             the token of the pair identifier, where a rejection of the input is reported
      * @param pos                    the pair identifier (e.g., "A1-U2")
      * @param bondType               the type of interaction
      * @param firstEdge              the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
@@ -411,6 +429,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(
+        Token token,
         String pos,
         BondType bondType,
         String firstEdge,
@@ -425,8 +444,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             return null;
         }
 
-        ResidueKey first = parseResidue(identifiers.group(1));
-        ResidueKey second = parseResidue(identifiers.group(2));
+        ResidueKey first = parseResidue(identifiers.group(1), token);
+        ResidueKey second = parseResidue(identifiers.group(2), token);
 
         Integer zero1 = positionMap.get(first);
         Integer zero2 = positionMap.get(second);
