@@ -108,7 +108,8 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
      *   <li>Positions extracted from {@code ASSIGNED_NUMBERS} (format "1_2," → [1,2])</li>
      *   <li>Nucleotides from {@code BASE_PAIR} (format "A-U")</li>
      * </ul>
-     * Positions are converted from 1‑based (input) to 0‑based (internal model).
+     * Positions are converted from 1‑based (input) to 0‑based (internal model); a pair with a number below 1 is
+     * skipped with a warning. The upper limit is not checked here: the file has no sequence.
      *
      * @param ctx the parse tree context
      */
@@ -138,6 +139,11 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         try {
             int pos1 = Integer.parseInt(posParts[0]) - 1;
             int pos2 = Integer.parseInt(posParts[1]) - 1;
+            if (pos1 < 0 || pos2 < 0) {
+                logger.warn("Skipping pair: residue number out of range in '{}' – the numbers start at 1", positionsString);
+                pairBuilder = null;
+                return;
+            }
             pairBuilder.setPos1(pos1).setPos2(pos2);
         } catch (NumberFormatException e) {
             logger.warn("Failed to parse positions from '{}'", positionsString, e);

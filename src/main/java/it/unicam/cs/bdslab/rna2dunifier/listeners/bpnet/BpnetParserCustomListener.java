@@ -125,15 +125,32 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
 
     /**
      * Called when exiting the root {@code bpnetFile} rule.
-     * Sets the reconstructed sequence and adds all collected pairs to the structure builder.
+     * Sets the reconstructed sequence and adds the collected pairs to the structure builder, in the order of reading.
+     * A pair with a position outside the sequence (a serial number below 1 or above the number of residues) is skipped
+     * with a warning.
      *
      * @param ctx the parse tree context
      */
     @Override
     public void exitBpnetFile(BpnetGrammarParser.BpnetFileContext ctx) {
         structureBuilder.setSequence(sequence.toString());
-        pairs.values().forEach(pair -> structureBuilder.addPair(pair));
-        logger.info("Finished bpnet file: sequence length = {}, total pairs = {}", sequence.length(), pairs.size());
+        int length = sequence.length();
+        int added = 0;
+        for (Pair pair : pairs.values()) {
+            if (pair.getPos1() < 0 || pair.getPos2() < 0 || pair.getPos1() >= length || pair.getPos2() >= length) {
+                logger.warn(
+                    "Skipping pair {}-{}: a serial number is outside the sequence of {} residues (the serial numbers go from 1 to {})",
+                    pair.getPos1() + 1,
+                    pair.getPos2() + 1,
+                    length,
+                    length
+                );
+                continue;
+            }
+            structureBuilder.addPair(pair);
+            added++;
+        }
+        logger.info("Finished bpnet file: sequence length = {}, total pairs = {}", length, added);
     }
 
     /**

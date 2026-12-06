@@ -41,6 +41,9 @@ public class ParserFactory {
      */
     private static final Pattern FR3D_TEXT_LINE = Pattern.compile("[^|\\t]*(?:\\|[^|\\t]*){3}\\|-?\\d+(?:\\|[^|\\t]*)*\\t");
 
+    /** The character that a UTF-8 byte order mark decodes to. */
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
+
     /** The start of a line of the residue map of a Barnaba output on a compacted PDB file. */
     private static final Pattern BARNABA_MAP_LINE = Pattern.compile("^# residue-map ", Pattern.MULTILINE);
 
@@ -65,7 +68,8 @@ public class ParserFactory {
 
     /**
      * Automatically detects the tool type by scanning the first kilobytes
-     * of the input stream for format-specific signatures.
+     * of the input stream for format-specific signatures. An initial UTF-8 byte order mark is ignored, as the
+     * parsers ignore it.
      *
      * <p>The detection heuristics, derived from the ANTLR grammars, are:
      * <ol>
@@ -98,6 +102,8 @@ public class ParserFactory {
         inputStream.reset();
 
         String preview = new String(buf, StandardCharsets.UTF_8);
+        // the rules for JSON look at the first character after trim(), which does not remove the mark
+        if (preview.startsWith(BYTE_ORDER_MARK)) preview = preview.substring(1);
 
         if (preview.contains("BEGIN_base-pair")) return ToolType.RNAVIEW;
         if (preview.contains("Residue conformations")) return ToolType.MCANNOTATE;
