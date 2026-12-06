@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  *       {@code "A.C190^A"} into a nucleotide letter (or {@code "N"} for non‑standard residues), a PDB position
  *       number and, from the {@code ^X} suffix, an insertion code.</li>
  *   <li>Extracting the chain prefix (e.g. {@code "A"} in {@code "A.G2"}) into a {@link ResidueId}
- *       per residue, previously discarded entirely.</li>
+ *       per residue.</li>
  *   <li>Keeping the raw, non‑"N"-normalised residue code (e.g. {@code "GTP"}) in that same
  *       {@link ResidueId}, while {@code nt1}/{@code nt2} stay normalised on
  *       {@link Pair#getNucleotide1()}/{@link Pair#getNucleotide2()} for compatibility.</li>
@@ -56,8 +56,7 @@ import org.slf4j.LoggerFactory;
  *       structure's header info under the key {@code "Tool Version"}.</li>
  *   <li>Reading {@code metadata.str_id} (only present in the "full" JSON variant) into the
  *       structure's header info under the key {@code "PDB ID"}.</li>
- *   <li>Reading each pair's {@code "Saenger"} field (e.g. {@code "19-XIX"}), previously
- *       never read.</li>
+ *   <li>Reading each pair's {@code "Saenger"} field (e.g. {@code "19-XIX"}).</li>
  * </ul>
  *
  * @author Francesco Palozzi
@@ -449,7 +448,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 return;
             }
 
-            // The chain prefix (e.g. "A" in "A.G2"), discarded until now.
+            // The chain prefix (e.g. "A" in "A.G2") is kept in the ResidueId.
             // rawBase (parsed[2]) keeps the pre-"N"-normalisation code (e.g. "GTP"),
             // while nucleotide1/nucleotide2 above stay normalised for BpseqExporter compatibility.
             ResidueId residueId = new ResidueId.Builder()

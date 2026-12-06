@@ -21,7 +21,7 @@ package it.unicam.cs.bdslab.rna2dunifier.models;
  * code, residue name) come from the output of the seven annotation tools, with the numbering
  * the tool reports. The {@code label*} fields ({@link #getLabelAsymId()},
  * {@link #getLabelSeqId()}) exist for the mmCIF reference numbering: no tool reports them, so
- * they stay {@code null} until a reference numbering fills them in.
+ * they are {@code null} unless the alignment onto a reference numbering fills them in.
  *
  * <p>Every field is optional: a tool may not report a given piece of information,
  * in which case the corresponding accessor returns {@code null} rather than an
@@ -120,8 +120,9 @@ public final class ResidueId {
 
     /**
      * Returns the PDB insertion code, if the source tool reports one.
-     * It is set by the x3dna‑DSSR listener and by the listener of the text format of FR3D; the
-     * other listeners do not set it. bpnet's format has an insertion code column, but it
+     * It is set by the listeners of x3dna‑DSSR (suffix {@code ^X} of the identifier), mc‑annotate (after a
+     * dot, as in {@code A190.A}) and the text format of FR3D, and by the Barnaba listener when the file has a
+     * residue map; the other listeners (the JSON format of FR3D, RNAview, RNApolis) do not set it. bpnet's format has an insertion code column, but it
      * always holds the literal {@code "?"} meaning "no insertion code", which the bpnet listener
      * does not store.
      *
@@ -149,8 +150,8 @@ public final class ResidueId {
      * ({@code label_asym_id}), which can differ from {@link #getAuthAsymId()} (the author
      * identifier): in 5LZA the 16S rRNA is {@code label_asym_id} "A" and {@code auth_asym_id} "a".
      *
-     * <p>No listener sets it with today's tools, so it is {@code null}: it will be filled in by the
-     * alignment onto the reference numbering.
+     * <p>No listener sets it, so it is {@code null} unless the alignment onto the reference numbering fills
+     * it in, from an mmCIF reference.
      *
      * @return the label chain identifier, or {@code null} if not available
      */
@@ -163,9 +164,9 @@ public final class ResidueId {
      * ({@code label_seq_id}, that is {@code _entity_poly_seq.num}, from 1 to the length of the
      * sequence), which is not the author number returned by {@link #getAuthSeqId()}.
      *
-     * <p>No listener sets it with today's tools, so it is {@code null}: it will be filled in by the
-     * alignment onto the reference numbering. A residue of the reference sequence without
-     * coordinates will then have a {@code labelSeqId} and no {@code authSeqId}.
+     * <p>No listener sets it, so it is {@code null} unless the alignment onto the reference numbering fills
+     * it in, from an mmCIF reference with the full sequence. A residue of the reference sequence without
+     * coordinates has a {@code labelSeqId} and no {@code authSeqId}.
      *
      * @return the position in the reference sequence, or {@code null} if not available
      */

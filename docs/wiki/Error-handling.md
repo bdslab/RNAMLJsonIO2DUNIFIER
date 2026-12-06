@@ -24,6 +24,11 @@ try {
 - The file is in a valid format for tool A but you passed `ToolType.B`.
 - The file is truncated or corrupted.
 - The tool version produced output with a minor format variation not covered by the grammar.
+- The input is empty or has only blank characters: the message is `line 1:0 the input is empty or has only blank characters`.
+- A lexical or syntax error: the message is `line L:C <description>` of the first error, the error offset of the exception is the column `C`, and no partial result is returned.
+- A number that is out of the range of `int`.
+- An FR3D text file with more than one chain or more than one model. The message gives the line and the column of the first residue of the second chain or model and lists the models and the chains of the file. It is thrown when the file is read, before the alignment to a reference.
+- A Barnaba file with an inconsistent residue map (a malformed `# residue-map` line, an index that appears twice, or a residue index with no entry).
  
 ## Common Causes of `IllegalArgumentException` (auto-detection)
  

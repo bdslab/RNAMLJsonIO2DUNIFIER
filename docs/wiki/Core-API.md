@@ -68,7 +68,7 @@ String bpseq = unifier.processLocal(
 How the reference is used:
  
 - The tool output must describe a **single chain**; `authChainId` is the author chain identifier (`auth_asym_id`) of the chain **of the reference**.
-- A pair is discarded, with a `WARN` log, when one of its residues belongs to a different chain, is not in the reference or has no coordinates.
+- A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: it has no author number, its chain is not the chain of the reference, it is not a residue of the reference with coordinates, its number is ambiguous and the tool does not report insertion codes, or (RNAview and bpnet) its position is outside the residues with coordinates or its author number differs from the one of the reference. How a residue is found depends on the tool (see [[Reference Sequence]]).
 - The reference is read offline (no network access is needed to read it). Only `process` and `parse` with a PDB ID download a file.
 - The way the positions are obtained depends on the reference:
  
@@ -78,7 +78,7 @@ How the reference is used:
 | PDB file | The ordinal (from 1) among the residues with atoms. |
 | mmCIF chain without `_entity_poly_seq` | As for a PDB file; a `WARN` is logged. |
  
-- The nucleotide letter of a modified residue is the one of its parent, as given by `_pdbx_struct_mod_residue` in an mmCIF reference (only if the parent is exactly A, C, G or U); otherwise it is `N`. The residue name is not changed.
+- The nucleotide letter of a modified residue is, for an mmCIF reference with the full sequence, the one of the canonical sequence of the entity at its position (if it is exactly A, C, G or U), otherwise the parent of `_pdbx_struct_mod_residue` (if it is exactly A, C, G or U), otherwise `N`. A chain without the full sequence uses only the parent, and a PDB reference gives `N`. The residue name is not changed.
  
 Errors:
  
@@ -87,7 +87,7 @@ Errors:
 | `NullPointerException` | An argument is `null` (thrown before anything is read or downloaded). |
 | `IllegalArgumentException` | `authChainId` is blank, `modelNumber` is below 1, the PDB ID is not valid, the chain or the model is not in the reference, the reference type is unknown, the tool cannot be detected, or (RNApolis) the lengths do not match. |
 | `IOException` | The tool output or the reference cannot be read or downloaded. |
-| `ParseException` | The tool output does not conform to the expected format. |
+| `ParseException` | The tool output does not conform to the expected format: a lexical or syntax error, an empty input or one with only blank characters, a number out of the range of `int`, or an FR3D text file with more than one chain or model. The message is `line L:C <description>` and the error offset is the column `C`. |
  
 > **Note on `OutputFormat`:** `BPSEQE` gives the full extended BPSEQ (all 12 Leontis–Westhof columns); `BPSEQ` gives the canonical BPSEQ (one row per position, with the cWW partner or `0`).
  

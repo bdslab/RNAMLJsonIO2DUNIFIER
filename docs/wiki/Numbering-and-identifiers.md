@@ -39,13 +39,13 @@ Without a reference, the position is decided by each tool parser. The tables of 
  
 | Tool | Position without a reference | Sequence |
 |------|------------------------------|----------|
-| FR3D | A dense rank among the residue numbers that appear in the file (the pairs and the modified residues): residues that take part in no pair are not counted | Not reported |
+| FR3D | A dense rank among the residues that appear in the file, ordered by number and then by insertion code (JSON format: the pairs and the modified residues; text format: the residues of the pairs): residues that take part in no pair are not counted | Not reported |
 | RNAview | The number that RNAview assigns to the residue in the first column of every pair (`1_29,`) | Not reported |
 | RNApolis | The index in the sequence and in the dot-bracket strings | Reported |
 | mc-annotate | The index of the residue in the `Residue conformations` section | Reported |
 | Barnaba | The ordinal over the residues listed in the `# sequence` line; the residues that Barnaba skips are not counted | Reported (without the skipped residues) |
 | bpnet | The serial number in the first column of the file | Reported |
-| x3dna-DSSR | A dense rank among the residue numbers that appear in the pairs | Not reported |
+| x3dna-DSSR | A dense rank among the residues that appear in the pairs, ordered by number and, with the same number, the one without insertion code first | Not reported |
  
 The result of reading the seven samples of chain B of 4PLX. `positions` gives the lowest and the highest position used by a pair, and the last column the identity of the first residue of the pair with the lowest positions; every tool refers to its own positions:
  
@@ -100,13 +100,15 @@ The positions of the different tools do not agree: they are the numbers of each 
  
 | Tool | Author number | Author chain | Insertion code | Residue name |
 |------|:-------------:|:------------:|:--------------:|:------------:|
-| FR3D | Yes (`seq_id`) | Only in the file header | No | Yes |
-| RNAview | Yes | Yes | No | Yes |
+| FR3D | Yes (`seq_id` in the JSON format) | Text format: yes. JSON format: only in the file header | Text format: yes. JSON format: no | Yes |
+| RNAview | Yes | Yes (it can be shortened) | No | Yes |
 | RNApolis | No | No | No | No |
-| mc-annotate | Yes | Yes | No | Yes |
-| Barnaba | Yes | No | No | No (the nucleotide letter is used) |
+| mc-annotate | Yes | Yes | Yes (`A190.A`) | Yes |
+| Barnaba | Yes | No | Only with `# residue-map` lines | No (the nucleotide letter is used) |
 | bpnet | Yes | Yes | No (its insertion-code column is always `?` and is not stored) | Yes |
-| x3dna-DSSR | Yes | Yes | No | Yes |
+| x3dna-DSSR | Yes | Yes | Yes (`A.C190^A`) | Yes |
+
+The same table, with the family of alignment that uses each of them, is in [[Reference Sequence]].
  
 When the tool gives no chain, the JSON `structure.authAsymId` is taken from the header of the structure when there is one (FR3D). It is `null` for Barnaba, and for RNApolis without a reference (with a reference RNApolis receives the chain of the reference).
  
@@ -142,7 +144,7 @@ For RNApolis, `authSeqId` is only a copy of the position, not a number of the st
  
 ## The correspondence with a reference
  
-With a reference, every residue has its position in the sequence, its author number (when it has coordinates) and its label number. The author numbers of the tool are used to find the position. For bpnet and chain B of 4PLX, the residues before the gap (positions 56-58, without coordinates) have the same position and number, while the residues after the gap have a position that is larger by three than in the output without the reference:
+With a reference, every residue has its position in the sequence, its author number (when it has coordinates) and its label number. FR3D, x3dna-DSSR, mc-annotate and Barnaba are found by the author number (and the insertion code) that the tool gives; for RNAview and bpnet the position of the tool is the ordinal among the residues with coordinates, checked against the author number (see [[Reference Sequence]]). For bpnet and chain B of 4PLX, the residues before the gap (positions 56-58, without coordinates) have the same position and number, while the residues after the gap have a position that is larger by three than in the output without the reference:
  
 ```java
 File toolOutput = new File("src/test/resources/rna-output/bpnet/4PLX_B.4PLX_B.out");

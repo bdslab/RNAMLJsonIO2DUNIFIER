@@ -481,7 +481,8 @@ public final class ReferenceReindexer {
         if (byAuthorNumber) {
             setLabels(b, refResidue, reference);
         }
-        // the model of the reference wins over the one of the original (no tool reports one today)
+        // the model of the reference wins over the one of the original (only the text format of FR3D reports a model, and a
+        // file with more than one model is rejected)
         b.setModelId(reference.modelNumber());
         return b.build();
     }

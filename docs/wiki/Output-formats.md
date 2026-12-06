@@ -69,7 +69,7 @@ String result = unifier.process(inputFile, ToolType.FR3D, OutputFormat.BPSEQE);
 |-----|---------|
 | `schemaVersion` | The version of the schema (`"0.4.0"`). |
 | `structure` | `pdbId`, `sequence`, `header`, `modelId`, `authAsymId`, `labelAsymId` and the `provenance` of the analysis (`toolName`, `toolVersion`, `executionDate`). |
-| `residues` | The residue table: `position`, `authSeqId`, `insertionCode`, `residueName` and `labelSeqId`. |
+| `residues` | The residue table: `position`, `authSeqId`, `insertionCode`, `residueName` and `labelSeqId`. It is the only output that has the author number and the insertion code. |
 | `basePairs` | The base pairs: the two residues (by `position`), the family, cis/trans orientation, the two edges, the strand orientation and the Saenger classification. |
 | `stackings` | The stacking interactions. |
 | `baseTriples` | The base triples. |
@@ -101,7 +101,7 @@ String result = unifier.process(inputFile, ToolType.MCANNOTATE, OutputFormat.JSO
  
 ## RNAML
  
-`OutputFormat.RNAML` produces an RNAML document (version 1.1) with the sequence, a single numbering table that runs from 1 to the number of positions, the base pairs, the stackings and the provenance of the analysis (an `analysis` element with the tool name, its version when reported and the execution date). Base triples are not written to RNAML.
+`OutputFormat.RNAML` produces an RNAML document (version 1.1) with the sequence, a single numbering table that runs from 1 to the number of positions, the base pairs, the stackings and the provenance of the analysis (an `analysis` element with the tool name, its version when reported and the execution date). Base triples are not written to RNAML. RNAML has the positions and the sequence, but not the author number and the insertion code of the residues, which are only in the JSON document.
  
 ```xml
 <rnaml version="1.1">

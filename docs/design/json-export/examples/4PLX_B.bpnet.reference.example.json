@@ -2,7 +2,7 @@
   "schemaVersion": "0.4.0",
   "structure": {
     "pdbId": null,
-    "sequence": "NGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAN",
+    "sequence": "GGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAA",
     "header": { },
     "modelId": 1,
     "authAsymId": "B",

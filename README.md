@@ -144,9 +144,10 @@ EnrichedRNASecondaryStructure model = unifier.parseLocal(
 
 - Every method also exists without the `ToolType` (it is then detected automatically), with an `InputStream` instead of a `File`, and with a trailing `int modelNumber` (1-based, `1` when omitted) to select the model of the reference.
 - Only the methods that take a PDB ID use the network.
-- A pair is discarded, with a `WARN` log, when one of its residues belongs to a different chain, is not in the reference or has no coordinates.
-- The letter of a modified nucleotide is the one of its parent, as given by the `_pdbx_struct_mod_residue` category of an mmCIF reference; without it (and for a PDB reference) it is `N`.
-- A PDB reference, or an mmCIF chain without `_entity_poly_seq` (a `WARN` is logged), has no full sequence: the positions are the ordinal among the residues with atoms.
+- A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: it has no author number, its chain is not the chain of the reference, it is not a residue of the reference with coordinates, its number is ambiguous in the reference and the tool does not report insertion codes, or (RNAview and bpnet) its position is outside the residues with coordinates or its author number differs from the one of the reference at that position.
+- How a residue is found depends on the tool: by author number and insertion code (FR3D, x3dna-DSSR, mc-annotate, Barnaba), by its ordinal among the residues with coordinates, checked against the chain and the author number (RNAview, bpnet), or by the modelled flags (RNApolis). The capabilities of every tool (insertion code, chain and author number reported, family of alignment) are in the table of [Reference Sequence](docs/wiki/Reference-sequence.md#capabilities-of-every-tool).
+- The letter of a modified nucleotide (a residue whose name is not exactly `A`, `C`, `G` or `U`) in an mmCIF reference with `_entity_poly_seq` is the one that the canonical sequence of the entity (`_entity_poly.pdbx_seq_one_letter_code_can`) has at its position, if it is `A`, `C`, `G` or `U`; otherwise the one of its parent in `_pdbx_struct_mod_residue`; otherwise `N`. An mmCIF chain without `_entity_poly_seq` uses only the parent, and a PDB reference always gives `N`. In 4PLX chain B the positions 1 (`GTP`) and 76 (`A23`) have the letters `G` and `A`.
+- A PDB reference, or an mmCIF chain without `_entity_poly_seq`, has no full sequence: the positions are the ordinal among the residues with atoms. A `WARN` is logged for the mmCIF chain and none for a PDB file.
 
 ---
 
@@ -174,7 +175,7 @@ RNA2DUnifier produces four output formats, selected with the `OutputFormat` enum
 8 U 0
 ```
 
-The canonical BPSEQ is one-to-one. When a position appears in more than one cWW pair, the pairs are sorted by their first position and a pair is kept only if neither of its positions is already used; a discarded pair is reported with a `WARN` log.
+The canonical BPSEQ is one-to-one. When a position appears in more than one cWW pair, the pairs are stably sorted by the position of their first residue and scanned in that order: a pair is kept only if neither of its positions is used by a pair already kept, otherwise it is discarded and reported with a `WARN` log.
 
 **Extended BPSEQ** — the columns `id nt` followed by one column per Leontis–Westhof family, aligned with spaces:
 
@@ -187,7 +188,7 @@ id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
 
 > `0` means no partner of that type. Multiple partners of the same type at one position are comma-separated (e.g., `3,17`).
 
-**JSON** and **RNAML** carry more than the BPSEQ formats. The JSON document lists every base pair with its family, edges, strand orientation and Saenger classification, plus the stackings, the base triples and a table of the residues; the RNAML document lists the base pairs and the stackings (no base triples). Both carry the provenance of the analysis (tool, tool version when the tool reports it, execution date). Without a reference the JSON residue table lists only the residues that take part in an interaction; with a reference it has one entry for every position of the chain, and a residue without coordinates has a `null` `authSeqId`. The structure of both documents is described in the design specifications: [JSON schema](docs/design/json-export/json-schema-spec.md) and [RNAML mapping](docs/design/rnaml-export/rnaml-mapping-spec.md).
+**JSON** and **RNAML** carry more than the BPSEQ formats. The JSON document lists every base pair with its family, edges, strand orientation and Saenger classification, plus the stackings, the base triples and a table of the residues; the RNAML document lists the base pairs and the stackings (no base triples). Both carry the provenance of the analysis (tool, tool version when the tool reports it, execution date). The author number and the insertion code of a residue are written only in the JSON document (`residues`): the RNAML document has the numbering table 1..N and the sequence, and neither of them. Without a reference the JSON residue table lists only the residues that take part in an interaction; with a reference it has one entry for every position of the chain, and a residue without coordinates has a `null` `authSeqId`. The structure of both documents is described in the design specifications: [JSON schema](docs/design/json-export/json-schema-spec.md) and [RNAML mapping](docs/design/rnaml-export/rnaml-mapping-spec.md).
 
 ---
 
@@ -219,12 +220,13 @@ The signals are checked in this order:
 | `BEGIN_base-pair` | RNAview |
 | `Residue conformations` | mc-annotate |
 | `>` **and** `seq ` | RNApolis |
-| `# sequence ` | Barnaba |
+| `# sequence `, or a line that starts with `# residue-map ` | Barnaba |
 | JSON (starting with `{` or `[`) with `"annotations"` | FR3D |
 | JSON (starting with `{` or `[`) with `"pairs"` | x3dna-DSSR |
 | `?` separator + `W:WC`-style tokens | bpnet |
+| First line that is not blank made of five or more fields separated by `\|` (the fifth an integer) followed by a TAB | FR3D (text format) |
 
-If no signature matches, an `IllegalArgumentException` is thrown.
+The text format of FR3D is checked last. An initial UTF-8 byte order mark is ignored. If no signature matches, an `IllegalArgumentException` is thrown.
 
 > The `RnaUnifier` methods wrap the input in a `BufferedInputStream` themselves. Only a direct call to `ParserFactory.detectTool(InputStream)` needs a stream that supports `mark()`/`reset()`.
 
@@ -277,10 +279,11 @@ Place a `logback.xml` on the classpath to configure verbosity:
 - Auto-detection reads only the first **4 096 bytes** — very short files may not be identified
 - Nucleotide positions are **zero-based** internally; output is **1-based** (BPSEQ convention)
 - Stacking interactions are parsed and stored but are **not exported** to BPSEQ and extended BPSEQ (they are in the JSON and RNAML documents)
-- Without a reference, formats without explicit sequence data result in **`N` placeholders** in the output sequence; with a reference the sequence is the one of the reference, and a modified nucleotide gets the letter of its parent only when the mmCIF reference says it (`_pdbx_struct_mod_residue`), otherwise `N`
+- Without a reference, formats without explicit sequence data result in **`N` placeholders** in the output sequence; with a reference the sequence is the one of the reference, and a modified nucleotide gets the letter of the canonical sequence of the entity or of its parent when the mmCIF reference says it (`_entity_poly`, `_pdbx_struct_mod_residue`), otherwise `N`
 - The canonical BPSEQ keeps **one partner per position**: when a position is in several cWW pairs, only the first pair, in the order described in the Output Format section, is kept
 - With a reference, the tool output must describe a **single chain**, and the pairs with a residue that is not in the reference or has no coordinates are discarded
 - The methods that take a PDB ID need **network access** to RCSB
+- The other known limits (insertion codes, RNAview, Barnaba, bpnet, MC-Annotate) are listed in [Known Limitations](docs/wiki/Known-limitations.md)
 - Base triples are written to the JSON document only
 - A direct call to `ParserFactory.detectTool` requires a stream that supports **mark/reset** (`BufferedInputStream`); the `RnaUnifier` methods wrap the input themselves
 
@@ -326,7 +329,7 @@ exporter/
 ## ❗ Error Handling
 
 - `IOException` → file or stream could not be read, or the reference could not be read or downloaded
-- `ParseException` → input does not conform to the expected grammar
+- `ParseException` → the input does not conform to the expected grammar: the message is `line L:C <description>` and the error offset is the column `C`; also for an empty input or one with only blank characters, a number out of the range of `int`, and an FR3D text file with more than one chain or model
 - `IllegalArgumentException` → tool type cannot be auto-detected; with a reference, also a blank chain identifier, a `modelNumber` below 1, an invalid PDB ID, or a chain or model that is not in the reference
 - `NullPointerException` → a `null` argument (thrown before anything is read)
 

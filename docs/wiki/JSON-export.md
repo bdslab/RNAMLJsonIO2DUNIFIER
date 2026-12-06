@@ -38,7 +38,7 @@ One entry per residue. Without a reference, the table has only the residues that
 |-------|---------|
 | `position` | The 1-based position; the key that the interactions use |
 | `authSeqId` | The author number, `null` for a residue without coordinates (see [[Numbering and Identifiers]] for the tools that give no number) |
-| `insertionCode` | The insertion code; `null` for the residues of the interactions, because no tool reports one. With a reference, the other residues take the code of the reference, if any |
+| `insertionCode` | The insertion code; `null` when the residue has none. The tools that report it are x3dna-DSSR, mc-annotate, FR3D (text format) and Barnaba (with a residue map); for the other tools the code of a residue of an interaction is `null` without a reference. With a reference, a residue of an interaction has the code that the tool wrote (`null` for the JSON format of FR3D), or, for RNAview, bpnet and RNApolis, the one of the reference residue; every other residue takes the code of the reference, and a residue without coordinates has `null`. It is written only in the JSON document, not in RNAML |
 | `residueName` | The residue name as the tool writes it (`A23`, `GTP`...) |
 | `labelSeqId` | The position in the full sequence of the reference; only with an mmCIF reference with the full sequence |
  

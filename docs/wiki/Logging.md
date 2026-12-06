@@ -11,7 +11,7 @@ RNA2DUnifier uses **SLF4J** as its logging façade, backed at runtime by **Logba
 | `TRACE` | Fine-grained mapping of individual residues to zero-based indices. |
 | `DEBUG` | Entry/exit of parse sections (residue block, stacking lines, pair lines). |
 | `INFO` | Summary messages at the end of parsing (sequence length, total pairs counted). |
-| `WARN` | Non-fatal anomalies: malformed tokens, skipped uncommon residues, residue number gaps, unrecognised bond strings, pairs whose residues cannot be resolved, pairs discarded by the alignment to a reference (residue of another chain, not in the reference, or without coordinates), canonical pairs discarded because a position already has a partner, an mmCIF chain without `_entity_poly_seq` used as a PDB file. |
+| `WARN` | Non-fatal anomalies: malformed tokens, skipped uncommon residues, residue number gaps, unrecognised bond strings, pairs whose residues cannot be resolved, pairs discarded by the alignment to a reference (residue of another chain, not in the reference, without coordinates, with an ambiguous number, or at a position or with a number that is not the one of the reference), pairs discarded by a parser (FR3D JSON without `seq_id1`, `seq_id2` or `bp`, x3dna-DSSR without `LW`, RNAview with a residue number below 1, bpnet with a serial number outside the sequence), the lines of FR3D text of a family that is not one of the 12 Leontis-Westhof families (one message for each family), canonical pairs discarded because a position already has a partner, an mmCIF chain without `_entity_poly_seq` used as a PDB file, a canonical sequence of the entity that is not used because its length differs from the chain, or that differs from the parent of `_pdbx_struct_mod_residue`. |
  
 ---
  

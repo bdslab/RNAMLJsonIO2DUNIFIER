@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
  *   <li>Preserving which raw edge belongs to which residue in {@link Pair#getFirstEdge()}/
  *       {@link Pair#getSecondEdge()}, since {@link BondType}'s canonicalisation alone cannot</li>
  *   <li>Reading the pair's Saenger classification from the optional trailing {@code SAENGER}
- *       token, previously never read</li>
+ *       token</li>
  * </ul>
  *
  * <p>The actual edge‑pair to bond‑type mapping is delegated to a static inner helper class
@@ -118,7 +118,8 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         this.pairBuilder = new Pair.Builder();
 
         if (ctx.ASSIGNED_NUMBERS() == null || ctx.BASE_PAIR() == null) {
-            // bad format (missing tokens or syntax errors): skip the row instead of crashing
+            // a row without these tokens is skipped instead of crashing (the tree has no syntax error here: the
+            // first one rejects the input before the walk)
             logger.warn("Missing ASSIGNED_NUMBERS or BASE_PAIR in basePairLine: {}", ctx.getText());
             this.pairBuilder = null;
             return;

@@ -56,7 +56,7 @@ for (OutputFormat format : new OutputFormat[] {OutputFormat.BPSEQ, OutputFormat.
  
 ```
 --- BPSEQ (76 lines)
-1 N 0
+1 G 0
 2 G 54
 3 A 0
 --- JSON (962 lines)
@@ -64,7 +64,7 @@ for (OutputFormat format : new OutputFormat[] {OutputFormat.BPSEQ, OutputFormat.
   "schemaVersion": "0.4.0",
   "structure": {
     "pdbId": null,
-    "sequence": "NGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAN",
+    "sequence": "GGAAGGUUUUUCUUUUCCUGAGGCGAAAGUCUCAGGUUUUGCUUUUUGGCCUUUCUUAAAAAAAAAAAAAGCAAAA",
     "header": { },
 --- RNAML (538 lines)
 <?xml version="1.0"?>
@@ -160,7 +160,7 @@ try (InputStream in = new FileInputStream("src/test/resources/rna-output/bpnet/4
  
 ```
 76 rows
-1 N 0
+1 G 0
 2 G 54
 3 A 0
 ```
