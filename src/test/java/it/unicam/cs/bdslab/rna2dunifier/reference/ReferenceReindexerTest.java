@@ -405,7 +405,7 @@ class ReferenceReindexerTest {
         Pair validNoChain = pairOf(16, 17, 30, 40, null, null); // Barnaba and FR3D have no chain: not checked
 
         for (Pair bad : List.of(unmodelled, missing, otherChain, nullNumber, noIdentity, firstBad, secondBad)) {
-            ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(structureOf(bad, valid), ToolType.BPNET, ref);
+            ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(structureOf(bad, valid), ToolType.FR3D, ref);
             assertEquals(1, out.getPairs().size(), "the invalid pair is dropped whole, the valid one stays");
             Pair kept = out.getPairs().get(0);
             assertEquals(9, kept.getPos1());
@@ -415,7 +415,7 @@ class ReferenceReindexerTest {
         // all together, with the valid ones in the middle: order kept
         ExtendedRNASecondaryStructure all = ReferenceReindexer.reindex(
             structureOf(unmodelled, valid, missing, otherChain, validNoChain, nullNumber, noIdentity, firstBad, secondBad),
-            ToolType.BPNET,
+            ToolType.FR3D,
             ref
         );
         assertEquals(2, all.getPairs().size());
@@ -445,7 +445,7 @@ class ReferenceReindexerTest {
             pairOf(2, 3, 18, 17, null, null),
             pairOf(4, 5, 18, 19, "v", "v")
         );
-        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(in, ToolType.BPNET, ref);
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(in, ToolType.FR3D, ref);
 
         assertEquals(1, out.getPairs().size(), "the two pairs with number 17 are discarded");
         assertEquals(18, out.getPairs().get(0).getPos1());
@@ -464,7 +464,7 @@ class ReferenceReindexerTest {
         ChainReference refOnlyCode = new ChainReference("A", 1, ReferenceSource.PDB, onlyCode);
         ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
             structureOf(pairOf(0, 1, 5, 2, "A", "A"), pairOf(2, 3, 2, 3, "A", "A")),
-            ToolType.BPNET,
+            ToolType.FR3D,
             refOnlyCode
         );
         assertEquals(1, out.getPairs().size(), "the pair with number 5 is discarded");
@@ -479,7 +479,7 @@ class ReferenceReindexerTest {
         ChainReference refBoth = new ChainReference("A", 1, ReferenceSource.PDB, both);
         ExtendedRNASecondaryStructure out2 = ReferenceReindexer.reindex(
             structureOf(pairOf(0, 1, 5, 2, "A", "A"), pairOf(2, 3, 5, 3, "A", "A")),
-            ToolType.BPNET,
+            ToolType.FR3D,
             refBoth
         );
         assertTrue(out2.getPairs().isEmpty(), "both pairs use number 5");
@@ -829,7 +829,7 @@ class ReferenceReindexerTest {
     void ambiguousNumberWithoutReportedCodesDiscardsThePair() throws IOException {
         ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
             structureWithCodes(false, pairWithCodes(0, 1, 17, null, 2, null), pairWithCodes(2, 3, 18, null, 3, null)),
-            ToolType.BPNET,
+            ToolType.FR3D,
             reference(F_5LZA_V, "v")
         );
         assertEquals(1, out.getPairs().size(), "the pair with the ambiguous number is discarded");
@@ -841,7 +841,7 @@ class ReferenceReindexerTest {
     void codeOfTheResidueWinsOverTheFlag() throws IOException {
         ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
             structureWithCodes(false, pairWithCodes(0, 1, 17, "A", 2, null)),
-            ToolType.BPNET,
+            ToolType.FR3D,
             reference(F_5LZA_V, "v")
         );
         assertEquals(1, out.getPairs().size());
@@ -856,7 +856,7 @@ class ReferenceReindexerTest {
         for (boolean flag : new boolean[] { true, false }) {
             ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(
                 structureWithCodes(flag, pairWithCodes(0, 1, 5, null, 2, null), pairWithCodes(2, 3, 2, null, 3, null)),
-                ToolType.BPNET,
+                ToolType.FR3D,
                 ref
             );
             assertEquals(1, out.getPairs().size(), "flag " + flag);
@@ -880,7 +880,7 @@ class ReferenceReindexerTest {
 
         ExtendedRNASecondaryStructure unknown = ReferenceReindexer.reindex(
             structureWithCodes(false, pairWithCodes(0, 1, 5, null, 2, null), pairWithCodes(2, 3, 2, null, 3, null)),
-            ToolType.BPNET,
+            ToolType.FR3D,
             ref
         );
         assertEquals(1, unknown.getPairs().size(), "number 5 is ambiguous");

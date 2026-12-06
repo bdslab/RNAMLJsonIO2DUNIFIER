@@ -37,11 +37,14 @@ import org.slf4j.LoggerFactory;
  * produced before the enrichment and the exporters. Its sequence is {@link ChainReference#sequence()}, so the
  * residues of the reference without coordinates are in the sequence and in no pair.
  *
- * <p><strong>Six tools (FR3D, x3dna, mc-annotate, RNAview, Barnaba, bpnet): by author number.</strong> Each side of
- * each pair is looked up in the reference by its author number ({@link ResidueId#getAuthSeqId()}) and insertion code
- * ({@link ResidueId#getInsertionCode()}), among the modelled residues of the reference
- * ({@link ChainReference#findByAuthor(int, String)}). A pair is discarded, with one {@code WARN} that gives the
- * reason, if one of its two residues:
+ * <p>What a tool says about a residue decides how it is found in the reference. There are three families. In all of
+ * them only the modelled residues (the ones with coordinates) can be found, and a pair that cannot be aligned is
+ * discarded as a whole, with one {@code WARN} that gives the reason.
+ *
+ * <p><strong>1. By author number and insertion code (FR3D, x3dna, mc-annotate, Barnaba).</strong> Each side of each
+ * pair is looked up in the reference by its author number ({@link ResidueId#getAuthSeqId()}) and insertion code
+ * ({@link ResidueId#getInsertionCode()}) ({@link ChainReference#findByAuthor(int, String)}). A pair is discarded if
+ * one of its two residues:
  * <ul>
  *   <li>has no {@code ResidueId} or no author number;</li>
  *   <li>has an author chain ({@link ResidueId#getAuthAsymId()}, when not {@code null}) different from
@@ -52,8 +55,8 @@ import org.slf4j.LoggerFactory;
  * <p><strong>Insertion codes.</strong> Whether a residue without a code has none, or the code is simply unknown,
  * depends on the tool: see {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}.
  * <ul>
- *   <li>A residue <em>with</em> a code is looked up by the exact key (number, code), whatever the tool. It is not
- *       identified if the reference has no modelled residue with that number and code.</li>
+ *   <li>A residue <em>with</em> a code is looked up by the exact key (number, code), whether or not the tool reports
+ *       the codes. It is not identified if the reference has no modelled residue with that number and code.</li>
  *   <li>A residue without a code, from a tool that reports the codes, is looked up by the exact key (number, no
  *       code). It is not identified if there is none, also when the number exists with codes only.</li>
  *   <li>A residue without a code, from a tool that does not report the codes, is identified only if its number is
@@ -62,20 +65,50 @@ import org.slf4j.LoggerFactory;
  *       number).</li>
  * </ul>
  *
- * <p><strong>RNApolis: by modelled flags.</strong> It has only the dot-bracket, with no author numbers: the compacted
- * index of a residue (its ordinal among the residues with coordinates) is mapped to the reference position of the
- * corresponding modelled residue. The number of modelled residues of the reference must equal the length of the
- * sequence of the structure, otherwise an {@link IllegalArgumentException} is thrown.
+ * <p><strong>2. By compacted index, with checks (RNAview, bpnet).</strong> The position of a residue in the parsed
+ * structure ({@link Pair#getPos1()}, {@link Pair#getPos2()}: the assigned number of RNAview, the serial number of
+ * bpnet) is already an exact identification: it is the ordinal of the residue among the modelled residues of the
+ * chain. The author number printed by the tool does not carry the insertion code, so it cannot identify the residue,
+ * but with the author chain it checks the index. A pair is discarded if one of its two residues:
+ * <ul>
+ *   <li>has an author chain ({@link ResidueId#getAuthAsymId()}, when not {@code null}) that is not accepted for the
+ *       reference chain (see below);</li>
+ *   <li>has a position beyond the modelled residues of the reference;</li>
+ *   <li>has no {@code ResidueId} or no author number;</li>
+ *   <li>has an author number different from the one of the modelled residue at that index (wrong numbering or
+ *       chain).</li>
+ * </ul>
+ * For each side the chain is checked first, and the {@code WARN} gives the first check that fails.
+ *
+ * <p><strong>Author chain in this family.</strong> bpnet writes it in full: it must be equal to
+ * {@link ChainReference#authChainId()}. RNAview can write it shortened: it is accepted if it is equal to the one of
+ * the reference, or if the one of the reference ends with it. The only shortened chain observed is {@code V} for
+ * {@code AV} (4V9D): the rule by ending is inferred from that example, it is not a guaranteed behaviour of RNAview.
+ * So, with RNAview only, a reference of another chain whose name also ends with the chain read ({@code BV} when the
+ * output is the one of {@code AV}) passes the chain check, and if the two chains have the same numbering they cannot
+ * be told apart. A {@code null} chain is not compared. Neither the sequence of the structure nor its length is used.
+ *
+ * <p><strong>3. By modelled flags (RNApolis).</strong> It has only the dot-bracket, with no author numbers: the
+ * compacted index of a residue (its ordinal among the residues with coordinates) is mapped to the reference position
+ * of the corresponding modelled residue. There is nothing to check the index against, so the number of modelled
+ * residues of the reference must equal the length of the sequence of the structure, otherwise an
+ * {@link IllegalArgumentException} is thrown.
  *
  * <p>Every pair that is kept is rebuilt with all its fields, only the positions and the two {@link ResidueId} changing.
  * The nucleotides of the pair stay those of the tool. If the tool letter and the reference letter are both one of
  * A, C, G, U and differ, a {@code WARN} is logged (wrong numbering or chain), and the pair is kept.
  *
- * <p>The new {@link ResidueId}s copy the fields of the original, then set {@code labelSeqId} (the reference position)
- * only for {@link ReferenceSource#MMCIF_WITH_SEQRES}, and {@code labelAsymId} from
- * {@link ChainReference#labelAsymId()}; what is not available stays {@code null}. Their {@code modelId} is always the
- * model of the reference ({@link ChainReference#modelNumber()}), whatever the original says: the positions and the
- * author numbers come from that model, so the residues are residues of that model.
+ * <p>The new {@link ResidueId}s keep the {@code pdbId} of the original. Their author data are:
+ * <ul>
+ *   <li>family 1: chain, number, insertion code and residue name of the original;</li>
+ *   <li>family 2: chain, number (the one the tool printed) and insertion code of the reference residue, with the
+ *       residue name of the original;</li>
+ *   <li>family 3: chain, number, insertion code and residue name of the reference residue.</li>
+ * </ul>
+ * Then {@code labelSeqId} (the reference position) is set only for {@link ReferenceSource#MMCIF_WITH_SEQRES}, and
+ * {@code labelAsymId} comes from {@link ChainReference#labelAsymId()}; what is not available stays {@code null}.
+ * Their {@code modelId} is always the model of the reference ({@link ChainReference#modelNumber()}), whatever the
+ * original says: the positions and the author data come from that model, so the residues are residues of that model.
  */
 public final class ReferenceReindexer {
 
@@ -85,11 +118,28 @@ public final class ReferenceReindexer {
         throw new UnsupportedOperationException("Utility class");
     }
 
+    /** How the residues of a tool are found in the reference: the three families described above. */
+    private enum Alignment {
+        AUTHOR_NUMBER,
+        COMPACT_INDEX,
+        MODELLED_FLAGS
+    }
+
+    private static Alignment alignmentOf(ToolType toolType) {
+        return switch (toolType) {
+            case FR3D, X3DNA, MCANNOTATE, BARNABA -> Alignment.AUTHOR_NUMBER;
+            case RNAVIEW, BPNET -> Alignment.COMPACT_INDEX;
+            case RNAPOLIS -> Alignment.MODELLED_FLAGS;
+        };
+    }
+
     /**
      * Reindexes a structure onto the reference numbering.
      *
      * @param structure the structure parsed from the output of a tool; not modified
-     * @param toolType  the tool that produced it (RNApolis is aligned by modelled flags, every other tool by author number)
+     * @param toolType  the tool that produced it, which decides how the residues are found: FR3D, x3dna, mc-annotate
+     *                  and Barnaba by author number and insertion code; RNAview and bpnet by compacted index, checked
+     *                  against the author chain and number; RNApolis by compacted index and modelled flags
      * @param reference the reference numbering of the chain
      * @return a new structure with the positions of the reference, without the pairs that cannot be aligned
      * @throws NullPointerException     if an argument is {@code null}
@@ -109,9 +159,11 @@ public final class ReferenceReindexer {
             .setSequence(reference.sequence());
         structure.getHeaderInfo().forEach(builder::addHeaderInfo);
 
-        int kept = toolType == ToolType.RNAPOLIS
-            ? reindexByModelledFlags(structure, reference, builder)
-            : reindexByAuthorNumber(structure, toolType, reference, builder);
+        int kept = switch (alignmentOf(toolType)) {
+            case AUTHOR_NUMBER -> reindexByAuthorNumber(structure, toolType, reference, builder);
+            case COMPACT_INDEX -> reindexByCompactIndex(structure, toolType, reference, builder);
+            case MODELLED_FLAGS -> reindexByModelledFlags(structure, reference, builder);
+        };
 
         int total = structure.getPairs().size();
         logger.info(
@@ -126,7 +178,7 @@ public final class ReferenceReindexer {
     }
 
     // ------------------------------------------------------------------ //
-    //  Six tools: by author number                                        //
+    //  By author number and insertion code                                //
     // ------------------------------------------------------------------ //
 
     /** The outcome of the lookup of one side of a pair: the reference residue, or the reason why there is none. */
@@ -148,19 +200,23 @@ public final class ReferenceReindexer {
                 : lookup(pair.getResidue2(), reportsCodes, reference, toolType, ambiguousLogged);
             String failure = first.failure() != null ? first.failure() : second.failure();
             if (failure != null) {
-                logger.warn(
-                    "{}: pair ({}, {}) discarded: {}",
-                    toolType,
-                    describe(pair.getResidue1()),
-                    describe(pair.getResidue2()),
-                    failure
-                );
+                warnDiscarded(toolType, pair, failure);
                 continue;
             }
             builder.addPair(rebuild(pair, first.residue(), second.residue(), pair.getResidue1(), pair.getResidue2(), reference, toolType));
             kept++;
         }
         return kept;
+    }
+
+    private static void warnDiscarded(ToolType toolType, Pair pair, String failure) {
+        logger.warn(
+            "{}: pair ({}, {}) discarded: {}",
+            toolType,
+            describe(pair.getResidue1()),
+            describe(pair.getResidue2()),
+            failure
+        );
     }
 
     private static Lookup lookup(
@@ -227,6 +283,89 @@ public final class ReferenceReindexer {
     }
 
     // ------------------------------------------------------------------ //
+    //  By compacted index, with checks on the author chain and number     //
+    // ------------------------------------------------------------------ //
+
+    private static int reindexByCompactIndex(
+        ExtendedRNASecondaryStructure structure,
+        ToolType toolType,
+        ChainReference reference,
+        ExtendedRNASecondaryStructure.Builder builder
+    ) {
+        List<ReferenceResidue> modelled = modelledResidues(reference);
+        int kept = 0;
+        for (Pair pair : structure.getPairs()) {
+            Lookup first = lookupByIndex(pair.getPos1(), pair.getResidue1(), modelled, reference, toolType);
+            Lookup second = first.failure() != null
+                ? null
+                : lookupByIndex(pair.getPos2(), pair.getResidue2(), modelled, reference, toolType);
+            String failure = first.failure() != null ? first.failure() : second.failure();
+            if (failure != null) {
+                warnDiscarded(toolType, pair, failure);
+                continue;
+            }
+            builder.addPair(rebuild(pair, first.residue(), second.residue(), pair.getResidue1(), pair.getResidue2(), reference, toolType));
+            kept++;
+        }
+        return kept;
+    }
+
+    /**
+     * The modelled residue at a zero-based compacted index, if the tool gave for it an author chain accepted for the
+     * reference chain and the same author number. The messages count from 1, as the tools do.
+     */
+    private static Lookup lookupByIndex(
+        int index,
+        ResidueId id,
+        List<ReferenceResidue> modelled,
+        ChainReference reference,
+        ToolType toolType
+    ) {
+        if (id != null && !acceptsChain(toolType, id.getAuthAsymId(), reference.authChainId())) {
+            return new Lookup(null, wrongChain(toolType, id.getAuthAsymId(), reference.authChainId()));
+        }
+        if (index < 0 || index >= modelled.size()) {
+            return new Lookup(null, "position " + (index + 1) + " is out of the " + modelled.size() + " modelled residues of the reference");
+        }
+        if (id == null) {
+            return new Lookup(null, "no residue identity");
+        }
+        ReferenceResidue found = modelled.get(index);
+        Integer number = id.getAuthSeqId();
+        if (number == null) {
+            return new Lookup(
+                null,
+                "modelled residue " + (index + 1) + ": the tool gives no author number, the reference has " + found.authSeqId()
+            );
+        }
+        if (!number.equals(found.authSeqId())) {
+            return new Lookup(
+                null,
+                "modelled residue " + (index + 1) + ": the tool gives author number " + number + ", the reference has "
+                    + found.authSeqId() + " (wrong numbering or chain?)"
+            );
+        }
+        return new Lookup(found, null);
+    }
+
+    /**
+     * Whether the author chain read by a tool of the compacted index can be the reference chain: not read, equal, or,
+     * for RNAview only, the end of the reference chain (inferred from {@code V} written for {@code AV}).
+     */
+    private static boolean acceptsChain(ToolType toolType, String read, String referenceChain) {
+        if (read == null || read.equals(referenceChain)) {
+            return true;
+        }
+        return toolType == ToolType.RNAVIEW && referenceChain.endsWith(read);
+    }
+
+    private static String wrongChain(ToolType toolType, String read, String referenceChain) {
+        return toolType == ToolType.RNAVIEW
+            ? "chain " + read + " is neither the reference chain " + referenceChain + " nor its ending"
+            : "chain " + read + " is not the reference chain " + referenceChain;
+    }
+
+    // ------------------------------------------------------------------ //
     //  RNApolis: by modelled flags                                        //
     // ------------------------------------------------------------------ //
 
@@ -235,12 +374,7 @@ public final class ReferenceReindexer {
         ChainReference reference,
         ExtendedRNASecondaryStructure.Builder builder
     ) {
-        List<ReferenceResidue> modelled = new ArrayList<>();
-        for (ReferenceResidue r : reference.residues()) {
-            if (r.modelled()) {
-                modelled.add(r);
-            }
-        }
+        List<ReferenceResidue> modelled = modelledResidues(reference);
         String sequence = structure.getSequence();
         int sequenceLength = sequence == null ? 0 : sequence.length();
         if (sequenceLength == 0) {
@@ -280,6 +414,17 @@ public final class ReferenceReindexer {
     //  Common                                                             //
     // ------------------------------------------------------------------ //
 
+    /** The residues of the reference with coordinates, in order: the index in this list is the compacted index. */
+    private static List<ReferenceResidue> modelledResidues(ChainReference reference) {
+        List<ReferenceResidue> modelled = new ArrayList<>();
+        for (ReferenceResidue r : reference.residues()) {
+            if (r.modelled()) {
+                modelled.add(r);
+            }
+        }
+        return modelled;
+    }
+
     private static Pair rebuild(
         Pair pair,
         ReferenceResidue ref1,
@@ -291,7 +436,7 @@ public final class ReferenceReindexer {
     ) {
         checkLetter(pair.getNucleotide1(), ref1, toolType);
         checkLetter(pair.getNucleotide2(), ref2, toolType);
-        boolean fromReference = toolType == ToolType.RNAPOLIS;
+        Alignment alignment = alignmentOf(toolType);
         return new Pair.Builder()
             .setPos1(ref1.position() - 1)
             .setPos2(ref2.position() - 1)
@@ -303,34 +448,37 @@ public final class ReferenceReindexer {
             .setStrandOrientation(pair.getStrandOrientation())
             .setSaengerClassification(pair.getSaengerClassification())
             .setStackingTopology(pair.getStackingTopology())
-            .setResidue1(residueId(original1, ref1, reference, fromReference))
-            .setResidue2(residueId(original2, ref2, reference, fromReference))
+            .setResidue1(residueId(original1, ref1, reference, alignment))
+            .setResidue2(residueId(original2, ref2, reference, alignment))
             .build();
     }
 
     /**
-     * Builds the new {@link ResidueId}. With the author numbering of the tool ({@code fromReference == false}) it
-     * copies the original; for RNApolis, which reports no residue identity, the author data come from the reference
-     * residue (they are real data of the reference).
+     * Builds the new {@link ResidueId}. By author number it copies the author data of the original, which are what
+     * identified the residue. Otherwise the author data come from the reference residue, which was identified by its
+     * index: for RNAview and bpnet the residue name stays the one of the tool; RNApolis reports no residue identity.
      */
     private static ResidueId residueId(
         ResidueId original,
         ReferenceResidue refResidue,
         ChainReference reference,
-        boolean fromReference
+        Alignment alignment
     ) {
-        ResidueId.Builder b = fromReference ? residueIdBuilder(refResidue, reference) : new ResidueId.Builder();
+        boolean byAuthorNumber = alignment == Alignment.AUTHOR_NUMBER;
+        ResidueId.Builder b = byAuthorNumber ? new ResidueId.Builder() : residueIdBuilder(refResidue, reference);
         if (original != null) {
             b.setPdbId(original.getPdbId());
-            if (!fromReference) {
+            if (byAuthorNumber) {
                 b
                     .setAuthAsymId(original.getAuthAsymId())
                     .setAuthSeqId(original.getAuthSeqId())
-                    .setInsertionCode(original.getInsertionCode())
-                    .setResidueName(original.getResidueName());
+                    .setInsertionCode(original.getInsertionCode());
+            }
+            if (alignment != Alignment.MODELLED_FLAGS) {
+                b.setResidueName(original.getResidueName());
             }
         }
-        if (!fromReference) {
+        if (byAuthorNumber) {
             setLabels(b, refResidue, reference);
         }
         // the model of the reference wins over the one of the original (no tool reports one today)
@@ -347,7 +495,8 @@ public final class ReferenceReindexer {
      * and build it.
      *
      * <p>It is the single place where a {@link ResidueId} is built from a {@link ReferenceResidue}: the reindexer
-     * uses it for RNApolis, and the enrichment uses it for the residues of the reference without interactions.
+     * uses it for the residues identified by their index (RNAview, bpnet, RNApolis), and the enrichment uses it for
+     * the residues of the reference without interactions.
      *
      * @param residue   the residue of the reference
      * @param reference the reference the residue belongs to
