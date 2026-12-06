@@ -20,9 +20,9 @@ package it.unicam.cs.bdslab.rna2dunifier.models;
  * A stacking interaction between two residues.
  *
  * <p>Built from {@link Pair} entries whose {@link BondType} is {@link BondType#STACKING} —
- * data already present in {@link ExtendedRNASecondaryStructure#getPairs()} today, but
+ * data present in {@link ExtendedRNASecondaryStructure#getPairs()}, but
  * excluded from {@code BpseqExporter}'s extended BPSEQ columns (which only cover the
- * 12 Leontis‑Westhof families). This class is where that data is finally kept instead of
+ * 12 Leontis‑Westhof families). This class is where that data is kept instead of
  * discarded.
  *
  * <p>Instances are immutable; a {@link Builder} is provided for construction.
@@ -65,7 +65,7 @@ public final class StackingInteraction extends Interaction {
     /**
      * Returns the topology of this stacking interaction, verbatim as reported by the source
      * tool — e.g. {@code "upward"}, {@code "downward"}, {@code "outward"}, or {@code "inward"}
-     * (RNAPDBee terminology). mc‑annotate only today: it is the only one of the
+     * (RNAPDBee terminology). mc‑annotate only: it is the only one of the
      * seven tools that reports a per‑stack topology; confirmed by direct inspection of every
      * other tool's real sample data. Describes the relative orientation of the two stacked
      * bases' rings — <strong>not</strong> coaxial stacking between helices, which the relator

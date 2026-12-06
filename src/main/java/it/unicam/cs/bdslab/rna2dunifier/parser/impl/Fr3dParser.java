@@ -50,8 +50,8 @@ import org.antlr.v4.runtime.tree.ParseTree;
  * <p>The input is read as UTF-8, and an initial byte order mark is ignored. An input that is empty or has only blank
  * characters is rejected, and so is an input with a lexical or syntax error: the parsing fails with a {@link ParseException}
  * whose message is {@code line L:C <description>} and whose error offset is the column {@code C}, and no partial result is
- * built. A line that does not belong to the format, or a character that the grammar does not allow, no longer gives an
- * empty or reduced structure without a report, as it did when ANTLR recovered by itself.
+ * built. A line that does not belong to the format, or a character that the grammar does not allow, never gives an
+ * empty or reduced structure without a report: the parser does not recover from an error by itself.
  *
  *
  * @author Francesco Palozzi

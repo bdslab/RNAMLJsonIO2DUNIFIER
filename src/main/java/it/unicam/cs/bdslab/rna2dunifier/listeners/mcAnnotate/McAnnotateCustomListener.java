@@ -44,12 +44,12 @@ import org.slf4j.LoggerFactory;
  *   <li>Base‑pair lines – creates base‑pair interactions with proper bond types</li>
  *   <li>Base‑pair lines – reads the pair's strand orientation ({@code "antiparallel"}/
  *       {@code "parallel"}) from the same {@code ORIENTATION} token already used for
- *       cis/trans, previously discarded</li>
+ *       cis/trans</li>
  *   <li>Base‑pair lines – reads the pair's Saenger classification from the optional
- *       trailing {@code SAENGER} token, previously never read</li>
+ *       trailing {@code SAENGER} token</li>
  *   <li>Adjacent and non‑adjacent stacking lines – reads the stacking topology from the
  *       {@code DIRECTION} token ({@code "upward"}/{@code "downward"}/{@code "outward"}/
- *       {@code "inward"}), previously discarded</li>
+ *       {@code "inward"})</li>
  * </ul>
  * The listener reconstructs the sequence from the residue lines and identifies every residue by chain,
  * number (zero and negative numbers included) and insertion code, written after a dot ({@code A190.A}).
@@ -305,7 +305,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String bondText = (ctx.BOND() != null && !ctx.BOND().isEmpty()) ? ctx.BOND().getFirst().getText() : null;
         TerminalNode orientation = null;
         // The grammar's ORIENTATION token also carries the pair's strand
-        // orientation ("antiparallel"/"parallel"), previously never read - captured here
+        // orientation ("antiparallel"/"parallel"), is captured here
         // alongside cis/trans, from the same token list (a basePairLine can have both).
         String strandOrientation = null;
         if (ctx.ORIENTATION() != null) {

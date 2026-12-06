@@ -54,12 +54,12 @@
           "minLength": 1
         },
         "sequence": {
-          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. With a reference it is the reference sequence (N letters): a modified residue has the letter of its parent when the mmCIF reference gives it in _pdbx_struct_mod_residue, 'N' otherwise (always 'N' with a PDB reference). When present, sequence[position-1] is the nucleotide at 'position'.",
+          "description": "Nucleotide sequence as reconstructed by the parser (modified residues normalised as in the BPSEQ model). null when the tool does not provide one (FR3D, RNAview, x3dna-DSSR): it is never rebuilt from the residue table. With a reference it is the reference sequence (N letters): a modified residue has, for an mmCIF reference with the full sequence, the letter that the canonical sequence of the entity has at its position (A, C, G or U), otherwise the letter of its parent when the mmCIF reference gives it in _pdbx_struct_mod_residue, 'N' otherwise (always 'N' with a PDB reference). When present, sequence[position-1] is the nucleotide at 'position'.",
           "type": ["string", "null"],
           "pattern": "^[A-Za-z]+$"
         },
         "header": {
-          "description": "Verbatim copy of ExtendedRNASecondaryStructure.headerInfo. Keys seen today: 'PDB ID' and 'Chain ID' (FR3D), 'strand_name' (RNApolis), 'File name' (Barnaba), 'PDB ID' or 'Tool Version' (x3dna-DSSR, depending on the JSON variant). Empty object when the tool reports nothing. Deliberately duplicates 'PDB ID' (already in pdbId) and 'Tool Version' (already in provenance.toolVersion): kept lossless on purpose.",
+          "description": "Verbatim copy of ExtendedRNASecondaryStructure.headerInfo. Keys seen in the sample files: 'PDB ID' and 'Chain ID' (FR3D), 'strand_name' (RNApolis), 'File name' (Barnaba), 'PDB ID' or 'Tool Version' (x3dna-DSSR, depending on the JSON variant). Empty object when the tool reports nothing. Deliberately duplicates 'PDB ID' (already in pdbId) and 'Tool Version' (already in provenance.toolVersion): kept lossless on purpose.",
           "type": "object",
           "additionalProperties": { "type": "string" }
         },
@@ -90,7 +90,7 @@
           "type": ["integer", "null"]
         },
         "insertionCode": {
-          "description": "PDB insertion code. No tool reports a real one (bpnet's column always holds '?', meaning none, and it is not stored): it is null for the residues of the interactions; with a reference, the residues without interactions take the insertion code of the reference, if it has one (see SPEC, open question Q2).",
+          "description": "PDB insertion code, null when the residue has none or the tool does not report it. x3dna-DSSR, mc-annotate, FR3D (text format) and Barnaba (with a residue map) report it; FR3D (JSON format), RNAview, RNApolis and bpnet do not (bpnet's column always holds '?', meaning none, and it is not stored). With a reference, the residues without interactions, and the residues of RNAview, bpnet and RNApolis, take the insertion code of the reference, if it has one (see SPEC, open question Q2).",
           "type": ["string", "null"]
         },
         "residueName": {

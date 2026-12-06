@@ -22,8 +22,8 @@ import java.util.List;
  * A base triple: three residues where at least two of the three possible pairwise
  * interactions exist.
  *
- * <p>None of the seven supported tools report base triples explicitly today, so every
- * triple produced by this session's enrichment logic has {@link #isConfirmedByTool()}
+ * <p>None of the seven supported tools reports base triples explicitly, so every
+ * triple produced by the enrichment logic has {@link #isConfirmedByTool()}
  * {@code == false} and {@link #isDerivedFromPairs()} {@code == true}. Should a tool start
  * reporting triples explicitly in the future, {@link #markConfirmed()} provides the hook to
  * flag a derived triple as tool‑confirmed without changing the derivation algorithm.

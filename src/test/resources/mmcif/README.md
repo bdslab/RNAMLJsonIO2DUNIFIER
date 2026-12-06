@@ -40,7 +40,7 @@ identical. It is the test case of a CIF without the full sequence (`_pdbx_poly_s
 NMR structure with 20 models. `2K95.cif` is 2.8 MB, over the limit, so only `_atom_site` was filtered: the rows
 of model 1 are kept (`pdbx_PDB_model_num == 1`, 1,525 of 30,500 rows). Every other block is unchanged.
 One RNA chain A, 48 nucleotides, author numbers 93-184 with a jump (offset 92, then 136).
-The name says `model1` because the file is no longer the original `2K95`.
+The name says `model1` because the file is not the original `2K95`.
 
 ## `5LZA_chain_a_C1prime.cif`
 

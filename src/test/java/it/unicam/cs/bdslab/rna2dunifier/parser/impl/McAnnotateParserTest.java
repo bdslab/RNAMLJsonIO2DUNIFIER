@@ -442,8 +442,8 @@ class McAnnotateParserTest {
     @DisplayName("residue names starting with a digit (4SU, 5MU) are read: no syntax error, every residue line counts")
     void testResidueNamesStartingWithADigit() throws Exception {
         // SYNTHETIC input: lines copied from the real 5LZA chain v output: v8 : 4SU, v20 : H2U, v54 : 5MU,
-        // v55 : PSU; the full file is not used because it also contains an insertion-code residue not
-        // supported here
+        // v55 : PSU; the full file is not used because it also contains a residue with an insertion code (v17.A),
+        // which McAnnotateInsertionCodeParserTest covers
         String text = String.join(
             "\n",
             "Residue conformations -------------------------------------------",

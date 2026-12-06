@@ -123,7 +123,7 @@ public final class BasePairInteraction extends Interaction {
 
     /**
      * Returns the pair's strand orientation, verbatim as reported by the source tool — e.g.
-     * {@code "antiparallel"} or {@code "parallel"} (mc‑annotate only today, from
+     * {@code "antiparallel"} or {@code "parallel"} (only mc‑annotate reports it, from
      * its {@code ORIENTATION} grammar token). Unlike {@link #getFirstEdge()}/
      * {@link #getSecondEdge()}, this is a single, pair‑level value, not one per residue.
      *

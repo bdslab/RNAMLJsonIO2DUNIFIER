@@ -46,7 +46,7 @@ import java.util.TreeSet;
  *
  * <p>The enrichment relies on two sources of data:
  * <ul>
- *   <li>the fields some listeners now populate directly on {@link Pair}
+ *   <li>the fields that some listeners populate directly on {@link Pair}
  *       ({@link Pair#getResidue1()}, {@link Pair#getResidue2()});</li>
  *   <li>structure‑level {@code headerInfo} entries (e.g. FR3D's {@code "PDB ID"} and
  *       {@code "Chain ID"}), used to fill in any {@link ResidueId} fields the listener could
@@ -70,10 +70,10 @@ public final class RnaModelEnricher {
     private static final String CHAIN_ID_HEADER = "Chain ID";
 
     /**
-     * None of the seven supported tools report an NMR model number, and the
-     * relator (2026‑09‑07 meeting) decided {@link ResidueId#getModelId()} should default to
-     * model 1 unconditionally — not merely as a missing‑value fallback — since with today's
-     * tools it is, in practice, always 1 anyway. This is the only "invented" default value
+     * Among the formats of the seven supported tools, only the text format of FR3D reports a model
+     * number (in its unit ids); the other listeners do not set it. The relator (2026‑09‑07 meeting)
+     * decided that {@link ResidueId#getModelId()} is model 1 when no listener set it, since it is, in
+     * practice, always 1 in the sample structures. This is the only "invented" default value
      * authorised anywhere in this codebase; every other optional field stays {@code null} when
      * a tool does not report it. Do not reuse this pattern elsewhere without the same explicit
      * sign‑off.
@@ -290,7 +290,7 @@ public final class RnaModelEnricher {
      * are mutually paired), so candidates are deduplicated on their sorted position triple
      * before being built.
      *
-     * <p>None of the seven supported tools report explicit triples today, so every triple
+     * <p>None of the seven supported tools reports explicit triples, so every triple
      * produced here has {@code confirmedByTool = false} and {@code derivedFromPairs = true}.
      *
      * @param pairingAdjacency  position → set of positions it forms a classified (non‑stacking,
