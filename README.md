@@ -8,9 +8,7 @@ It is designed for researchers and developers who need a reliable, tool-agnostic
 
 ## 📚 Documentation
 
-For detailed documentation please visit the [**RNA2DUnifier Wiki**](https://github.com/bdslab/RNA2DUnifier/wiki).
-
-The same pages are also available in this repository, in the [`docs/wiki/`](docs/wiki/Home.md) folder.
+For detailed documentation please visit the [**RNA2DUnifier Wiki**](https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/wiki).
 
 ---
 
@@ -157,7 +155,7 @@ EnrichedRNASecondaryStructure model = unifier.parseLocal(
 - `process`, `processLocal`, `parse` and `parseLocal` also exist without the `ToolType` (it is then detected automatically), with an `InputStream` instead of a `File`, and with a trailing `int modelNumber` (1-based, `1` when omitted) to select the model of the reference. `processToFile` and `processToFileLocal` take a `File` and also exist without the `ToolType` and with the `modelNumber`.
 - Only the methods that take a PDB ID (`process`, `processToFile`, `parse`) use the network.
 - A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: it has no author number, its chain is not the chain of the reference, it is not a residue of the reference with coordinates, its number is ambiguous in the reference and the tool does not report insertion codes, or (RNAview and bpnet) its position is outside the residues with coordinates or its author number differs from the one of the reference at that position.
-- How a residue is found depends on the tool: by author number and insertion code (FR3D, x3dna-DSSR, mc-annotate, Barnaba), by its ordinal among the residues with coordinates, checked against the chain and the author number (RNAview, bpnet), or by the modelled flags (RNApolis). The capabilities of every tool (insertion code, chain and author number reported, family of alignment) are in the table of [Reference Sequence](docs/wiki/Reference-sequence.md#capabilities-of-every-tool).
+- How a residue is found depends on the tool: by author number and insertion code (FR3D, x3dna-DSSR, mc-annotate, Barnaba), by its ordinal among the residues with coordinates, checked against the chain and the author number (RNAview, bpnet), or by the modelled flags (RNApolis). The capabilities of every tool (insertion code, chain and author number reported, family of alignment) are in the table of [Reference Sequence](https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/wiki/Reference-sequence#capabilities-of-every-tool).
 - The letter of a modified nucleotide (a residue whose name is not exactly `A`, `C`, `G` or `U`) in an mmCIF reference with `_entity_poly_seq` is the one that the canonical sequence of the entity (`_entity_poly.pdbx_seq_one_letter_code_can`) has at its position, if it is `A`, `C`, `G` or `U`; otherwise the one of its parent in `_pdbx_struct_mod_residue`; otherwise `N`. An mmCIF chain without `_entity_poly_seq` uses only the parent, and a PDB reference always gives `N`. In 4PLX chain B the positions 1 (`GTP`) and 76 (`A23`) have the letters `G` and `A`.
 - A PDB reference, or an mmCIF chain without `_entity_poly_seq`, has no full sequence: the positions are the ordinal among the residues with atoms. A `WARN` is logged for the mmCIF chain and none for a PDB file.
 
@@ -295,7 +293,7 @@ Place a `logback.xml` on the classpath to configure verbosity:
 - The canonical BPSEQ keeps **one partner per position**: when a position is in several cWW pairs, only the first pair, in the order described in the Output Format section, is kept
 - With a reference, the tool output must describe a **single chain**, and the pairs with a residue that is not in the reference or has no coordinates are discarded
 - The methods that take a PDB ID need **network access** to RCSB
-- The other known limits (insertion codes, RNAview, Barnaba, bpnet, MC-Annotate) are listed in [Known Limitations](docs/wiki/Known-limitations.md)
+- The other known limits (insertion codes, RNAview, Barnaba, bpnet, MC-Annotate) are listed in [Known Limitations](https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/wiki/Known-limitations)
 - Base triples are written to the JSON document only
 - A direct call to `ParserFactory.detectTool` requires a stream that supports **mark/reset** (`BufferedInputStream`); the `RnaUnifier` methods wrap the input themselves
 
