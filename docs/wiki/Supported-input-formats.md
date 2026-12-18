@@ -89,7 +89,7 @@ mc-annotate produces a plain-text report with a `Residue conformations` section 
 A1-A29 : G-C Ww/Ww pairing antiparallel cis XIX
 ```
  
-The insertion code of a residue is written after a dot: `A190.A` is the residue 190 with the code `A`.
+The insertion code of a residue is written after a dot: `A190.A` is the residue 190 with the code `A`. `A190` and `A190.A` are two residues, and so is the same number in two chains. A residue that is listed twice in the `Residue conformations` section makes the parser throw a `ParseException` with the line and the column of the second occurrence.
 
 ---
  

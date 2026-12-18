@@ -29,6 +29,7 @@ try {
 - A number that is out of the range of `int`.
 - An FR3D text file with more than one chain or more than one model. The message gives the line and the column of the first residue of the second chain or model and lists the models and the chains of the file. It is thrown when the file is read, before the alignment to a reference.
 - A Barnaba file with an inconsistent residue map (a malformed `# residue-map` line, an index that appears twice, or a residue index with no entry).
+- An mc-annotate file that lists the same residue (chain, number and insertion code together) twice in the `Residue conformations` section. The message is `line L:C the residue 'A5' appears twice in the residue list`, with the line and the column of the second occurrence.
  
 ## Common Causes of `IllegalArgumentException` (auto-detection)
  
