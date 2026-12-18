@@ -12,7 +12,7 @@ Every tool numbers the residues in its own way, and the library uses its own pos
  
 ## Do I need the internet?
  
-Only for the methods `process` and `parse` that take a PDB ID: they download the mmCIF file from RCSB. Every other method works offline, including the reading of a local reference file. You can also give your own `CifDownloader`. See [[Getting Started]] and [[Examples]].
+Only for the methods that take a PDB ID (`process`, `processToFile` and `parse`): they download the mmCIF file from RCSB. Every other method works offline, including the reading of a local reference file. You can also give your own `CifDownloader`. See [[Getting Started]] and [[Examples]].
  
 ## Why is there an `N` in the sequence?
  

@@ -48,7 +48,7 @@ The library uses an **ANTLR4-based parser** for each supported tool, ensuring ro
 - Java **21+**
 - Maven **3.8+**
 - Libraries: ANTLR 4 runtime 4.13.2, SLF4J 2.0.17 with Logback 1.5.32, Jackson Databind 2.22.3 and BioJava (`biojava-structure`) 6.0.0 — Maven brings them all as transitive dependencies of the library, so there is nothing to add by hand
-- Network access **only** for the methods that take a PDB ID (`process` and `parse`, which download the mmCIF file from RCSB); every other method works offline, including the reading of a local reference file
+- Network access **only** for the methods that take a PDB ID (`process`, `processToFile` and `parse`, which download the mmCIF file from RCSB); every other method works offline, including the reading of a local reference file
 
 ---
 
@@ -112,6 +112,18 @@ unifier.processToFile(
 );
 ```
 
+With a reference (see below), the result is written in the same way: `processToFileLocal` for a local mmCIF or PDB file, and `processToFile` with a PDB ID, which downloads the mmCIF file from RCSB:
+
+```java
+unifier.processToFileLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, new File("out.bpseq"), OutputFormat.BPSEQ, new File("4PLX.cif"), "B");
+
+unifier.processToFile(
+    new File("4PLX_B.out"), ToolType.BPNET, new File("out.bpseq"), OutputFormat.BPSEQ, "4PLX", "B");
+```
+
+The file is written in UTF-8 and an existing file is overwritten; if the call fails, the file is not created or changed.
+
 ---
 
 ### Parse from an InputStream
@@ -142,8 +154,8 @@ EnrichedRNASecondaryStructure model = unifier.parseLocal(
     new File("4PLX_B.out"), ToolType.BPNET, new File("4PLX.cif"), "B");
 ```
 
-- Every method also exists without the `ToolType` (it is then detected automatically), with an `InputStream` instead of a `File`, and with a trailing `int modelNumber` (1-based, `1` when omitted) to select the model of the reference.
-- Only the methods that take a PDB ID use the network.
+- `process`, `processLocal`, `parse` and `parseLocal` also exist without the `ToolType` (it is then detected automatically), with an `InputStream` instead of a `File`, and with a trailing `int modelNumber` (1-based, `1` when omitted) to select the model of the reference. `processToFile` and `processToFileLocal` take a `File` and also exist without the `ToolType` and with the `modelNumber`.
+- Only the methods that take a PDB ID (`process`, `processToFile`, `parse`) use the network.
 - A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: it has no author number, its chain is not the chain of the reference, it is not a residue of the reference with coordinates, its number is ambiguous in the reference and the tool does not report insertion codes, or (RNAview and bpnet) its position is outside the residues with coordinates or its author number differs from the one of the reference at that position.
 - How a residue is found depends on the tool: by author number and insertion code (FR3D, x3dna-DSSR, mc-annotate, Barnaba), by its ordinal among the residues with coordinates, checked against the chain and the author number (RNAview, bpnet), or by the modelled flags (RNApolis). The capabilities of every tool (insertion code, chain and author number reported, family of alignment) are in the table of [Reference Sequence](docs/wiki/Reference-sequence.md#capabilities-of-every-tool).
 - The letter of a modified nucleotide (a residue whose name is not exactly `A`, `C`, `G` or `U`) in an mmCIF reference with `_entity_poly_seq` is the one that the canonical sequence of the entity (`_entity_poly.pdbx_seq_one_letter_code_can`) has at its position, if it is `A`, `C`, `G` or `U`; otherwise the one of its parent in `_pdbx_struct_mod_residue`; otherwise `N`. An mmCIF chain without `_entity_poly_seq` uses only the parent, and a PDB reference always gives `N`. In 4PLX chain B the positions 1 (`GTP`) and 76 (`A23`) have the letters `G` and `A`.

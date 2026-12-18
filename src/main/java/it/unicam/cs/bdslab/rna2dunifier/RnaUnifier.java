@@ -31,6 +31,7 @@ import it.unicam.cs.bdslab.rna2dunifier.reference.CifDownloader;
 import it.unicam.cs.bdslab.rna2dunifier.reference.RcsbCifDownloader;
 import it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.ParseException;
 import java.util.Objects;
@@ -59,12 +60,14 @@ import org.slf4j.LoggerFactory;
  * <ul>
  *   <li><strong>Without a reference</strong> ({@code process} and {@code processToFile} with the tool output only):
  *       the positions are those that the tool output gives, as they are.</li>
- *   <li><strong>With a reference</strong> ({@code process}, {@code processLocal}, {@code parse} and
- *       {@code parseLocal} with a PDB ID or a local file): the index of every output format is the position of
- *       the residue in the full sequence of the reference chain ({@code _entity_poly_seq.num}, from 1, with the
- *       residues without coordinates included). The reference is an mmCIF file downloaded from RCSB for a PDB ID
- *       ({@code process}, {@code parse}) or a local mmCIF or PDB file ({@code processLocal}, {@code parseLocal}).
- *       The {@code parse} methods return the {@link EnrichedRNASecondaryStructure} instead of a string.</li>
+ *   <li><strong>With a reference</strong> ({@code process}, {@code processToFile}, {@code processLocal},
+ *       {@code processToFileLocal}, {@code parse} and {@code parseLocal} with a PDB ID or a local file): the index of
+ *       every output format is the position of the residue in the full sequence of the reference chain
+ *       ({@code _entity_poly_seq.num}, from 1, with the residues without coordinates included). The reference is an
+ *       mmCIF file downloaded from RCSB for a PDB ID ({@code process}, {@code processToFile}, {@code parse}) or a
+ *       local mmCIF or PDB file ({@code processLocal}, {@code processToFileLocal}, {@code parseLocal}).
+ *       The {@code parse} methods return the {@link EnrichedRNASecondaryStructure} instead of a string, and the
+ *       {@code processToFile} and {@code processToFileLocal} methods write the string to a file.</li>
  * </ul>
  *
  * <p>With a reference, the tool output must describe a single chain, and {@code authChainId} (the author chain
@@ -115,8 +118,8 @@ public class RnaUnifier {
     }
 
     /**
-     * Creates an instance with the given way to obtain the mmCIF of a PDB ID (used by {@code process} and
-     * {@code parse} with a PDB ID); a different one is useful in tests, to avoid the network.
+     * Creates an instance with the given way to obtain the mmCIF of a PDB ID (used by {@code process},
+     * {@code processToFile} and {@code parse} with a PDB ID); a different one is useful in tests, to avoid the network.
      *
      * @param exporter   the BPSEQ exporter
      * @param downloader the downloader of the mmCIF files
@@ -231,7 +234,7 @@ public class RnaUnifier {
     public void processToFile(File inputFile, ToolType toolType, File outputFile, OutputFormat format)
         throws IOException, ParseException {
         String output = process(inputFile, toolType, format);
-        Files.write(outputFile.toPath(), output.getBytes());
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -250,7 +253,7 @@ public class RnaUnifier {
     public void processToFile(File inputFile, File outputFile, OutputFormat format)
         throws IOException, ParseException {
         String output = process(inputFile, format);
-        Files.write(outputFile.toPath(), output.getBytes());
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
     }
 
     // ------------------------------------------------------------------ //
@@ -459,6 +462,115 @@ public class RnaUnifier {
     }
 
     // ------------------------------------------------------------------ //
+    //  processToFile  (reference downloaded from RCSB)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #processToFile(File, ToolType, File, OutputFormat, String, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFile(File toolOutput, ToolType toolType, File outputFile, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        processToFile(toolOutput, toolType, outputFile, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, downloads the mmCIF file of the structure from RCSB, aligns the
+     * positions of the tool to the reference numbering and writes the result, in the requested format, to a file: the
+     * file holds, in UTF-8, the string that {@link #process(File, ToolType, OutputFormat, String, String, int)} returns.
+     * An existing output file is overwritten. If the result cannot be computed, the output file is not created
+     * and an existing one is not changed.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFile(File toolOutput, ToolType toolType, File outputFile, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        String output = process(toolOutput, toolType, format, pdbId, authChainId, modelNumber);
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Same as {@link #processToFile(File, File, OutputFormat, String, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFile(File toolOutput, File outputFile, OutputFormat format, String pdbId, String authChainId)
+        throws IOException, ParseException {
+        processToFile(toolOutput, outputFile, format, pdbId, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, downloads the mmCIF file of the structure from RCSB, aligns the
+     * positions of the tool to the reference numbering and writes the result, in the requested format, to a file: the
+     * file holds, in UTF-8, the string that {@link #process(File, OutputFormat, String, String, int)} returns. It detects the tool automatically.
+     * An existing output file is overwritten. If the result cannot be computed, the output file is not created
+     * and an existing one is not changed.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFile(File toolOutput, File outputFile, OutputFormat format, String pdbId, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(pdbId, "pdbId");
+        Objects.requireNonNull(authChainId, "authChainId");
+        String output = process(toolOutput, format, pdbId, authChainId, modelNumber);
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
+    }
+
+    // ------------------------------------------------------------------ //
     //  processLocal  (local reference file)
     // ------------------------------------------------------------------ //
 
@@ -662,6 +774,115 @@ public class RnaUnifier {
         Objects.requireNonNull(authChainId, "authChainId");
         Reindexed reindexed = reindexed(new ToolInput(null, toolOutput), null, referenceFile, null, authChainId, modelNumber);
         return export(reindexed, format);
+    }
+
+    // ------------------------------------------------------------------ //
+    //  processToFileLocal  (local reference file)
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Same as {@link #processToFileLocal(File, ToolType, File, OutputFormat, File, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFileLocal(File toolOutput, ToolType toolType, File outputFile, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        processToFileLocal(toolOutput, toolType, outputFile, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, aligns the positions of the tool to the reference numbering read from
+     * a local mmCIF or PDB file and writes the result, in the requested format, to a file: the file holds, in UTF-8,
+     * the string that {@link #processLocal(File, ToolType, OutputFormat, File, String, int)} returns.
+     * An existing output file is overwritten. If the result cannot be computed, the output file is not created
+     * and an existing one is not changed.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param toolType the tool that generated the output (determines the parser)
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFileLocal(File toolOutput, ToolType toolType, File outputFile, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(toolType, "toolType");
+        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        String output = processLocal(toolOutput, toolType, format, referenceFile, authChainId, modelNumber);
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Same as {@link #processToFileLocal(File, File, OutputFormat, File, String, int)} but it uses model 1 of the reference.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFileLocal(File toolOutput, File outputFile, OutputFormat format, File referenceFile, String authChainId)
+        throws IOException, ParseException {
+        processToFileLocal(toolOutput, outputFile, format, referenceFile, authChainId, 1);
+    }
+
+    /**
+     * Parses the output of an annotation tool, aligns the positions of the tool to the reference numbering read from
+     * a local mmCIF or PDB file and writes the result, in the requested format, to a file: the file holds, in UTF-8,
+     * the string that {@link #processLocal(File, OutputFormat, File, String, int)} returns. It detects the tool automatically.
+     * An existing output file is overwritten. If the result cannot be computed, the output file is not created
+     * and an existing one is not changed.
+     *
+     * @param toolOutput the output file of the annotation tool, for a single chain
+     * @param outputFile the file where the output will be written
+     * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
+     * @param referenceFile the local reference structure: an mmCIF ({@code .cif}) or a PDB ({@code .pdb}, {@code .ent}) file
+     * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
+     * @param modelNumber the 1-based model of the reference (1 when omitted)
+     * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
+     * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
+     *                                   the chain or the model is not in the reference, the reference type is unknown, the tool
+     *                                   cannot be detected, or (RNApolis) the lengths do not match
+     * @throws IOException              if the tool output or the reference cannot be read or downloaded, or the output file cannot be written
+     * @throws ParseException           if the tool output does not conform to the expected format
+     */
+    public void processToFileLocal(File toolOutput, File outputFile, OutputFormat format, File referenceFile, String authChainId, int modelNumber)
+        throws IOException, ParseException {
+        Objects.requireNonNull(toolOutput, "toolOutput");
+        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(format, "format");
+        Objects.requireNonNull(referenceFile, "referenceFile");
+        Objects.requireNonNull(authChainId, "authChainId");
+        String output = processLocal(toolOutput, format, referenceFile, authChainId, modelNumber);
+        Files.write(outputFile.toPath(), output.getBytes(StandardCharsets.UTF_8));
     }
 
     // ------------------------------------------------------------------ //

@@ -28,8 +28,7 @@ What the library does not do, or does with a rule that may change. Each row says
 | PDB file as a reference | No full sequence: the positions are the ordinal among the residues with atoms, so there are no unmodelled residues, `labelSeqId` and `labelAsymId` are `null` and modified nucleotides have the letter `N`. A residue counts as a nucleotide when BioJava classifies it as one or when it is a `HETATM` residue with the atom `C1'` (provisional rule) | Prefer an mmCIF file |
 | mmCIF chain without `_entity_poly_seq` | Treated as a PDB file, with a `WARN`; `labelAsymId` is filled, `labelSeqId` is `null` | |
 | The letter of a modified nucleotide | For an mmCIF chain with the full sequence, the letter is the one of the canonical sequence of the entity at the position, if it is exactly A, C, G or U; otherwise the parent of `_pdbx_struct_mod_residue`, if it is exactly A, C, G or U; otherwise `N`. A chain without the full sequence uses only the parent, and a PDB file has neither: the letter is `N`. The letter is never deduced from the name | |
-| The network | The methods `process` and `parse` with a PDB ID download the file from RCSB and fail with an `IOException` without network | Download the file and use `processLocal`, or give a `CifDownloader` (see [[Examples]]) |
-| No `processToFile` with a reference | There is no overload that writes the result to a file | Use `processLocal` and write the string (see [[Examples]]) |
+| The network | The methods `process`, `processToFile` and `parse` with a PDB ID download the file from RCSB and fail with an `IOException` without network | Download the file and use `processLocal`, `processToFileLocal`, or give a `CifDownloader` (see [[Examples]]) |
 | BioJava | It writes hundreds of `DEBUG` lines per chain without a `logback.xml`, and its provider setting is global to the JVM during the reading of a reference | See [[Logging]] and [[Migration Guide]] |
  
 ## Output

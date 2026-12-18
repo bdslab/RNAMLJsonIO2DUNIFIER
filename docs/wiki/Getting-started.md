@@ -20,7 +20,7 @@ BioJava brings its own dependencies as well. All together the runtime dependenci
  
 - BioJava reads the reference structure **offline**: no definition of the chemical components is downloaded while a file is read.
 - BioJava 6.0.0 declares Log4j 2 (`log4j-core`, `log4j-api` and the `log4j-slf4j-impl` binding). These modules are excluded in the `pom.xml`, because the library logs with SLF4J and Logback only.
-- The network is needed **only** for the methods that take a PDB ID (`process` and `parse`), which download the mmCIF file from RCSB. Every other method works offline, including the reading of a local reference file.
+- The network is needed **only** for the methods that take a PDB ID (`process`, `processToFile` and `parse`), which download the mmCIF file from RCSB. Every other method works offline, including the reading of a local reference file.
 - JUnit 5 and `json-schema-validator` are used only to test the project and are not transitive.
 ---
  

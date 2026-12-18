@@ -79,7 +79,7 @@ for (OutputFormat format : new OutputFormat[] {OutputFormat.BPSEQ, OutputFormat.
  
 ## 3. Writing to a file
  
-`processToFile` has no variant with a reference. To write the result of a method with a reference, write the string yourself with `Files.writeString`.
+`processToFile` writes the result of a method without a reference. With a reference, `processToFileLocal` (a local reference file) and `processToFile` with a PDB ID (see section 6) write the result of `processLocal` and `process`. The file is written in UTF-8 and an existing file is overwritten; if the call fails, the file is not created or changed. Without a reference:
  
 ```java
 RnaUnifier unifier = new RnaUnifier();
@@ -98,6 +98,27 @@ id nt cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS
 1  G  29  0   0   0   0   0   0   0   0   0   0   0
 2  G  28  0   0   0   0   0   0   0   0   0   0   0
 3  G  27  0   0   0   0   0   0   0   0   0   0   0
+```
+
+With a local reference, bpnet output for chain B of 4PLX:
+
+```java
+RnaUnifier unifier = new RnaUnifier();
+File toolOutput = new File("src/test/resources/rna-output/bpnet/4PLX_B.4PLX_B.out");
+File reference = new File("src/test/resources/mmcif/4PLX.cif");
+File output = File.createTempFile("4PLX_B", ".bpseq");
+
+unifier.processToFileLocal(toolOutput, ToolType.BPNET, output, OutputFormat.BPSEQ, reference, "B");
+System.out.println(Files.readAllLines(output.toPath()).size() + " rows written");
+Files.readAllLines(output.toPath()).stream().limit(3).forEach(System.out::println);
+output.delete();
+```
+
+```
+76 rows written
+1 G 0
+2 G 54
+3 A 0
 ```
  
 ---
@@ -187,6 +208,20 @@ System.out.println(bpseq.lines().count() + " rows");
  
 ```
 76 rows
+```
+
+The same call with `processToFile` writes the result to a file (the `unifier` and the `toolOutput` are the ones above):
+
+```java
+File output = File.createTempFile("4PLX_B", ".json");
+unifier.processToFile(toolOutput, ToolType.BPNET, output, OutputFormat.JSON, "4PLX", "B");
+JsonNode document = new ObjectMapper().readTree(output);
+System.out.println(document.get("residues").size() + " residues, labelAsymId " + document.get("structure").get("labelAsymId"));
+output.delete();
+```
+
+```
+76 residues, labelAsymId "B"
 ```
  
 ---
