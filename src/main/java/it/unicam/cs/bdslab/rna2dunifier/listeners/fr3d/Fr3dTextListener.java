@@ -277,7 +277,7 @@ public class Fr3dTextListener extends Fr3dTextGrammarBaseListener {
     /** As for the JSON format: a residue name of more than one character becomes {@code N} in the pair. */
     private static String sanitizeNucleotide(String name) {
         if (name.length() > 1) {
-            logger.warn("Uncommon residue '{}' – transforming to 'N'", name);
+            logger.warn("Uncommon residue '{}' - transforming to 'N'", name);
             return "N";
         }
         return name;

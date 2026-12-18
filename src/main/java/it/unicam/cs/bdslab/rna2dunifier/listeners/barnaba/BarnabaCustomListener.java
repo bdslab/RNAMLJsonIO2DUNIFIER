@@ -240,7 +240,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
         int index = integer(fields[1], comment, "residue index");
         requireMapEntry(index, comment);
         if (fields[0].length() > 1) {
-            logger.warn("Uncommon residue '{}' – transforming to 'N'", fields[0]);
+            logger.warn("Uncommon residue '{}' - transforming to 'N'", fields[0]);
         }
         // one letter per residue: the length is the number of residues already read
         nucleotidePositionMap.put(index, sequenceBuilder.length());
@@ -394,7 +394,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
                 }
             }
             // Unknown annotation
-            logger.warn("Unknown annotation: '{}' – mapped to UNKNOWN", annotation);
+            logger.warn("Unknown annotation: '{}' - mapped to UNKNOWN", annotation);
             return new EdgeConversion(BondType.UNKNOWN, null, null);
         }
     }

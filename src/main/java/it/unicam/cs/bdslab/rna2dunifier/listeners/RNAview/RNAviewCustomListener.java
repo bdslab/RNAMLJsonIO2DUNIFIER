@@ -130,7 +130,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         String[] posParts = positionsString.split("_");
         if (posParts.length != 2) {
             logger.warn(
-                "Unexpected ASSIGNED_NUMBERS format: '{}' – expected two numbers separated by '_'",
+                "Unexpected ASSIGNED_NUMBERS format: '{}' - expected two numbers separated by '_'",
                 positionsString
             );
             pairBuilder = null;
@@ -141,7 +141,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             int pos1 = Integer.parseInt(posParts[0]) - 1;
             int pos2 = Integer.parseInt(posParts[1]) - 1;
             if (pos1 < 0 || pos2 < 0) {
-                logger.warn("Skipping pair: residue number out of range in '{}' – the numbers start at 1", positionsString);
+                logger.warn("Skipping pair: residue number out of range in '{}' - the numbers start at 1", positionsString);
                 pairBuilder = null;
                 return;
             }
@@ -156,7 +156,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         String basePair = ctx.BASE_PAIR().getText();
         String[] bases = basePair.split("-");
         if (bases.length != 2) {
-            logger.warn("Unexpected BASE_PAIR format: '{}' – expected two bases separated by '-'", basePair);
+            logger.warn("Unexpected BASE_PAIR format: '{}' - expected two bases separated by '-'", basePair);
             pairBuilder = null;
             return;
         }
@@ -201,7 +201,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         }
 
         if (logger.isDebugEnabled()) {
-            logger.debug("Base pair line: {}–{} ({}‑{})", positionsString, basePair, bases[0], bases[1]);
+            logger.debug("Base pair line: {}-{} ({}-{})", positionsString, basePair, bases[0], bases[1]);
         }
     }
 
@@ -250,7 +250,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
     @Override
     public void enterAnnotation(RNAviewGrammarParser.AnnotationContext ctx) {
         if (pairBuilder == null) {
-            logger.warn("Annotation encountered but no valid pair builder – skipping");
+            logger.warn("Annotation encountered but no valid pair builder - skipping");
             return;
         }
         if (ctx.STACKED() != null) {
@@ -263,7 +263,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             pairBuilder.setType(conversion.type()).setFirstEdge(conversion.firstEdge()).setSecondEdge(conversion.secondEdge());
             if (logger.isTraceEnabled()) {
                 logger.trace(
-                    "Annotation: edgePair={}, orientation={} → BondType={}",
+                    "Annotation: edgePair={}, orientation={} -> BondType={}",
                     edgePair,
                     orientation,
                     conversion.type()
@@ -316,7 +316,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         static EdgeConversion convert(String edgePair, String orientation) {
             String prefix = "cis".equals(orientation) ? "c" : "t";
             if (edgePair == null || edgePair.length() < 3 || edgePair.charAt(1) != '/') {
-                logger.warn("Malformed EDGE_PAIR string: '{}' – expected format X/Y", edgePair);
+                logger.warn("Malformed EDGE_PAIR string: '{}' - expected format X/Y", edgePair);
                 return new EdgeConversion(BondType.UNKNOWN, null, null);
             }
             char edge1 = edgePair.charAt(0);
@@ -324,7 +324,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
 
             // Unknown edge characters
             if (edge1 == '.' || edge2 == '.' || edge1 == '?' || edge2 == '?') {
-                logger.warn("Unknown edge character(s) in '{}' – setting bond type to UNKNOWN", edgePair);
+                logger.warn("Unknown edge character(s) in '{}' - setting bond type to UNKNOWN", edgePair);
                 return new EdgeConversion(BondType.UNKNOWN, null, null);
             }
 

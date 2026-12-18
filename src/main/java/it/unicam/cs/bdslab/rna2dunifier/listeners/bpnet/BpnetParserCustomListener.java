@@ -205,7 +205,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         int partnerPosition = integer(ctx.INT().getFirst());
         int partnerAuthSeqId = integer(ctx.INT(1));
         if (type == null) {
-            logger.warn("Bond type is null for pair {}‑{} (bond={})", currentPosition, partnerPosition, bond);
+            logger.warn("Bond type is null for pair {}-{} (bond={})", currentPosition, partnerPosition, bond);
         }
 
         // Same per-character edge resolution getType() already applies
@@ -319,7 +319,7 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         Character mapped = EDGE_MAP.get(edge);
         if (mapped != null) return String.valueOf(mapped);
 
-        logger.warn("Unrecognised edge code '{}' – using '?'", edge);
+        logger.warn("Unrecognised edge code '{}' - using '?'", edge);
         return "?";
     }
 }
