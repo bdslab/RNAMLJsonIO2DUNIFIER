@@ -3,7 +3,7 @@
 Thanks for your interest in contributing!
 
 ## Reporting issues
-- Use the [GitHub issue tracker](https://github.com/bdslab/RNA2DUnifier/issues)
+- Use the [GitHub issue tracker](https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/issues)
 - Include a minimal example file and the expected output
 
 ## Pull requests

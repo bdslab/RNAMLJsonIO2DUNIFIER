@@ -12,7 +12,7 @@
 
     <name>RNA 2D Unifier</name>
     <description>A tool for unifying RNA 2D structures</description>
-    <url>https://github.com/bdslab/RNA2DUnifier</url>
+    <url>https://github.com/bdslab/RNAMLJsonIO2DUNIFIER</url>
 
     <licenses>
         <license>
@@ -37,9 +37,9 @@
     </developers>
 
     <scm>
-        <connection>https://github.com/bdslab/RNA2DUnifier.git</connection>
-        <developerConnection>https://github.com/bdslab/RNA2DUnifier.git</developerConnection>
-        <url>https://github.com/bdslab/RNA2DUnifier/tree/main</url>
+        <connection>https://github.com/bdslab/RNAMLJsonIO2DUNIFIER.git</connection>
+        <developerConnection>https://github.com/bdslab/RNAMLJsonIO2DUNIFIER.git</developerConnection>
+        <url>https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/tree/main</url>
     </scm>
 
     <properties>
