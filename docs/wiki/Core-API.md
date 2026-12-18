@@ -41,18 +41,20 @@ The positions are those that the tool output gives.
  
 ### Methods with a reference
  
-The reference is an mmCIF file downloaded from RCSB for a PDB ID, or a local mmCIF (`.cif`) or PDB (`.pdb`, `.ent`) file. The index of every output format is then the position of the residue in the full sequence of the reference chain (`_entity_poly_seq.num`, from 1, residues without coordinates included). Four methods exist, and each of them has eight overloads:
+The reference is an mmCIF file downloaded from RCSB for a PDB ID, or a local mmCIF (`.cif`) or PDB (`.pdb`, `.ent`) file. The index of every output format is then the position of the residue in the full sequence of the reference chain (`_entity_poly_seq.num`, from 1, residues without coordinates included). Six methods exist: `process`, `processLocal`, `parse` and `parseLocal` have eight overloads each, and `processToFile` and `processToFileLocal` have four each, because the tool output is a `File` and never an `InputStream`:
  
 | Method (shortest overload) | Description |
 |----------------------------|-------------|
 | `String process(File, ToolType, OutputFormat, String pdbId, String authChainId)` | Downloads the mmCIF file of `pdbId` from RCSB, aligns the tool output to the chain `authChainId` and returns the requested format. The downloaded file is temporary and is always deleted. |
+| `void processToFile(File, ToolType, File outputFile, OutputFormat, String pdbId, String authChainId)` | As `process`, but writes the result to `outputFile` (in UTF-8, overwriting an existing file) instead of returning it. If the call fails, the file is not created or changed. |
 | `String processLocal(File, ToolType, OutputFormat, File referenceFile, String authChainId)` | Same, with a local reference file. |
+| `void processToFileLocal(File, ToolType, File outputFile, OutputFormat, File referenceFile, String authChainId)` | As `processLocal`, but writes the result to `outputFile`, as `processToFile` does. |
 | `EnrichedRNASecondaryStructure parse(File, ToolType, String pdbId, String authChainId)` | As `process`, but returns the enriched model instead of a string. |
 | `EnrichedRNASecondaryStructure parseLocal(File, ToolType, File referenceFile, String authChainId)` | As `processLocal`, but returns the enriched model instead of a string. |
  
-The eight overloads of each method are obtained by combining:
- 
-- the tool output as a `File` or as an `InputStream`;
+The overloads are obtained by combining:
+
+- the tool output as a `File` or as an `InputStream` (only a `File` for `processToFile` and `processToFileLocal`);
 - the `ToolType` present, or omitted (the tool is then detected automatically);
 - an optional trailing `int modelNumber`: the 1-based model of the reference (`1` when omitted).
  
@@ -63,13 +65,17 @@ String json = unifier.processLocal(
 // Auto-detection of the tool, model 2 of the reference
 String bpseq = unifier.processLocal(
     new File("4PLX_B.out"), OutputFormat.BPSEQ, new File("4PLX.cif"), "B", 2);
+
+// The same result, written to a file
+unifier.processToFileLocal(
+    new File("4PLX_B.out"), ToolType.BPNET, new File("4PLX_B.json"), OutputFormat.JSON, new File("4PLX.cif"), "B");
 ```
  
 How the reference is used:
  
 - The tool output must describe a **single chain**; `authChainId` is the author chain identifier (`auth_asym_id`) of the chain **of the reference**.
 - A pair is discarded, with a `WARN` log, when one of its residues cannot be found in the reference: it has no author number, its chain is not the chain of the reference, it is not a residue of the reference with coordinates, its number is ambiguous and the tool does not report insertion codes, or (RNAview and bpnet) its position is outside the residues with coordinates or its author number differs from the one of the reference. How a residue is found depends on the tool (see [[Reference Sequence]]).
-- The reference is read offline (no network access is needed to read it). Only `process` and `parse` with a PDB ID download a file.
+- The reference is read offline (no network access is needed to read it). Only the methods with a PDB ID (`process`, `processToFile` and `parse`) download a file.
 - The way the positions are obtained depends on the reference:
  
 | Reference | Positions |

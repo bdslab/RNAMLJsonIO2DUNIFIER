@@ -51,7 +51,7 @@ extended BPSEQ:  48 lines (header + one row per position)
 ## New in the API
  
 - `OutputFormat.JSON` and `OutputFormat.RNAML`, besides the two BPSEQ formats (see [[JSON Export]] and [[RNAML Export]]).
-- The methods with a reference structure: `process` with a PDB ID, `processLocal`, `parse` and `parseLocal` (see [[Reference Sequence]]).
+- The methods with a reference structure: `process` and `processToFile` with a PDB ID, `processLocal`, `processToFileLocal`, `parse` and `parseLocal` (see [[Reference Sequence]]).
 - The enriched model returned by `parse` and `parseLocal` (see [[Enriched Model]]).
 - A constructor that accepts a `CifDownloader`, to avoid the network in tests.
  

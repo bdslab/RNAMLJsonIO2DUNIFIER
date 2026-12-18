@@ -17,8 +17,8 @@ With a reference, the index of **every** output format (BPSEQ, extended BPSEQ, J
  
 | Where it comes from | Methods | File types |
 |---------------------|---------|------------|
-| Downloaded from RCSB for a PDB ID (the temporary file is deleted after use) | `process`, `parse` with `pdbId` | mmCIF |
-| A local file | `processLocal`, `parseLocal` with `referenceFile` | `.cif` (mmCIF), `.pdb`, `.ent` (PDB) |
+| Downloaded from RCSB for a PDB ID (the temporary file is deleted after use) | `process`, `processToFile`, `parse` with `pdbId` | mmCIF |
+| A local file | `processLocal`, `processToFileLocal`, `parseLocal` with `referenceFile` | `.cif` (mmCIF), `.pdb`, `.ent` (PDB) |
  
 The position of a residue is its `_entity_poly_seq.num` (the SEQRES position), counted from 1, with the unmodelled residues included. The file is read offline with BioJava; see [[Core API]] for the signatures.
  
