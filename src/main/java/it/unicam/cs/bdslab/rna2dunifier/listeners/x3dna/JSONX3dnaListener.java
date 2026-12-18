@@ -564,9 +564,9 @@ public class JSONX3dnaListener extends JSONBaseListener {
                 String last = letters.substring(letters.length() - 1);
                 if ("ACGU".contains(last)) {
                     base = last;
-                    if (logger.isDebugEnabled()) logger.debug("Modified residue '{}' – nucleotide '{}' deduced from its last letter", rawBase, base);
+                    if (logger.isDebugEnabled()) logger.debug("Modified residue '{}' - nucleotide '{}' deduced from its last letter", rawBase, base);
                 } else {
-                    logger.warn("Uncommon residue '{}' (original part '{}') – normalising to 'N'", rawBase, residue);
+                    logger.warn("Uncommon residue '{}' (original part '{}') - normalising to 'N'", rawBase, residue);
                     base = "N";
                 }
             }

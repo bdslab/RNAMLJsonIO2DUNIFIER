@@ -113,7 +113,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     public void enterMcAnnotateFile(McAnnotateGrammarParser.McAnnotateFileContext ctx) {
         // a residue without a code has none
         this.structureBuilder = new ExtendedRNASecondaryStructure.Builder().setReportsInsertionCodes(true);
-        if (logger.isDebugEnabled()) logger.debug("Started parsing mc‑annotate file");
+        if (logger.isDebugEnabled()) logger.debug("Started parsing mc-annotate file");
     }
 
     /**
@@ -197,7 +197,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         int index = sequenceBuilder.length() - 1;
         positionMap.put(residue, index);
         rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
-        if (logger.isTraceEnabled()) logger.trace("Mapped {} → index {}", residueId, index);
+        if (logger.isTraceEnabled()) logger.trace("Mapped {} -> index {}", residueId, index);
     }
 
     private String normalizeNucleotide(String token) {
@@ -207,7 +207,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         if (token.length() == 1) {
             return token;
         }
-        if (logger.isDebugEnabled()) logger.debug("Unknown nucleotide token '{}' → 'N'", token);
+        if (logger.isDebugEnabled()) logger.debug("Unknown nucleotide token '{}' -> 'N'", token);
         return "N";
     }
 
@@ -381,7 +381,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      */
     private BondEdges getBondType(TerminalNode orientation, String bond) {
         if (orientation == null || orientation.getText().isEmpty()) {
-            logger.warn("Missing orientation for bond '{}' –> UNKNOWN", bond);
+            logger.warn("Missing orientation for bond '{}' -> UNKNOWN", bond);
             return new BondEdges(BondType.UNKNOWN, null, null);
         }
 
@@ -391,7 +391,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String[] edges = cleanBond.split("/");
 
         if (edges.length < 2) {
-            logger.warn("Malformed bond string '{}' – UNKNOWN", bond);
+            logger.warn("Malformed bond string '{}' - UNKNOWN", bond);
             return new BondEdges(BondType.UNKNOWN, null, null);
         }
 
@@ -457,7 +457,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
     ) {
         Matcher identifiers = PAIR_IDENTIFIER.matcher(pos);
         if (!identifiers.matches()) {
-            logger.warn("Invalid pair identifier '{}' – cannot build pair", pos);
+            logger.warn("Invalid pair identifier '{}' - cannot build pair", pos);
             return null;
         }
 
@@ -467,7 +467,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         Integer zero1 = positionMap.get(first);
         Integer zero2 = positionMap.get(second);
         if (zero1 == null || zero2 == null) {
-            logger.warn("Residues not found in the residue section: {} or {} – skipping pair", identifiers.group(1), identifiers.group(2));
+            logger.warn("Residues not found in the residue section: {} or {} - skipping pair", identifiers.group(1), identifiers.group(2));
             return null;
         }
 

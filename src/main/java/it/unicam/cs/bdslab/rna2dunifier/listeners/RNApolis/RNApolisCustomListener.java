@@ -138,7 +138,7 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
         // Bond type for the current interaction line (applies to all pairs in that line).
         BondType currentInteractionType = BondType.fromString(typeStr);
         if (currentInteractionType == BondType.UNKNOWN) {
-            logger.warn("Unknown interaction type '{}' – pairs will have unknown BondType", typeStr);
+            logger.warn("Unknown interaction type '{}' - pairs will have unknown BondType", typeStr);
         }
         String interactionSeq = ctx.INTERACTION_SEQUENCE().getText();
         if (currentSequence != null && interactionSeq.length() != currentSequence.length()) {
@@ -220,7 +220,7 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
                         pairs.add(p);
                     }
                 } else {
-                    logger.warn("Unrecognised character '{}' at position {} – ignoring", symbol, i);
+                    logger.warn("Unrecognised character '{}' at position {} - ignoring", symbol, i);
                 }
             }
 
@@ -248,7 +248,7 @@ public class RNApolisCustomListener extends RNApolisGrammarBaseListener {
 
             int openPos = stack.pop();
             if (!(openPos < seqLen && closePos < seqLen)) {
-                logger.warn("Skipping pair at ({}, {}) – out of sequence length {}", openPos, closePos, seqLen);
+                logger.warn("Skipping pair at ({}, {}) - out of sequence length {}", openPos, closePos, seqLen);
                 return null;
             }
 
