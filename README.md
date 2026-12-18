@@ -354,6 +354,14 @@ exporter/
 
 ---
 
+## 🙏 Credits
+
+RNA2DUnifier is based on the original library by Francesco Palozzi (University of Camerino). This version extends it and is maintained by Leonardo Castignani (University of Camerino).
+
+The work was carried out at the University of Camerino under the supervision of Prof. Luca Tesei and Prof. Michela Quadrini, with Federico Di Petta.
+
+---
+
 ## 📜 License
 This project is licensed under the **Apache License, Version 2.0** – see the [LICENSE](LICENSE) file for details.
 
