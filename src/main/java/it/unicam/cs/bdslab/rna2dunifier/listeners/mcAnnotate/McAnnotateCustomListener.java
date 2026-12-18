@@ -53,7 +53,8 @@ import org.slf4j.LoggerFactory;
  * </ul>
  * The listener reconstructs the sequence from the residue lines and identifies every residue by chain,
  * number (zero and negative numbers included) and insertion code, written after a dot ({@code A190.A}).
- * The position of a residue is its ordinal among the residue lines. mc-annotate writes the code of every
+ * The position of a residue is its ordinal among the residue lines; a residue that is listed twice rejects the input
+ * with a {@link ParseException}. mc-annotate writes the code of every
  * residue that has one, so the structure declares
  * {@link ExtendedRNASecondaryStructure#reportsInsertionCodes()}.
  *
@@ -164,6 +165,12 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * <p>
      * The first {@code IDENTIFIER} contains the residue identifier (e.g., "A1" or "A190.A"),
      * the second {@code IDENTIFIER} contains the nucleotide type.
+     * <p>
+     * A residue is the chain, the number and the insertion code together: the same number with another insertion code,
+     * or in another chain, is another residue. A residue that is already in the position map makes the input be
+     * rejected, before the sequence or the map change: the walk ends with a {@link ParseCancellationException} whose cause
+     * is a {@link ParseException}, with the message {@code line L:C the residue 'A1' appears twice in the residue list},
+     * where {@code L:C} is the position of the identifier of the second occurrence.
      *
      * @param ctx the parse tree context
      */
@@ -174,9 +181,19 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String nucleotideToken = ctx.IDENTIFIER(1).getText(); // e.g., "A" or "ADE"
         String nucleotide = normalizeNucleotide(nucleotideToken);
 
+        ResidueKey residue = parseResidue(residueId, ctx.IDENTIFIER(0).getSymbol());
+        if (positionMap.containsKey(residue)) {
+            Token token = ctx.IDENTIFIER(0).getSymbol();
+            int column = token.getCharPositionInLine();
+            throw new ParseCancellationException(
+                new ParseException(
+                    "line " + token.getLine() + ":" + column + " the residue '" + residueId + "' appears twice in the residue list",
+                    column
+                )
+            );
+        }
         sequenceBuilder.append(nucleotide);
 
-        ResidueKey residue = parseResidue(residueId, ctx.IDENTIFIER(0).getSymbol());
         int index = sequenceBuilder.length() - 1;
         positionMap.put(residue, index);
         rawResidueNameByIndex.put(index, nucleotideToken); // Raw, pre-normalisation
