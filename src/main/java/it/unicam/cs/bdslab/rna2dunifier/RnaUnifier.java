@@ -72,8 +72,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>With a reference, the tool output must describe a single chain, and {@code authChainId} (the author chain
  * identifier, {@code auth_asym_id}) selects the chain <em>of the reference</em>. A residue whose own author chain,
- * for the tools that report it, is not accepted for that chain (it must be equal to it, and RNAview can also write the
- * last part of it) makes its pair be discarded with a warning; so do the pairs with a residue that cannot be found in
+ * for the tools that report it, is not accepted for that chain (it must be equal to it; RNAview writes the chain in
+ * upper case, so for RNAview the comparison ignores the case, and it can also write the last part of it) makes its pair
+ * be discarded with a warning; so do the pairs with a residue that cannot be found in
  * the reference: it is not in it, has no coordinates, has an ambiguous number or, for RNAview and bpnet, is at a
  * position or has an author number that is not the one of the reference. {@code modelNumber} (1-based, 1 when omitted) selects the model of the reference.
  * Every such method also exists without the {@link ToolType}, which is then detected automatically.
@@ -289,7 +290,8 @@ public class RnaUnifier {
      *
      * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
      * A residue whose own author chain, for the tools that report it, is not accepted for {@code authChainId} (it
-     * must be equal to it, and RNAview can also write the last part of it) makes its pair be discarded, with a warning;
+     * must be equal to it; RNAview writes the chain in upper case, so for RNAview the comparison ignores the case, and
+     * it can also write the last part of it) makes its pair be discarded, with a warning;
      * so do the pairs with a residue that cannot be found in the reference: it is not in it, has no coordinates, has an
      * ambiguous number or, for RNAview and bpnet, is at a position or has an author number that is not the one of the
      * reference. The reference is read
@@ -604,7 +606,8 @@ public class RnaUnifier {
      *
      * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
      * A residue whose own author chain, for the tools that report it, is not accepted for {@code authChainId} (it
-     * must be equal to it, and RNAview can also write the last part of it) makes its pair be discarded, with a warning;
+     * must be equal to it; RNAview writes the chain in upper case, so for RNAview the comparison ignores the case, and
+     * it can also write the last part of it) makes its pair be discarded, with a warning;
      * so do the pairs with a residue that cannot be found in the reference: it is not in it, has no coordinates, has an
      * ambiguous number or, for RNAview and bpnet, is at a position or has an author number that is not the one of the
      * reference. The reference is read
@@ -916,7 +919,8 @@ public class RnaUnifier {
      *
      * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
      * A residue whose own author chain, for the tools that report it, is not accepted for {@code authChainId} (it
-     * must be equal to it, and RNAview can also write the last part of it) makes its pair be discarded, with a warning;
+     * must be equal to it; RNAview writes the chain in upper case, so for RNAview the comparison ignores the case, and
+     * it can also write the last part of it) makes its pair be discarded, with a warning;
      * so do the pairs with a residue that cannot be found in the reference: it is not in it, has no coordinates, has an
      * ambiguous number or, for RNAview and bpnet, is at a position or has an author number that is not the one of the
      * reference. The reference is read
@@ -1108,7 +1112,8 @@ public class RnaUnifier {
      *
      * <p>The output of the tool describes a single chain; {@code authChainId} selects the chain of the reference.
      * A residue whose own author chain, for the tools that report it, is not accepted for {@code authChainId} (it
-     * must be equal to it, and RNAview can also write the last part of it) makes its pair be discarded, with a warning;
+     * must be equal to it; RNAview writes the chain in upper case, so for RNAview the comparison ignores the case, and
+     * it can also write the last part of it) makes its pair be discarded, with a warning;
      * so do the pairs with a residue that cannot be found in the reference: it is not in it, has no coordinates, has an
      * ambiguous number or, for RNAview and bpnet, is at a position or has an author number that is not the one of the
      * reference. The reference is read
