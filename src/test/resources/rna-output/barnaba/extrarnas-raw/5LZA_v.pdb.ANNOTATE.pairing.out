@@ -1,0 +1,46 @@
+# Loading /data/preprocessed/5LZA_v.pdb 
+# Treating nucleotide 4SU8 as U 
+# Treating nucleotide H2U20 as U 
+# Treating nucleotide 5MU54 as U 
+# Treating nucleotide PSU55 as U 
+# /home/barnaba/bin/barnaba ANNOTATE --pdb /data/preprocessed/5LZA_v.pdb 
+#RES1       RES2       ANNO 
+# PDB 5LZA_v.pdb 
+# sequence C_1_0-G_2_0-C_3_0-G_4_0-G_5_0-G_6_0-G_7_0-4SU_8_0-G_9_0-G_10_0-A_11_0-G_12_0-C_13_0-A_14_0-G_15_0-C_16_0-C_17_0-U_17_0-G_18_0-G_19_0-H2U_20_0-A_21_0-G_22_0-C_23_0-U_24_0-C_25_0-G_26_0-U_27_0-C_28_0-G_29_0-G_30_0-G_31_0-C_32_0-U_33_0-C_34_0-A_35_0-U_36_0-A_37_0-A_38_0-C_39_0-C_40_0-C_41_0-G_42_0-A_43_0-A_44_0-G_45_0-A_46_0-U_47_0-C_48_0-G_49_0-U_50_0-C_51_0-G_52_0-G_53_0-5MU_54_0-PSU_55_0-C_56_0-A_57_0-A_58_0-A_59_0-U_60_0-C_61_0-C_62_0-G_63_0-G_64_0-C_65_0-C_66_0-C_67_0-C_68_0-C_69_0-G_70_0-C_71_0-A_72_0-A_73_0-C_74_0-C_75_0-A_76_0
+C_1_0      G_2_0       XXX 
+C_1_0      A_72_0      XXX 
+G_2_0      C_71_0      WWc 
+C_3_0      G_70_0      WCc 
+C_3_0      C_71_0      XXX 
+G_4_0      C_69_0      WCc 
+G_5_0      C_68_0      WCc 
+G_6_0      C_67_0      WCc 
+G_7_0      C_66_0      WCc 
+4SU_8_0    A_14_0      WHt 
+4SU_8_0    A_21_0      SSt 
+G_9_0      C_23_0      XXX 
+G_10_0     C_25_0      WCc 
+G_10_0     G_45_0      HSc 
+A_11_0     U_24_0      WCc 
+G_12_0     C_23_0      WCc 
+C_13_0     G_22_0      WCc 
+A_14_0     A_21_0      HSc 
+G_15_0     C_48_0      WWt 
+C_16_0     A_59_0      SSt 
+G_18_0     PSU_55_0    XXX 
+G_19_0     C_56_0      WWc 
+G_22_0     A_46_0      XXX 
+G_26_0     A_44_0      WWc 
+U_27_0     A_43_0      WCc 
+C_28_0     G_42_0      WCc 
+G_29_0     C_41_0      WCc 
+G_30_0     C_40_0      WCc 
+G_31_0     C_39_0      WCc 
+C_32_0     A_38_0      WWc 
+U_33_0     U_36_0      XXX 
+G_49_0     C_65_0      WCc 
+U_50_0     G_64_0      GUc 
+C_51_0     G_63_0      WCc 
+G_52_0     C_62_0      WCc 
+G_53_0     C_61_0      WCc 
+5MU_54_0   A_58_0      WHt 
