@@ -703,4 +703,61 @@ class ReferenceReindexerCompactIndexTest {
             }
         }
     }
+
+    // ------------------------------------------------------------------ //
+    //  Case of the author chain that RNAview writes                       //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("SINTETICO, RNAview con catena letta V e riferimento v (5LZA): tenuta, perché RNAview scrive la catena in maiuscolo; la catena è quella del riferimento")
+    void syntheticRnaviewUpperCaseChainForLowerCaseReference() throws IOException {
+        // Hand-built structure from the real line of RNAview 5LZA v "1_73, V:     1 C-A    72 V: W/W cis         n/a":
+        // assigned numbers 1 and 73, author numbers 1 and 72, chain written V while the author chain is v.
+        Run run = reindex(structureOf(pair(0, 72, 1, 72, "V")), ToolType.RNAVIEW, reference(F_5LZA_V, "v"));
+
+        assertEquals(1, run.out().getPairs().size());
+        assertEquals(List.of(), run.warnings());
+        assertEquals("v", run.out().getPairs().get(0).getResidue1().getAuthAsymId(), "the chain is the one of the reference");
+        assertEquals("v", run.out().getPairs().get(0).getResidue2().getAuthAsymId(), "the chain is the one of the reference");
+    }
+
+    @Test
+    @DisplayName("SINTETICO, RNAview con catena letta v e riferimento V: tenuta, il confronto ignora le maiuscole in entrambi i versi")
+    void syntheticRnaviewLowerCaseChainForUpperCaseReference() throws IOException {
+        // The same hand-built structure of the real line "1_73, V: 1 C-A 72 V: W/W cis n/a", with the chain written v;
+        // the reference is chain v of 5LZA renamed V.
+        ChainReference refV = reference(F_5LZA_V, "v");
+        ChainReference refUpper = new ChainReference("V", refV.modelNumber(), refV.source(), refV.residues(), refV.labelAsymId());
+        Run run = reindex(structureOf(pair(0, 72, 1, 72, "v")), ToolType.RNAVIEW, refUpper);
+
+        assertEquals(1, run.out().getPairs().size());
+        assertEquals(List.of(), run.warnings());
+        assertEquals("V", run.out().getPairs().get(0).getResidue1().getAuthAsymId(), "the chain is the one of the reference");
+    }
+
+    @Test
+    @DisplayName("SINTETICO, RNAview con catena letta B e riferimento A: scartata, con il messaggio di sempre")
+    void syntheticRnaviewOtherLetterIsStillDiscarded() throws IOException {
+        // The same hand-built structure of the real line "1_73, V: 1 C-A 72 V: W/W cis n/a", with the chain written B;
+        // the reference is chain v of 5LZA renamed A: B is neither A nor its ending, whatever the case.
+        ChainReference refV = reference(F_5LZA_V, "v");
+        ChainReference refA = new ChainReference("A", refV.modelNumber(), refV.source(), refV.residues(), refV.labelAsymId());
+        Run run = reindex(structureOf(pair(0, 72, 1, 72, "B")), ToolType.RNAVIEW, refA);
+
+        assertTrue(run.out().getPairs().isEmpty());
+        assertEquals(1, run.warnings().size());
+        assertTrue(run.warnings().get(0).contains("discarded: chain B is neither the reference chain A nor its ending"), run.warnings().get(0));
+    }
+
+    @Test
+    @DisplayName("SINTETICO, bpnet con catena letta V e riferimento v: scartata, per bpnet la catena resta confrontata in modo esatto")
+    void syntheticBpnetChainCaseIsExact() throws IOException {
+        // The same hand-built structure of the real line of RNAview 5LZA v "1_73, V: 1 C-A 72 V: W/W cis n/a" (there is
+        // no bpnet file with a chain that differs only by the case): chain written V, author chain v.
+        Run run = reindex(structureOf(pair(0, 72, 1, 72, "V")), ToolType.BPNET, reference(F_5LZA_V, "v"));
+
+        assertTrue(run.out().getPairs().isEmpty());
+        assertEquals(1, run.warnings().size());
+        assertTrue(run.warnings().get(0).contains("discarded: chain V is not the reference chain v"), run.warnings().get(0));
+    }
 }

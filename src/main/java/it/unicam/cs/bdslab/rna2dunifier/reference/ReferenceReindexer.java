@@ -23,6 +23,7 @@ import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -81,12 +82,17 @@ import org.slf4j.LoggerFactory;
  * For each side the chain is checked first, and the {@code WARN} gives the first check that fails.
  *
  * <p><strong>Author chain in this family.</strong> bpnet writes it in full: it must be equal to
- * {@link ChainReference#authChainId()}. RNAview can write it shortened: it is accepted if it is equal to the one of
- * the reference, or if the one of the reference ends with it. The only shortened chain observed is {@code V} for
+ * {@link ChainReference#authChainId()}, with the same case. RNAview writes the chain in upper case (the chain
+ * {@code v} of 5LZA is written {@code V}), so for RNAview the comparison ignores the case, both in the equality and in
+ * the rule below. RNAview can also write the chain shortened: it is accepted if it is equal to the one of the
+ * reference, or if the one of the reference ends with it. The only shortened chain observed is {@code V} for
  * {@code AV} (4V9D): the rule by ending is inferred from that example, it is not a guaranteed behaviour of RNAview.
  * So, with RNAview only, a reference of another chain whose name also ends with the chain read ({@code BV} when the
  * output is the one of {@code AV}) passes the chain check, and if the two chains have the same numbering they cannot
- * be told apart. A {@code null} chain is not compared. Neither the sequence of the structure nor its length is used.
+ * be told apart. If the reference file has two chains that differ only by the case (such as {@code v} and {@code V} of
+ * 5LZA), the chain of the reference is always the one that the caller asks for, and the file of RNAview is taken to
+ * describe that single chain. A {@code null} chain is not compared. Neither the sequence of the structure nor its
+ * length is used.
  *
  * <p><strong>3. By modelled flags (RNApolis).</strong> It has only the dot-bracket, with no author numbers: the
  * compacted index of a residue (its ordinal among the residues with coordinates) is mapped to the reference position
@@ -350,13 +356,20 @@ public final class ReferenceReindexer {
 
     /**
      * Whether the author chain read by a tool of the compacted index can be the reference chain: not read, equal, or,
-     * for RNAview only, the end of the reference chain (inferred from {@code V} written for {@code AV}).
+     * for RNAview only, the end of the reference chain (inferred from {@code V} written for {@code AV}). RNAview
+     * writes the chain in upper case, so for RNAview only both comparisons ignore the case; for bpnet the chain must
+     * be exactly the one of the reference.
      */
     private static boolean acceptsChain(ToolType toolType, String read, String referenceChain) {
-        if (read == null || read.equals(referenceChain)) {
+        if (read == null) {
             return true;
         }
-        return toolType == ToolType.RNAVIEW && referenceChain.endsWith(read);
+        if (toolType == ToolType.RNAVIEW) {
+            String readChain = read.toUpperCase(Locale.ROOT);
+            String reference = referenceChain.toUpperCase(Locale.ROOT);
+            return reference.equals(readChain) || reference.endsWith(readChain);
+        }
+        return read.equals(referenceChain);
     }
 
     private static String wrongChain(ToolType toolType, String read, String referenceChain) {
