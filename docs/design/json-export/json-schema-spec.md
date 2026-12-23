@@ -2,17 +2,16 @@
 
 | | |
 |---|---|
-| **Stato** | **Implementato** — `JsonExporter` (Task 17), su schema approvato dal relatore dopo revisione della proposta 0.1.0; rimozione di `originalLabel` (Task 19); residui non modellati, `labelSeqId` e `labelAsymId` con un riferimento mmCIF/PDB (Task #40) |
+| **Stato** | **Implementato** — `JsonExporter`, schema versione 0.4.0 |
 | **Versione schema** | `0.4.0` |
 | **Data** | 2026-11-30 |
-| **Base** | `dev` @ `0724df0` (include il riferimento mmCIF/PDB, Task #35-#38, e l'RNAML 0.3.0, Task #39) |
 | **File collegati** | [`rna2dunifier-structure.schema.json`](rna2dunifier-structure.schema.json) (JSON Schema 2020-12), [`JsonExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporter.java), [esempio mc-annotate](examples/1YMO_A.mcannotate.example.json), [esempio x3dna-DSSR](examples/1YMO_A.x3dna.example.json), [esempio con riferimento mmCIF](examples/4PLX_B.bpnet.reference.example.json), test: [`JsonExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterTest.java), [`JsonExporterSchemaValidationTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterSchemaValidationTest.java), [`JsonExporterReferenceTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterReferenceTest.java) |
 
 Questo documento è il riferimento principale; lo JSON Schema ne è la trascrizione formale, `JsonExporter` ne è l'implementazione e gli esempi ne sono l'illustrazione. Se divergono, prevale questo documento.
 
-Questa versione (0.3.0) recepisce le decisioni prese dal relatore dopo la revisione della proposta 0.1.0 (§1), più la rimozione di `originalLabel` decisa in riunione il 07/10/2026 (Task #19, D11), e descrive l'exporter realmente implementato, non più una proposta.
+Questa versione (0.4.0) descrive l'exporter realmente implementato, non una proposta.
 
-La versione 0.4.0 (Task #40) aggiunge i residui non modellati: con un riferimento mmCIF/PDB la tabella `residues[]` ha una riga per ogni posizione 1…N del riferimento, un residuo senza coordinate si riconosce da `authSeqId = null`, e compaiono `residues[].labelSeqId` e `structure.labelAsymId` (§1.1).
+La versione 0.4.0 aggiunge i residui non modellati: con un riferimento mmCIF/PDB la tabella `residues[]` ha una riga per ogni posizione 1…N del riferimento, un residuo senza coordinate si riconosce da `authSeqId = null`, e compaiono `residues[].labelSeqId` e `structure.labelAsymId` (§1.1).
 
 ---
 
@@ -23,18 +22,18 @@ La versione 0.4.0 (Task #40) aggiunge i residui non modellati: con un riferiment
 | D1 | Un valore non riportato dal tool è **`null` esplicito**; le chiavi non sono mai omesse | forma fissa, validazione stretta, distingue "il tool non lo dice" da "l'exporter ha dimenticato il campo" (§3) |
 | D2 | Tabella `residues` separata; le interazioni referenziano i residui per `position` | ogni residuo ha più campi e compare in molte interazioni: senza tabella si ripeterebbero per coppia |
 | D3 | `pdbId` promosso a `structure.pdbId` | nel modello nasce come voce di `headerInfo` (livello struttura); è uniforme in tutti i campioni |
-| D4 | `modelId`, `authAsymId`, `provenance` promossi a `structure` (non più ripetuti su ogni residuo/interazione) | **decisione del relatore**: un documento è l'analisi di *un* tool su *una* struttura, quindi questi tre valori sono identici su ogni residuo/interazione che il documento contiene; ripeterli è puro overhead. Sostituisce D4 della proposta 0.1.0 (provenienza inline), che risolveva Q3 nella direzione opposta |
+| D4 | `modelId`, `authAsymId`, `provenance` promossi a `structure` (non più ripetuti su ogni residuo/interazione) | Un documento è l'analisi di *un* tool su *una* struttura, quindi questi tre valori sono identici su ogni residuo/interazione che il documento contiene; ripeterli è puro overhead. Sostituisce D4 della versione 0.1.0 del documento (provenienza inline), che risolveva la questione nella direzione opposta |
 | D5 | `annotationType` **eliminato** da `provenance` | era l'unico modo di distinguere coppia/stacking/tripla quando la provenienza era ripetuta ovunque; con la provenienza a livello di documento (D4) l'informazione è già implicita nell'array che contiene l'interazione, quindi il campo è puramente ridondante |
-| D6 | `baseTriples[]` non porta più `confirmedByTool`/`derivedFromPairs` | **decisione del relatore**: in JSON le triple si includono senza flag, perché sono *sempre* derivate per costruzione (nessun tool supportato le riporta); il flag non distinguerebbe mai nulla finché resta così |
-| D7 | `interChain` **rimosso** da `basePairs[]`/`stackings[]` | Task #16: il relatore ha deciso di eliminare il concetto intra/inter-catena dal modello dati, in nessun formato di export |
+| D6 | `baseTriples[]` non porta più `confirmedByTool`/`derivedFromPairs` | In JSON le triple si includono senza flag, perché sono *sempre* derivate per costruzione (nessun tool supportato le riporta); il flag non distinguerebbe mai nulla finché resta così |
+| D7 | `interChain` **rimosso** da `basePairs[]`/`stackings[]` | Il concetto intra/inter-catena è eliminato dal modello dati, in nessun formato di export |
 | D8 | L'exporter è una **proiezione pura**: nessun valore viene calcolato, mappato o normalizzato in fase di export | le regole di fedeltà stanno nei listener/enricher, non in un terzo posto (§3.4) |
 | D9 | Unica eccezione D8: `sequence` vuota (`""`) nel modello → `null` in JSON | `""` nel modello significa "non disponibile"; non va mai ricostruita (a differenza del BPSEQ, che riempie con `N`) |
 | D10 | Risoluzione di `position` per riferimento (`IdentityHashMap`), non per uguaglianza di valore | `ResidueId` non definisce `equals()`/`hashCode()`; `RnaModelEnricher` ora riusa la stessa istanza per ogni posizione invece di ricalcolarla ad ogni occorrenza (vedi §6.1) — scelto al posto di aggiungere `equals()`/`hashCode()` al modello |
-| D11 | `originalLabel` **rimosso del tutto** dal modello Java e da entrambi i formati di export | **decisione del relatore (07/10/2026, Task #19)**: valorizzato solo da x3dna-DSSR (`"WC"`, `"Wobble"`, `"Hoogsteen"`…, spesso comunque `null`), sempre `null` per gli altri 6 tool su 7: non giustifica la complessità di mantenerlo. Non era mai stato scritto in RNAML (nessuno slot nativo, §6 del design RNAML); qui sparisce anche dal JSON e dal modello a monte |
+| D11 | `originalLabel` **rimosso del tutto** dal modello Java e da entrambi i formati di export | Valorizzato solo da x3dna-DSSR (`"WC"`, `"Wobble"`, `"Hoogsteen"`…, spesso comunque `null`), sempre `null` per gli altri 6 tool su 7: non giustifica la complessità di mantenerlo. Non era mai stato scritto in RNAML (nessuno slot nativo, §6 del design RNAML); qui sparisce anche dal JSON e dal modello a monte |
 
-Le decisioni D4-D7 chiudono i punti **Q3** e l'assetto di `baseTriples[]`/`interChain` già discussi in [`../open-questions.md`](../open-questions.md); D11 chiude la parte di **Q2** relativa a `originalLabel` (l'altra parte, l'`insertionCode` di bpnet, resta aperta — non toccata da questo task). Restano aperti, non toccati da questo task: **Q1** (`authSeqId` non reale per FR3D/Barnaba/RNApolis), **Q2** (per la parte residua: l'`insertionCode` di bpnet, chiusa dal Task #32: bpnet non salva più `"?"`, vedi §8), **Q4** (duplicazione `header`/formato `pdbId`), **Q5** (confermato, invariato) — vedi quel documento.
+Le decisioni D4-D7 chiudono le questioni sulla provenienza e sull'assetto di `baseTriples[]`/`interChain`; D11 quella su `originalLabel`; anche quella sull'`insertionCode` di bpnet è chiusa (vedi §8). Restano aperti **Q1** (`authSeqId` non reale per RNApolis senza riferimento), **Q4** (duplicazione `header`/formato `pdbId`) e il multi-catena (**R8**), descritti in [`../open-questions.md`](../open-questions.md).
 
-### 1.1 Differenze 0.3.0 → 0.4.0 (Task #40)
+### 1.1 Differenze 0.3.0 → 0.4.0
 
 | Punto 0.3.0 | Ora (0.4.0) |
 |---|---|
@@ -68,62 +67,62 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ### 2.2 `Pair` (carrier interno) e `BondType`
 
-| Campo | Tipo Java | Nullabilità | Introdotto | Destinazione nel JSON |
-|---|---|---|---|---|
-| `pos1`, `pos2` | `int` | — | originale | `firstResidue` / `secondResidue` (= `pos + 1`) |
-| `type` | `BondType` | effettivamente non null | originale | `normalizedFamily` (o `stackings[]` se `STACKING`) |
-| `nucleotide1`, `nucleotide2` | `String` | null | originale | **non esportati**: assorbiti da `residues[].residueName` (grezzo) e `structure.sequence` (normalizzata) |
-| `residue1`, `residue2` | `ResidueId` | null | WP5 #3/#5 | tabella `residues` |
-| `firstEdge`, `secondEdge` | `String` | null | WP4 #10 | `basePairs[].firstEdge/secondEdge` |
-| `strandOrientation` | `String` | null | WP4 #11 | `basePairs[].strandOrientation` |
-| `saengerClassification` | `String` | null | WP4 #12 | `basePairs[].saengerClassification` |
-| `stackingTopology` | `String` | null | WP4 #13 | `stackings[].topology` |
+| Campo | Tipo Java | Nullabilità | Destinazione nel JSON |
+|---|---|---|---|
+| `pos1`, `pos2` | `int` | — | `firstResidue` / `secondResidue` (= `pos + 1`) |
+| `type` | `BondType` | effettivamente non null | `normalizedFamily` (o `stackings[]` se `STACKING`) |
+| `nucleotide1`, `nucleotide2` | `String` | null | **non esportati**: assorbiti da `residues[].residueName` (grezzo) e `structure.sequence` (normalizzata) |
+| `residue1`, `residue2` | `ResidueId` | null | tabella `residues` |
+| `firstEdge`, `secondEdge` | `String` | null | `basePairs[].firstEdge/secondEdge` |
+| `strandOrientation` | `String` | null | `basePairs[].strandOrientation` |
+| `saengerClassification` | `String` | null | `basePairs[].saengerClassification` |
+| `stackingTopology` | `String` | null | `stackings[].topology` |
 
 `BondType` — 14 valori: `UNKNOWN` (`"unknown"`), `STACKING` (`"stacking"`) e le 12 famiglie Leontis-Westhof `cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS`. In JSON si usa `getInfo()`; `STACKING` non compare mai in `basePairs` (quelle interazioni vanno in `stackings`).
 
-`originalLabel` (valorizzato solo da x3dna-DSSR, dal campo grezzo `"name"`) è stato **rimosso del tutto** dal Task #19 (D11): non esiste più né su `Pair` né altrove nel modello.
+`originalLabel` (valorizzato solo da x3dna-DSSR, dal campo grezzo `"name"`) è stato **rimosso del tutto** (D11): non esiste più né su `Pair` né altrove nel modello.
 
 ### 2.3 `ResidueId` (tutti i campi nullable nel tipo)
 
-| Campo | Tipo Java | Effettiva dopo l'enricher | Introdotto |
-|---|---|---|---|
-| `pdbId` | `String` | null tranne F e X(full) | WP5 #6 |
-| `modelId` | `Integer` | **`1` senza riferimento** (default autorizzato); **con un riferimento, il `modelNumber` del riferimento** per ogni residuo | WP5 #7, WP4 #9, Task #47 |
-| `authAsymId` | `String` | null per P e B | WP5 #3 |
-| `authSeqId` | `Integer` | **non null senza riferimento** (il numero del tool; fallback = posizione+1 solo per RNApolis, vedi Q1); **`null` per un residuo del riferimento senza coordinate** | WP5 #3, Task #40 |
-| `insertionCode` | `String` | `null` se il residuo non ha codice o se il tool non lo riporta (bpnet non salva `"?"`); il codice scritto dal tool per x3dna-DSSR, mc-annotate, FR3D (formato testuale) e Barnaba (con mappa); con un riferimento, il codice del riferimento per i residui senza interazioni e per quelli di RNAView, bpnet e RNApolis | — |
-| `residueName` | `String` | non null nei campioni (fallback = nucleotide normalizzato) | WP5 #5 |
-| `labelAsymId` | `String` | null senza riferimento o con un riferimento PDB; `label_asym_id` con un mmCIF | Task #36, #37 |
-| `labelSeqId` | `Integer` | null senza riferimento, con un PDB e con un mmCIF senza sequenza completa; la posizione di riferimento (1…N) con un mmCIF con sequenza completa | Task #36, #37 |
+| Campo | Tipo Java | Effettiva dopo l'enricher |
+|---|---|---|
+| `pdbId` | `String` | null tranne F e X(full) |
+| `modelId` | `Integer` | **`1` senza riferimento** (default autorizzato); **con un riferimento, il `modelNumber` del riferimento** per ogni residuo |
+| `authAsymId` | `String` | null per P e B |
+| `authSeqId` | `Integer` | **non null senza riferimento** (il numero del tool; fallback = posizione+1 solo per RNApolis, vedi Q1); **`null` per un residuo del riferimento senza coordinate** |
+| `insertionCode` | `String` | `null` se il residuo non ha codice o se il tool non lo riporta (bpnet non salva `"?"`); il codice scritto dal tool per x3dna-DSSR, mc-annotate, FR3D (formato testuale) e Barnaba (con mappa); con un riferimento, il codice del riferimento per i residui senza interazioni e per quelli di RNAView, bpnet e RNApolis |
+| `residueName` | `String` | non null nei campioni (fallback = nucleotide normalizzato) |
+| `labelAsymId` | `String` | null senza riferimento o con un riferimento PDB; `label_asym_id` con un mmCIF |
+| `labelSeqId` | `Integer` | null senza riferimento, con un PDB e con un mmCIF senza sequenza completa; la posizione di riferimento (1…N) con un mmCIF con sequenza completa |
 
 `ResidueId` non definisce `equals()`/`hashCode()` (identità per riferimento, di default): vedi §6.1 per come l'exporter risolve comunque `position` in modo affidabile senza introdurli.
 
 ### 2.4 Interazioni e contenitore
 
-| Classe | Campo | Tipo Java | Nullabilità | Introdotto |
-|---|---|---|---|---|
-| `AnalysisProvenance` | `toolName` | `String` | non null (nome di `ToolType`) | WP5 #1 |
-| | `toolVersion` | `String` | null tranne X (variante *pair-only*) | WP5 #1 |
-| | `executionDate` | `String` (ISO-8601) | non null, generata a runtime | WP5 #9 |
-| | `annotationType` | `String` | nullable; usato solo per le tre `AnalysisProvenance` per-interazione interne all'enricher, **non esportato** (D5) | WP5 #1, Task #17 |
-| `Interaction` (astratta) | `provenance` | `AnalysisProvenance` | non null | WP5 #1 |
-| `BasePairInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null | WP5 #1 |
-| | `cisTransOrientation` | `String` | null se `unknown` (derivato da `normalizedFamily`) | WP5 #1 |
-| | `normalizedFamily` | `BondType` | effettivamente non null | WP5 #1 |
-| | `firstEdge`, `secondEdge`, `strandOrientation`, `saengerClassification` | `String` | null | WP5 #1, WP4 #10-#12 |
-| `StackingInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null | WP5 #2 |
-| | `topology` | `String` | null | WP4 #13 |
-| `BaseTripleInteraction` | `residues` | `List<ResidueId>` | esattamente 3 | WP5 #8 |
-| | `confirmedByTool` | `boolean` | non null (sempre `false` oggi); **non esportato** (D6) | WP5 #8 |
-| | `derivedFromPairs` | `boolean` | non null (sempre `true` oggi); **non esportato** (D6) | WP5 #8 |
-| `EnrichedRNASecondaryStructure` | `source`, `basePairInteractions`, `stackingInteractions`, `baseTripleInteractions` | — | liste mai null | WP5 #1 |
-| | `residueByPosition` | `SortedMap<Integer,ResidueId>` | mai `null` (può essere vuota) | Task #17 |
-| | `referenceResidues` | `SortedMap<Integer,ResidueId>` | mai `null`; **vuota senza riferimento**, altrimenti una voce per ogni posizione del riferimento (chiave = posizione − 1) | Task #40 |
-| | `provenance` | `AnalysisProvenance` | **mai null**, anche a zero interazioni (vedi §6.1) | Task #17 |
+| Classe | Campo | Tipo Java | Nullabilità |
+|---|---|---|---|
+| `AnalysisProvenance` | `toolName` | `String` | non null (nome di `ToolType`) |
+| | `toolVersion` | `String` | null tranne X (variante *pair-only*) |
+| | `executionDate` | `String` (ISO-8601) | non null, generata a runtime |
+| | `annotationType` | `String` | nullable; usato solo per le tre `AnalysisProvenance` per-interazione interne all'enricher, **non esportato** (D5) |
+| `Interaction` (astratta) | `provenance` | `AnalysisProvenance` | non null |
+| `BasePairInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null |
+| | `cisTransOrientation` | `String` | null se `unknown` (derivato da `normalizedFamily`) |
+| | `normalizedFamily` | `BondType` | effettivamente non null |
+| | `firstEdge`, `secondEdge`, `strandOrientation`, `saengerClassification` | `String` | null |
+| `StackingInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null |
+| | `topology` | `String` | null |
+| `BaseTripleInteraction` | `residues` | `List<ResidueId>` | esattamente 3 |
+| | `confirmedByTool` | `boolean` | non null (sempre `false` oggi); **non esportato** (D6) |
+| | `derivedFromPairs` | `boolean` | non null (sempre `true` oggi); **non esportato** (D6) |
+| `EnrichedRNASecondaryStructure` | `source`, `basePairInteractions`, `stackingInteractions`, `baseTripleInteractions` | — | liste mai null |
+| | `residueByPosition` | `SortedMap<Integer,ResidueId>` | mai `null` (può essere vuota) |
+| | `referenceResidues` | `SortedMap<Integer,ResidueId>` | mai `null`; **vuota senza riferimento**, altrimenti una voce per ogni posizione del riferimento (chiave = posizione − 1) |
+| | `provenance` | `AnalysisProvenance` | **mai null**, anche a zero interazioni (vedi §6.1) |
 
-`isInterChain()` su `BasePairInteraction`/`StackingInteraction` e `BasePairInteraction.computeInterChain()` sono stati rimossi dal Task #16 (D7): non compaiono più nel modello, non solo nell'export.
+`isInterChain()` su `BasePairInteraction`/`StackingInteraction` e `BasePairInteraction.computeInterChain()` sono stati rimossi (D7): non compaiono più nel modello, non solo nell'export.
 
-`residueByPosition` e `provenance` (a livello di `EnrichedRNASecondaryStructure`, non di singola interazione) sono le due aggiunte additive del Task #17, descritte in dettaglio al §6.1: la prima è ciò che rende possibile costruire `residues[]` e risolvere `position` nelle interazioni; la seconda è ciò che popola `structure.provenance`.
+`residueByPosition` e `provenance` (a livello di `EnrichedRNASecondaryStructure`, non di singola interazione) sono due aggiunte additive, descritte in dettaglio al §6.1: la prima è ciò che rende possibile costruire `residues[]` e risolvere `position` nelle interazioni; la seconda è ciò che popola `structure.provenance`.
 
 ---
 
@@ -150,14 +149,14 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ### 3.4 Regole che ne discendono
 
-1. **`null`, mai un sostituto.** Mai `""`, `"n/a"`, `"--"`, `"?"`, `0`, `false` al posto di un dato assente. (I marcatori "non applicabile" propri dei tool — `n/a` di RNAview, `--` di x3dna per Saenger — sono già `null` nel modello dal WP4 #12; l'exporter non li vede.)
+1. **`null`, mai un sostituto.** Mai `""`, `"n/a"`, `"--"`, `"?"`, `0`, `false` al posto di un dato assente. (I marcatori "non applicabile" propri dei tool — `n/a` di RNAview, `--` di x3dna per Saenger — sono già `null` nel modello; l'exporter non li vede.)
 2. **`""` → `null` solo per `structure.sequence`** (D9): è l'unico punto in cui il modello usa una stringa vuota come "assente". L'exporter **non** ricostruisce la sequenza dai residui né la riempie con `N` (lo fa il `BpseqExporter`, ma è un comportamento specifico del BPSEQ). Verificato in `JsonExporterTest#emptySequenceBecomesNull`.
 3. **Nessuna trasformazione di valori** (D8): stringhe verbatim (`"1YMO_A"` di FR3D e `"1YMO"` di x3dna restano diversi), nessun cambio di maiuscole, nessuna armonizzazione fra tool.
-4. **Difetti noti nel modello non si "sistemano" nell'exporter**: vanno corretti nel listener/enricher, non qui (Q1, Q2 in [`open-questions.md`](../open-questions.md), entrambi ancora aperti). Un exporter che li correggesse in silenzio creerebbe due fonti di verità.
+4. **Difetti noti nel modello non si "sistemano" nell'exporter**: vanno corretti nel listener/enricher, non qui (Q1 in [`open-questions.md`](../open-questions.md), ancora aperto). Un exporter che li correggesse in silenzio creerebbe due fonti di verità.
 
 ### 3.5 Le due eccezioni già presenti nel modello
 
-`modelId` (`1` senza riferimento, deciso il 07/09; con un riferimento il modello letto, `modelNumber`) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta: oggi solo RNApolis, senza riferimento) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento (Task #40) il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
+`modelId` (`1` senza riferimento; con un riferimento il modello letto, `modelNumber`) e `authSeqId` (fallback posizione+1 quando il tool non lo riporta: oggi solo RNApolis, senza riferimento) sono valori che il modello *produce* invece di lasciare `null`. Il JSON non può distinguerli da un valore riportato dal tool. Per `modelId` è una decisione esplicita; per `authSeqId` è la questione **Q1**, ancora aperta. Con un riferimento il fallback non si applica ai residui del riferimento: `authSeqId` è `null` se il residuo non ha coordinate (§6.4).
 
 ---
 
@@ -205,7 +204,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | `pdbId` | string | sì | ✓ | — | — | — | — | — | △ | valore verbatim di `headerInfo["PDB ID"]`. F: `"1YMO_A"` (id con suffisso catena); X: `"1YMO"`, solo nella variante JSON *full* (`metadata.str_id`) |
 | `sequence` | string | sì | — | — | ✓ | ✓ | ✓ | ✓ | — | `sequence[position-1]` è il nucleotide in `position`; `null` se il tool non la fornisce |
 | `header` | object<string,string> | no | ✓ | — | ✓ | — | ✓ | — | ✓ | copia verbatim di `headerInfo`. Duplica di proposito `PDB ID` (già in `pdbId`) e `Tool Version` (già in `provenance.toolVersion`) per essere lossless (Q4) |
-| `modelId` | integer | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **promosso qui da `residues[].modelId` (D4)**. `1` senza riferimento (unico default inventato autorizzato, relatore 07/09); con un riferimento, il `modelNumber` del riferimento (1 se omesso); `null` solo se il documento non ha alcuna interazione e nessun riferimento |
+| `modelId` | integer | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **promosso qui da `residues[].modelId` (D4)**. `1` senza riferimento (unico default inventato autorizzato); con un riferimento, il `modelNumber` del riferimento (1 se omesso); `null` solo se il documento non ha alcuna interazione e nessun riferimento |
 | `authAsymId` | string | sì | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | **promosso qui da `residues[].authAsymId` (D4)**. `null` per Barnaba/RNApolis senza riferimento (con un riferimento RNApolis riceve la catena d'autore del riferimento) o se il documento non ha alcuna interazione e nessun riferimento |
 | `labelAsymId` | string | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **nuova nella 0.4.0 (D-JSON-3)**. `label_asym_id` dell'mmCIF di riferimento, che può differire da `authAsymId` (in 5LZA il 16S ha `label_asym_id` `A` e `auth_asym_id` `a`). Nessun tool la riporta (◇ = valorizzata solo con un riferimento mmCIF); `null` senza riferimento, con un riferimento PDB, o se il documento non ha né interazioni né riferimento |
 | `provenance` | object | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **promosso qui dalle interazioni (D4)**; vedi 5.6. Sempre presente, anche a zero interazioni (§6.1) |
@@ -216,7 +215,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 |---|---|---|---|---|---|---|---|---|---|---|
 | `position` | integer ≥ 1 | no | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | posizione 1-based nella numerazione del documento; chiave di riferimento delle interazioni. Con un riferimento è la posizione nella sequenza di riferimento e la tabella non ha buchi |
 | `authSeqId` | integer | **sì** | ✓ | ✓ | ◇ | ✓ | ✓ | ✓ | ✓ | numero di residuo, quello che riporta il tool (FR3D: `seq_id`; Barnaba e bpnet: il numero PDB, non il seriale; x3dna, mc-annotate e RNAview: il numero nell'identificativo del residuo). **◇ = fallback posizione+1, non il numero reale: vale solo per RNApolis, che non riporta alcuna identità di residuo, e solo senza riferimento (con un riferimento RNApolis riceve i numeri d'autore del riferimento).** **`null` = residuo non modellato nel riferimento** (0.4.0, D-JSON-2): è l'unico segnale, non c'è un campo `modelled`; ha sempre un `labelSeqId`. Il fallback posizione+1 vale solo senza riferimento |
-| `insertionCode` | string | sì | △ | — | — | ✓ | △ | — | ✓ | codice di inserzione del residuo; `null` se il residuo non ne ha o se il tool non lo riporta. Lo riportano mc-annotate (dopo il punto: `A190.A`) e x3dna-DSSR (suffisso `^X`: `A.C190^A`); FR3D solo nel formato testuale (non nel JSON) e Barnaba solo con le righe `# residue-map`. Non lo riportano RNAView, RNApolis e bpnet (la colonna di bpnet vale sempre `?`, che significa «nessun codice» e non viene salvata). Con un riferimento, i residui senza interazioni e quelli di RNAView, bpnet e RNApolis prendono il codice del riferimento, se c'è (Q2). Solo nel JSON: il RNAML non lo porta |
+| `insertionCode` | string | sì | △ | — | — | ✓ | △ | — | ✓ | codice di inserzione del residuo; `null` se il residuo non ne ha o se il tool non lo riporta. Lo riportano mc-annotate (dopo il punto: `A190.A`) e x3dna-DSSR (suffisso `^X`: `A.C190^A`); FR3D solo nel formato testuale (non nel JSON) e Barnaba solo con le righe `# residue-map`. Non lo riportano RNAView, RNApolis e bpnet (la colonna di bpnet vale sempre `?`, che significa «nessun codice» e non viene salvata). Con un riferimento, i residui senza interazioni e quelli di RNAView, bpnet e RNApolis prendono il codice del riferimento, se c'è. Solo nel JSON: il RNAML non lo porta |
 | `residueName` | string | sì | ✓ | ✓ | ◇ | ✓ | ◇ | ✓ | ✓ | codice grezzo (`"A23"`, `"GTP"`, `"a"` minuscolo di RNAview); per P e B è il nucleotide normalizzato |
 | `labelSeqId` | integer ≥ 1 | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **nuova nella 0.4.0 (D-JSON-3)**. Posizione del residuo nella sequenza completa del riferimento (`label_seq_id` = `_entity_poly_seq.num`). Solo con un riferimento mmCIF con sequenza completa; `null` senza riferimento, con un PDB e con un mmCIF senza `_entity_poly_seq`. Vale `position` quando c'è |
 
@@ -229,11 +228,11 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | `firstResidue`, `secondResidue` | integer ≥ 1 | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `position` nella tabella `residues` |
 | `normalizedFamily` | enum | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS unknown`. Edge **riordinati** in forma canonica (`S/W` → `cWS`); l'ordine reale sta in `firstEdge/secondEdge`. `unknown` osservato per V, M, B, X |
 | `cisTransOrientation` | enum `cis`/`trans` | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | derivato dal prefisso di `normalizedFamily`; `null` se `unknown`. Ridondante, mantenuto perché nel modello |
-| `firstEdge`, `secondEdge` | enum `W`/`H`/`S` | sì | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | edge grezzo per residuo, **non** riordinato (WP4 #10). `null` se il token del tool non è W/H/S (es. mc-annotate `Bs/Bh`) |
+| `firstEdge`, `secondEdge` | enum `W`/`H`/`S` | sì | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | edge grezzo per residuo, **non** riordinato. `null` se il token del tool non è W/H/S (es. mc-annotate `Bs/Bh`) |
 | `strandOrientation` | enum `parallel`/`antiparallel` | sì | — | — | — | ✓ | — | — | — | solo mc-annotate |
 | `saengerClassification` | string | sì | — | ✓ | — | ✓ | — | — | ✓ | verbatim nel formato del tool: V/M `"XIX"` (V anche `"!(b_s)"`, `"!1H(b_b)"`); X `"19-XIX"`. `n/a` (V) e `--` (X) → `null`. Mai derivato da Leontis-Westhof |
 
-`interChain` (D7) e `provenance` (D4) **non** compaiono più qui: il primo è stato rimosso dal modello (Task #16), il secondo è in `structure` (5.2). `originalLabel` **non esiste più da nessuna parte** (D11, Task #19): non è stato spostato, è stato eliminato dal modello.
+`interChain` (D7) e `provenance` (D4) **non** compaiono più qui: il primo è stato rimosso dal modello, il secondo è in `structure` (5.2). `originalLabel` **non esiste più da nessuna parte** (D11): non è stato spostato, è stato eliminato dal modello.
 
 ### 5.5 `stackings[]`
 
@@ -242,9 +241,9 @@ Solo **V, M, B** producono stacking (verificato nel codice dei listener e sui ca
 | Campo | Tipo | Null? | V | M | B | Descrizione |
 |---|---|---|---|---|---|---|
 | `firstResidue`, `secondResidue` | integer ≥ 1 | no | ✓ | ✓ | ✓ | `position` nella tabella `residues` |
-| `topology` | enum `upward`/`downward`/`outward`/`inward` | sì | — | ✓ | — | topologia del singolo stacking (terminologia RNAPDBee); solo mc-annotate, sempre valorizzata sulle sue righe. **Non** è lo stacking coassiale fra eliche (escluso dal relatore) |
+| `topology` | enum `upward`/`downward`/`outward`/`inward` | sì | — | ✓ | — | topologia del singolo stacking (terminologia RNAPDBee); solo mc-annotate, sempre valorizzata sulle sue righe. **Non** è lo stacking coassiale fra eliche (escluso) |
 
-Il codice di Barnaba per lo stacking (`>>`, `<<`, `<>`, `><`) ha una semantica direzionale ma è un vocabolario diverso da RNAPDBee e il WP4 #13 lo ha escluso esplicitamente: `topology` resta `null` per B. `interChain` e `provenance` non compaiono più qui (D7, D4; vedi 5.4).
+Il codice di Barnaba per lo stacking (`>>`, `<<`, `<>`, `><`) ha una semantica direzionale ma è un vocabolario diverso da RNAPDBee ed è escluso esplicitamente: `topology` resta `null` per B. `interChain` e `provenance` non compaiono più qui (D7, D4; vedi 5.4).
 
 ### 5.6 `provenance` (in `structure`)
 
@@ -274,13 +273,13 @@ Le triple sono derivate da `RnaModelEnricher.deriveBaseTriples` (residuo con ≥
 
 `BasePairInteraction`/`StackingInteraction`/`BaseTripleInteraction` conservano solo l'oggetto `ResidueId` di ciascun residuo, non la sua `position`; per scrivere `firstResidue`/`secondResidue`/`residues[]` come interi, l'exporter deve poter risalire dalla `ResidueId` alla posizione.
 
-`RnaModelEnricher.enrich()` costruisce già internamente una mappa posizione → `ResidueId` (`residueByPosition`, 0-based, la stessa indicizzazione di `Pair.pos1/pos2`) per derivare le triple (WP5 #8); prima del Task #17 restava una variabile locale, scartata a fine metodo. Il Task #17 la espone come campo di `EnrichedRNASecondaryStructure` (`getResidueByPosition()`), insieme a `getProvenance()` per la provenienza di documento (§5.6).
+`RnaModelEnricher.enrich()` costruisce già internamente una mappa posizione → `ResidueId` (`residueByPosition`, 0-based, la stessa indicizzazione di `Pair.pos1/pos2`) per derivare le triple; è esposta come campo di `EnrichedRNASecondaryStructure` (`getResidueByPosition()`), insieme a `getProvenance()` per la provenienza di documento (§5.6).
 
 **Il problema**: `resolveResidueId()` crea una **nuova istanza** di `ResidueId` ad ogni chiamata, e la vecchia implementazione (`residueByPosition.putIfAbsent(...)` dopo aver già chiamato `resolveResidueId` per entrambi i lati di ogni coppia) significava che solo la *prima* coppia a referenziare una data posizione lasciava la propria istanza nella mappa: ogni coppia successiva che referenzia la stessa posizione costruisce comunque una nuova `ResidueId`, con gli stessi valori ma **un riferimento diverso** da quello nella mappa. `ResidueId` non definisce `equals()`/`hashCode()` (identità di default), quindi una `Map<ResidueId,Integer>` costruita per uguaglianza di valore non avrebbe funzionato, e una basata sul riferimento avrebbe fallito silenziosamente per ogni occorrenza successiva alla prima.
 
 **La soluzione scelta**: `RnaModelEnricher.enrich()` ora usa `residueByPosition.computeIfAbsent(pos, p -> resolveResidueId(...))` invece di risolvere sempre e poi tentare l'inserimento. La prima coppia che tocca una posizione calcola e registra la sua `ResidueId`; ogni coppia successiva che referenzia la stessa posizione **riusa quella stessa istanza** (il lambda passato a `computeIfAbsent` non viene nemmeno invocato) invece di calcolarne una equivalente-ma-diversa. Il risultato: per ogni posizione, *tutte* le interazioni che la referenziano condividono esattamente lo stesso oggetto `ResidueId` — anche quello restituito da `getResidueByPosition()`.
 
-Questo rende `residueByPosition` un indice inverso affidabile **per riferimento**: `JsonExporter` costruisce un `IdentityHashMap<ResidueId,Integer>` da `residueByPosition` (chiave = istanza di `ResidueId`, valore = `position` 1-based) e lo usa per risolvere `firstResidue`/`secondResidue`/`residues[]` di ogni interazione. Se una `ResidueId` referenziata da un'interazione non fosse trovata in questo indice (un bug di modellazione, non un problema di dati del tool), l'exporter **fallisce** con `IllegalStateException` invece di scegliere un valore — stessa filosofia della regola semantica "un solo `ResidueId` per posizione" già nella proposta 0.1.0.
+Questo rende `residueByPosition` un indice inverso affidabile **per riferimento**: `JsonExporter` costruisce un `IdentityHashMap<ResidueId,Integer>` da `residueByPosition` (chiave = istanza di `ResidueId`, valore = `position` 1-based) e lo usa per risolvere `firstResidue`/`secondResidue`/`residues[]` di ogni interazione. Se una `ResidueId` referenziata da un'interazione non fosse trovata in questo indice (un bug di modellazione, non un problema di dati del tool), l'exporter **fallisce** con `IllegalStateException` invece di scegliere un valore — stessa filosofia della regola semantica "un solo `ResidueId` per posizione" già nella versione 0.1.0 del documento.
 
 **Alternativa scartata**: aggiungere `equals()`/`hashCode()` a `ResidueId` basati sui campi, e usare una `HashMap` ordinaria. Scartata perché: (a) richiede di fidarsi che due `ResidueId` con campi uguali rappresentino davvero lo stesso residuo in *ogni* caso futuro, un'assunzione che la soluzione scelta non deve fare; (b) `equals()`/`hashCode()` sul modello avrebbero un raggio d'azione più ampio di questo solo problema (qualunque futuro codice che mettesse `ResidueId` in un `Set` o lo confrontasse erediterebbe quella semantica, voluta o no); (c) la soluzione scelta risolve il problema alla radice (un'unica istanza per posizione) invece di aggirarlo a valle.
 
@@ -288,7 +287,7 @@ Verificato in `JsonExporterTest#threePairsSharingAResidue`: due coppie di basi e
 
 ### 6.2 Provenienza di documento anche a zero interazioni
 
-`structure.provenance` (§5.6) deve essere sempre presente, ma prima del Task #17 un `AnalysisProvenance` esisteva solo agganciato a un'interazione (`Interaction.getProvenance()`): se una struttura non avesse alcuna interazione (nessuna coppia, nessuno stacking, nessuna tripla), non ci sarebbe stato alcun `AnalysisProvenance` da cui leggere `toolName`/`toolVersion`/`executionDate`, pur essendo questi valori sempre noti a quel punto (derivano da `toolType` e `executionDate`, i due parametri di `enrich()`, non dal contenuto della struttura).
+`structure.provenance` (§5.6) deve essere sempre presente, ma un `AnalysisProvenance` esisteva solo agganciato a un'interazione (`Interaction.getProvenance()`): se una struttura non avesse alcuna interazione (nessuna coppia, nessuno stacking, nessuna tripla), non ci sarebbe stato alcun `AnalysisProvenance` da cui leggere `toolName`/`toolVersion`/`executionDate`, pur essendo questi valori sempre noti a quel punto (derivano da `toolType` e `executionDate`, i due parametri di `enrich()`, non dal contenuto della struttura).
 
 Risolto allo stesso modo di `residueByPosition`: `RnaModelEnricher.enrich()` costruisce un `AnalysisProvenance` di documento (senza `annotationType`, dato che non si applica a questo livello) **prima** di iterare le coppie, e lo registra sempre in `EnrichedRNASecondaryStructure` tramite `getProvenance()`, indipendentemente da quante interazioni emergano. Verificato in `JsonExporterTest#documentProvenancePresentEvenWithoutAnyInteraction`.
 
@@ -303,7 +302,7 @@ Lo schema controlla forma, tipi, enumerazioni e la coerenza `normalizedFamily` �
 5. **`structure.modelId`/`authAsymId`/`labelAsymId` uniformi**: per costruzione coincidono col `modelId`/`authAsymId` di ogni `ResidueId` referenziato dal documento — assunzione valida sui 54 campioni reali (nessuno multi-catena), da rivedere se un domani un documento multi-catena venisse prodotto (vedi `../open-questions.md`, R8, per il caso RNAML equivalente).
 6. **Triple in ordine crescente** e con residui distinti.
 
-### 6.4 Con un riferimento: tabella completa, identità delle istanze, residui non modellati (Task #40)
+### 6.4 Con un riferimento: tabella completa, identità delle istanze, residui non modellati
 
 Con un riferimento mmCIF/PDB (`RnaUnifier.process`, `processLocal`, `parse`, `parseLocal`), la struttura è riallineata sulla sequenza di riferimento e `RnaModelEnricher.enrich(structure, toolType, reference)` costruisce in più `EnrichedRNASecondaryStructure.getReferenceResidues()`: una voce per ogni posizione 1…N del riferimento (chiave = posizione − 1, come `getResidueByPosition()`, che **non cambia significato**: resta la mappa delle sole posizioni con interazioni, da cui dipendono `RnamlExporter` e il resto).
 
@@ -317,7 +316,7 @@ Con un riferimento mmCIF/PDB (`RnaUnifier.process`, `processLocal`, `parse`, `pa
 
 ## 7. Verifiche eseguite
 
-A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal repository), queste verifiche sono ora test JUnit permanenti nel repository:
+A differenza della versione 0.1.0 del documento (verificata con script temporanei fuori dal repository), queste verifiche sono ora test JUnit permanenti nel repository:
 
 | Verifica | Dove | Esito |
 |---|---|---|
@@ -329,7 +328,7 @@ A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal re
 | Risoluzione di `position` per residui condivisi fra più interazioni | `JsonExporterTest#threePairsSharingAResidue` | passa |
 | `""` → `null` per `structure.sequence` | `JsonExporterTest#emptySequenceBecomesNull` | passa |
 | `structure.provenance` presente anche a zero interazioni | `JsonExporterTest#documentProvenancePresentEvenWithoutAnyInteraction` | passa |
-| `originalLabel` assente ovunque (Task #19) | `JsonExporterTest#originalLabelNeverPresent` | passa |
+| `originalLabel` assente ovunque | `JsonExporterTest#originalLabelNeverPresent` | passa |
 | Documento esportato valido contro lo schema 2020-12, per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `JsonExporterSchemaValidationTest` (parametrizzato, `networknt/json-schema-validator` 1.5.9) | **54/54 validi** (schema 0.4.0) |
 | Con un riferimento: 76 righe, posizioni 1…76 senza buchi, 56-58 con `authSeqId` `null` e `labelSeqId` = `position`, `labelAsymId` letto dal file | `JsonExporterReferenceTest#fullTableWithUnmodelledResidues` | passa |
 | Con un riferimento ogni posizione delle interazioni esiste in `residues[]` | `JsonExporterReferenceTest#interactionsPointToExistingRows` | passa |
@@ -341,37 +340,36 @@ A differenza della proposta 0.1.0 (verificata con script temporanei fuori dal re
 | I tre esempi in `examples/` validi contro lo schema | `JsonExporterSchemaValidationTest#examplesInDocsAreValid` | passa |
 | Facciata: JSON con riferimento ha la tabella completa; RNAML invariato | `RnaUnifierReferenceTest#jsonWithReferenceHasTheCompleteTable` | passa |
 
-Esecuzione dell'intera suite: `mvn test` → tutti i test passano (vedi commit).
+Esecuzione dell'intera suite: `mvn test` → tutti i test passano.
 
 ### Sugli esempi
 
-Gli esempi (`examples/1YMO_A.mcannotate.example.json`, `examples/1YMO_A.x3dna.example.json`) sono il **documento completo** reale prodotto da `JsonExporter` su `1YMO_A` (mc-annotate, e x3dna-DSSR variante *full*), rigenerati con la 0.4.0: rispetto alla 0.3.0 cambiano solo `schemaVersion` e le due chiavi nuove, `null` (nessun riferimento). Il terzo, `examples/4PLX_B.bpnet.reference.example.json`, è l'output bpnet della catena B di 4PLX con il riferimento `4PLX.cif` (catena B, modello 1): 76 righe in `residues[]`, con i residui 56, 57 e 58 senza `authSeqId`. `executionDate` è fissata (`2026-09-19T00:00:00Z` per i primi due, `2026-11-30T00:00:00Z` per il terzo) per riproducibilità (in produzione è l'ora di esecuzione); gli esempi sono rigenerati con l'esportatore reale, con uno script temporaneo non versionato (stessa convenzione della proposta 0.1.0), poi eliminato.
+Gli esempi (`examples/1YMO_A.mcannotate.example.json`, `examples/1YMO_A.x3dna.example.json`) sono il **documento completo** reale prodotto da `JsonExporter` su `1YMO_A` (mc-annotate, e x3dna-DSSR variante *full*), rigenerati con la 0.4.0: rispetto alla 0.3.0 cambiano solo `schemaVersion` e le due chiavi nuove, `null` (nessun riferimento). Il terzo, `examples/4PLX_B.bpnet.reference.example.json`, è l'output bpnet della catena B di 4PLX con il riferimento `4PLX.cif` (catena B, modello 1): 76 righe in `residues[]`, con i residui 56, 57 e 58 senza `authSeqId`. `executionDate` è fissata (`2026-09-19T00:00:00Z` per i primi due, `2026-11-30T00:00:00Z` per il terzo) per riproducibilità (in produzione è l'ora di esecuzione); gli esempi sono rigenerati con l'esportatore reale, con uno script temporaneo non versionato (stessa convenzione della versione 0.1.0 del documento), poi eliminato.
 
 ---
 
 ## 8. Punti aperti per la revisione
 
-I punti **Q3** (provenienza) e l'assetto di `baseTriples[]`/`interChain` sono stati decisi dal relatore e sono ora implementati (D4-D7, §1): non sono più aperti. La parte di **Q2** relativa a `originalLabel` è stata chiusa dal Task #19 (D11): il campo non esiste più, quindi non c'è più un segnaposto da uniformare.
+Le questioni sulla provenienza, sull'assetto di `baseTriples[]`/`interChain` e su `originalLabel` sono decise e implementate (D4-D7, D11): `originalLabel` non esiste più, quindi non c'è più un segnaposto da uniformare. È chiuso anche l'`insertionCode` di bpnet (bpnet non salva più `"?"`, il valore è `null`); i codici di inserzione del riferimento sono trattati dal riallineatore con la ricerca esatta (numero, codice) per x3dna-DSSR, mc-annotate, FR3D testuale e Barnaba con mappa; per FR3D JSON la coppia è tenuta solo se il numero non è ambiguo; RNAView e bpnet sono allineati per indice compatto, senza usare il codice. Il vincolo «solo residui referenziati» vale solo senza riferimento: con un riferimento la tabella `residues[]` è completa (§6.4).
 
-Restano aperti, non toccati da questo task — vedi [`../open-questions.md`](../open-questions.md) per il testo completo:
+Restano aperti — vedi [`../open-questions.md`](../open-questions.md) per il testo completo:
 
 - **Q1** — `authSeqId` non è il numero reale per RNApolis senza riferimento (gli altri sei tool riportano il numero; il più importante: riguarda la correttezza di un valore, non la forma del formato). Con un riferimento, il numero d'autore resta quello del tool per i residui delle interazioni.
-- **Q2** — l'`insertionCode` di bpnet: **chiusa** (bpnet non salva `"?"`, il valore è `null`). I codici di inserzione del riferimento sono trattati dal riallineatore con la ricerca esatta (numero, codice) per x3dna-DSSR, mc-annotate, FR3D testuale e Barnaba con mappa; per FR3D JSON la coppia è tenuta solo se il numero non è ambiguo; RNAView e bpnet sono allineati per indice compatto, senza usare il codice. La parte relativa a `originalLabel = "--"` di x3dna è chiusa (D11).
-- **Barnaba senza catena per residuo** — con un riferimento, `structure.authAsymId` resta `null` per Barnaba: il riallineatore copia la catena del tool e Barnaba non la riporta; solo RNApolis, che non ha identità di residuo, riceve la catena del riferimento. Non affrontato in questo task.
+- **Barnaba senza catena per residuo** — con un riferimento, `structure.authAsymId` resta `null` per Barnaba: il riallineatore copia la catena del tool e Barnaba non la riporta; solo RNApolis, che non ha identità di residuo, riceve la catena del riferimento. Non affrontato.
 - **Non modellati e `authSeqId`** — la decisione D-JSON-2 (nessun campo `modelled`) rende il riconoscimento dei non modellati implicito: un consumatore deve sapere che `authSeqId = null` con `labelSeqId` presente significa «senza coordinate».
 - **Q4** — duplicazione fra `header` e i campi promossi; formato di `pdbId` non omogeneo fra tool.
-- **Q5** — `position` 1-based e tabella dei soli residui referenziati: confermato, invariato da questa revisione.
+- **R8** — strutture multi-catena: il trattamento è rinviato; nessun campione è multi-catena (vedi §6.3, regola 5).
 
 ### Altri rilievi (nessuna azione richiesta ora)
 
-- Il Javadoc di `ResidueId.getPdbId()` dice che solo FR3D lo riporta; dal WP5 #6 lo riporta anche x3dna (variante *full*). Da aggiornare in un commit a parte.
-- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sull'export (`canonical` non è esportato). Risolto nel task #27 (Javadoc corretto: solo cWW).
+- Il Javadoc di `ResidueId.getPdbId()` dice che solo FR3D lo riporta; lo riporta anche x3dna (variante *full*).
+- Il Javadoc di `ExtendedRNASecondaryStructure.canonical` dice "cWW o tWW", ma `BondType.isCanonical()` è vero solo per `cWW`. Non influisce sull'export (`canonical` non è esportato). Risolto (Javadoc corretto: solo cWW).
 - **Nessun campione multi-catena**: nessuno dei 54 file è multi-catena, quindi l'assunzione "`structure.modelId`/`authAsymId` uniformi" (§6.3, regola 5) non è esercitata da dati reali, solo dalla sua logica.
 
 ---
 
 ## 9. Evoluzione e collocazione dei file
 
-- **Versionamento**: `0.1.0` → `0.2.0` (Task #17: chiavi rimosse/spostate — `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure`) → `0.3.0` (Task #19: `basePairs[].originalLabel` rimossa) → `0.4.0` (Task #40: aggiunte `structure.labelAsymId` e `residues[].labelSeqId`, `residues[].authSeqId` ammette `null`; con un riferimento `residues[]` ha tutte le posizioni). Le prime due versioni erano cambi incompatibili (rimozione/spostamento di chiavi); anche la 0.4.0 è un bump di minore: le chiavi nuove sono additive, ma `schemaVersion` deve viaggiare col documento perché `authSeqId` è ora nullable. Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
+- **Versionamento**: `0.1.0` → `0.2.0` (chiavi rimosse/spostate — `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure`) → `0.3.0` (`basePairs[].originalLabel` rimossa) → `0.4.0` (aggiunte `structure.labelAsymId` e `residues[].labelSeqId`, `residues[].authSeqId` ammette `null`; con un riferimento `residues[]` ha tutte le posizioni). Le prime due versioni erano cambi incompatibili (rimozione/spostamento di chiavi); anche la 0.4.0 è un bump di minore: le chiavi nuove sono additive, ma `schemaVersion` deve viaggiare col documento perché `authSeqId` è ora nullable. Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
 - **Chiusura del vocabolario**: `strandOrientation` e `topology` sono enum chiusi perché la sorgente (grammatica mc-annotate) è chiusa. Se un altro tool ne riportasse uno con vocabolario diverso servirebbe un bump di versione, non un valore libero.
-- **Collocazione**: questi file stanno in `docs/design/json-export/` (cartella `docs/` alla radice, fuori da `src/` e quindi non impacchettata nel jar). Lo schema resta qui come storico della decisione; `src/main/resources/schema/` (impacchettamento nel jar, uso nei test di validazione a runtime) non è stato creato in questo task — `JsonExporterSchemaValidationTest` legge lo schema direttamente da `docs/` — e resta da valutare se farlo in un task successivo.
+- **Collocazione**: questi file stanno in `docs/design/json-export/` (cartella `docs/` alla radice, fuori da `src/` e quindi non impacchettata nel jar). Lo schema resta qui come storico della decisione; `src/main/resources/schema/` (impacchettamento nel jar, uso nei test di validazione a runtime) non esiste — `JsonExporterSchemaValidationTest` legge lo schema direttamente da `docs/` — e resta da valutare se crearlo.
