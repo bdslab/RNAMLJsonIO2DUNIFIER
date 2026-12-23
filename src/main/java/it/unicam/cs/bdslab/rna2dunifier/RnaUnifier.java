@@ -70,7 +70,10 @@ import org.slf4j.LoggerFactory;
  *       {@code processToFile} and {@code processToFileLocal} methods write the string to a file.</li>
  * </ul>
  *
- * <p>With a reference, the tool output must describe a single chain, and {@code authChainId} (the author chain
+ * <p>This version handles structures with a single chain: the tool output, with or without a reference, must
+ * describe one chain; support for several chains is planned for a future version.
+ *
+ * <p>With a reference, {@code authChainId} (the author chain
  * identifier, {@code auth_asym_id}) selects the chain <em>of the reference</em>. A residue whose own author chain,
  * for the tools that report it, is not accepted for that chain (it must be equal to it; RNAview writes the chain in
  * upper case, so for RNAview the comparison ignores the case, and it can also write the last part of it) makes its pair
@@ -135,7 +138,7 @@ public class RnaUnifier {
     /**
      * Parses an input file and returns its unified representation in the requested format.
      *
-     * @param inputFile the input file containing the RNA structure description
+     * @param inputFile the input file containing the RNA structure description, for a single chain
      * @param toolType  the tool that generated the input file (determines the parser)
      * @param format    the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
      *                  {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
@@ -155,7 +158,7 @@ public class RnaUnifier {
      * Parses an input file, auto-detecting the source tool, and returns
      * its unified representation in the requested format.
      *
-     * @param inputFile the input file to process
+     * @param inputFile the input file to process, for a single chain
      * @param format    the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
      *                  {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
      * @return the string representation of the RNA secondary structure in the requested format
@@ -174,7 +177,7 @@ public class RnaUnifier {
     /**
      * Parses an input stream and returns its unified representation in the requested format.
      *
-     * @param inputStream the input stream containing the RNA structure description
+     * @param inputStream the input stream containing the RNA structure description, for a single chain
      * @param toolType    the tool that generated the input (determines the parser)
      * @param format      the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
      *                    {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
@@ -203,7 +206,7 @@ public class RnaUnifier {
      * <p>The stream <b>must</b> support mark/reset — wrap in a
      * {@link java.io.BufferedInputStream} if it does not.
      *
-     * @param inputStream the stream to process (must support mark/reset)
+     * @param inputStream the stream to process, for a single chain (must support mark/reset)
      * @param format      the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
      *                    {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
      * @return the string representation of the RNA secondary structure in the requested format
@@ -223,7 +226,7 @@ public class RnaUnifier {
      * Parses an input file and writes its unified representation, in the requested format,
      * directly to an output file.
      *
-     * @param inputFile  the input file containing the RNA structure description
+     * @param inputFile  the input file containing the RNA structure description, for a single chain
      * @param toolType   the tool that generated the input file (determines the parser)
      * @param outputFile the file where the output will be written
      * @param format     the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
@@ -242,7 +245,7 @@ public class RnaUnifier {
      * Parses an input file, auto-detecting the source tool, and writes
      * its unified representation, in the requested format, to the specified file.
      *
-     * @param inputFile  the input file to process (tool type will be auto-detected)
+     * @param inputFile  the input file to process, for a single chain (tool type will be auto-detected)
      * @param outputFile the file where the output will be written
      * @param format     the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE},
      *                   {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})

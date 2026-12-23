@@ -23,6 +23,8 @@ RNA secondary structure annotation tools (FR3D, RNAview, RNApolis, mc-annotate, 
 - Optionally **align** the positions to a **reference structure** (an mmCIF or PDB file, downloaded from RCSB by PDB ID or given as a local file): the index of every output is then the position of the residue in the full sequence of the reference chain
 - Export the result as **canonical BPSEQ**, **extended BPSEQ**, **JSON** or **RNAML**
 
+**Scope of this release**: the library handles structures with a **single chain** (PDB or mmCIF). Support for structures with several chains is planned for a future version.
+
 The library uses an **ANTLR4-based parser** for each supported tool, ensuring robust and formal parsing of all supported formats.
 
 ---
@@ -291,7 +293,8 @@ Place a `logback.xml` on the classpath to configure verbosity:
 - Stacking interactions are parsed and stored but are **not exported** to BPSEQ and extended BPSEQ (they are in the JSON and RNAML documents)
 - Without a reference, formats without explicit sequence data result in **`N` placeholders** in the output sequence; with a reference the sequence is the one of the reference, and a modified nucleotide gets the letter of the canonical sequence of the entity or of its parent when the mmCIF reference says it (`_entity_poly`, `_pdbx_struct_mod_residue`), otherwise `N`
 - The canonical BPSEQ keeps **one partner per position**: when a position is in several cWW pairs, only the first pair, in the order described in the Output Format section, is kept
-- With a reference, the tool output must describe a **single chain**, and the pairs with a residue that is not in the reference or has no coordinates are discarded
+- Only structures with a **single chain** (PDB or mmCIF) are handled in this version; support for several chains is planned for a future version. A file with several chains can be split into one file per chain before it is annotated
+- With a reference, the pairs with a residue that is not in the reference or has no coordinates are discarded
 - The methods that take a PDB ID need **network access** to RCSB
 - The other known limits (insertion codes, RNAview, Barnaba, bpnet, MC-Annotate) are listed in [Known Limitations](https://github.com/bdslab/RNAMLJsonIO2DUNIFIER/wiki/Known-limitations)
 - Base triples are written to the JSON document only
