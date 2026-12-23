@@ -56,7 +56,9 @@ public final class ResidueId {
 
     /**
      * Returns the PDB identifier of the structure this residue belongs to.
-     * Only FR3D reports this among the seven supported tools.
+     * Among the seven supported tools, only the JSON output of FR3D (the {@code pdb_id} field) and the "full" JSON
+     * output of x3dna-DSSR ({@code metadata.str_id}) report it; the value is read from the structure's header
+     * information when the residue is resolved.
      *
      * @return the PDB ID, or {@code null} if not reported by the source tool
      */
