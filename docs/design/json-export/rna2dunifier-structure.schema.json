@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:rna2dunifier:schema:structure:0.4.0",
   "title": "RNA2DUnifier unified RNA structure (0.4.0)",
-  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter (Task 17, revised Task 19 and Task 40). Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
+  "description": "JSON representation of an EnrichedRNASecondaryStructure, implemented by JsonExporter. Convention: every key defined here is always present; a value that the source tool does not report is an explicit null, never an omitted key, an empty string or a tool placeholder invented at export time.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "structure", "residues", "basePairs", "stackings", "baseTriples"],
@@ -64,7 +64,7 @@
           "additionalProperties": { "type": "string" }
         },
         "modelId": {
-          "description": "Model number, promoted here (relator decision, post-14/09 meeting) instead of being repeated on every residue: a document is one tool's analysis of one structure, so it is uniform across every residue referenced by the document. Always 1 with today's tools (the only invented default authorised in the project, relator decision 2026-09-07); null only if the document has no interaction and no reference (no residue to read it from).",
+          "description": "Model number, promoted here instead of being repeated on every residue: a document is one tool's analysis of one structure, so it is uniform across every residue referenced by the document. Always 1 with today's tools (the only invented default authorised in the project); null only if the document has no interaction and no reference (no residue to read it from).",
           "type": ["integer", "null"],
           "minimum": 1
         },
@@ -86,11 +86,11 @@
       "properties": {
         "position": { "$ref": "#/$defs/position" },
         "authSeqId": {
-          "description": "Author residue number. Without a reference: tool-reported for RNAview, mc-annotate, bpnet, x3dna-DSSR; for FR3D, Barnaba and RNApolis the model falls back to position (see SPEC, open question Q1). With a reference: the tool's number for the residues of the interactions and the reference's own number for the others. null means the residue has no coordinates in the reference (it is in the reference sequence, so it has a labelSeqId); there is no other flag for it. The fallback to position applies only without a reference.",
+          "description": "Author residue number. Without a reference: tool-reported for RNAview, mc-annotate, bpnet, x3dna-DSSR, FR3D and Barnaba; for RNApolis the model falls back to position (see SPEC, open question Q1). With a reference: the tool's number for the residues of the interactions and the reference's own number for the others. null means the residue has no coordinates in the reference (it is in the reference sequence, so it has a labelSeqId); there is no other flag for it. The fallback to position applies only without a reference.",
           "type": ["integer", "null"]
         },
         "insertionCode": {
-          "description": "PDB insertion code, null when the residue has none or the tool does not report it. x3dna-DSSR, mc-annotate, FR3D (text format) and Barnaba (with a residue map) report it; FR3D (JSON format), RNAview, RNApolis and bpnet do not (bpnet's column always holds '?', meaning none, and it is not stored). With a reference, the residues without interactions, and the residues of RNAview, bpnet and RNApolis, take the insertion code of the reference, if it has one (see SPEC, open question Q2).",
+          "description": "PDB insertion code, null when the residue has none or the tool does not report it. x3dna-DSSR, mc-annotate, FR3D (text format) and Barnaba (with a residue map) report it; FR3D (JSON format), RNAview, RNApolis and bpnet do not (bpnet's column always holds '?', meaning none, and it is not stored). With a reference, the residues without interactions, and the residues of RNAview, bpnet and RNApolis, take the insertion code of the reference, if it has one.",
           "type": ["string", "null"]
         },
         "residueName": {
@@ -105,7 +105,7 @@
       }
     },
     "provenance": {
-      "description": "Document-level provenance (relator decision, post-14/09 meeting): promoted out of every interaction, since a document is one tool's analysis of one structure and toolName/toolVersion/executionDate are therefore identical on every interaction it contains. annotationType (base-pair/stacking/base-triple) is dropped entirely: with provenance no longer repeated per interaction, it was redundant with the array containing the interaction, which is now the only place that distinction is made.",
+      "description": "Document-level provenance: promoted out of every interaction, since a document is one tool's analysis of one structure and toolName/toolVersion/executionDate are therefore identical on every interaction it contains. annotationType (base-pair/stacking/base-triple) is dropped entirely: with provenance no longer repeated per interaction, it was redundant with the array containing the interaction, which is now the only place that distinction is made.",
       "type": "object",
       "additionalProperties": false,
       "required": ["toolName", "toolVersion", "executionDate"],
