@@ -472,10 +472,6 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         }
 
         String seq = sequenceBuilder.toString();
-        if (zero1 >= seq.length() || zero2 >= seq.length() || zero1 < 0 || zero2 < 0) {
-            logger.warn("Index out of bounds: {} or {} (seq length {})", zero1, zero2, seq.length());
-            return null;
-        }
 
         String nt1 = String.valueOf(seq.charAt(zero1));
         String nt2 = String.valueOf(seq.charAt(zero2));
