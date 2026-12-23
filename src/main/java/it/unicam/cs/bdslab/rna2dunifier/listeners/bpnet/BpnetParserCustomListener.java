@@ -204,9 +204,6 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         // PDB residue number (INT(1), the partner's authSeqId).
         int partnerPosition = integer(ctx.INT().getFirst());
         int partnerAuthSeqId = integer(ctx.INT(1));
-        if (type == null) {
-            logger.warn("Bond type is null for pair {}-{} (bond={})", currentPosition, partnerPosition, bond);
-        }
 
         // Same per-character edge resolution getType() already applies
         // internally (bond.charAt(0)/charAt(2) through convertEdge()), kept raw and
@@ -295,15 +292,6 @@ public class BpnetParserCustomListener extends BpnetGrammarBaseListener {
         String orientation = String.valueOf(orientChar).toLowerCase();
 
         BondType result = BondType.fromString(orientation + edge1 + edge2);
-        if (result == null) {
-            logger.warn(
-                "BondType.fromString returned null for bond={}, orientation={}, edge1={}, edge2={}",
-                bond,
-                orientation,
-                edge1,
-                edge2
-            );
-        }
         return result;
     }
 
