@@ -40,13 +40,13 @@ import org.junit.jupiter.api.Test;
  * <p>Confirmed by direct inspection of every other tool's real sample data: RNAview's
  * "stacked" annotation carries no topology at all (just the literal keyword); Barnaba reports
  * stacking via directional‑looking codes ({@code ">>"}, {@code "<<"}, {@code "<>"}, {@code "><"})
- * that are a distinct, non‑RNAPDBee vocabulary and explicitly out of scope per the relator's own
- * tool selection for this task (mc‑annotate only); bpnet, x3dna‑DSSR (pairs‑only sample),
+ * that are a distinct, non‑RNAPDBee vocabulary and explicitly out of scope (the topology is read for
+ * mc‑annotate only); bpnet, x3dna‑DSSR (pairs‑only sample),
  * RNApolis, and FR3D do not report stacking interactions with any directional/topological
  * qualifier in the available samples. So {@code getTopology()} stays {@code null} for all
  * non‑mc‑annotate stacking interactions (no listener change there).
  *
- * <p>Explicitly out of scope (relator's own exclusion): coaxial stacking between helices, which
+ * <p>Explicitly out of scope: coaxial stacking between helices, which
  * this field does not address — it is downstream‑derivable from individual stacking
  * interactions like the ones tested here.
  */

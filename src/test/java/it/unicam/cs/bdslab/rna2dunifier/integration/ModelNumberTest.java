@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The {@code modelId} of the residues follows the {@code modelNumber} of the reference: with a reference, every
  * {@link ResidueId} produced by the pipeline has the model of the reference (the residues of the pairs and the
- * residues of the reference without interactions); without a reference it stays 1, by decision.
+ * residues of the reference without interactions); without a reference it stays 1, by design.
  *
  * <p>The fixture {@code 2K95_models1-2.cif} is the NMR structure 2K95 with its models 1 and 2 (the only fixture with
  * more than one model). Checked on the file: both models have chain A, the same 48 residues with the same author

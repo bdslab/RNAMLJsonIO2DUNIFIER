@@ -68,8 +68,8 @@ public final class StackingInteraction extends Interaction {
      * (RNAPDBee terminology). mc‑annotate only: it is the only one of the
      * seven tools that reports a per‑stack topology; confirmed by direct inspection of every
      * other tool's real sample data. Describes the relative orientation of the two stacked
-     * bases' rings — <strong>not</strong> coaxial stacking between helices, which the relator
-     * has explicitly excluded from this model as determinable downstream from individual
+     * bases' rings — <strong>not</strong> coaxial stacking between helices, which is
+     * explicitly excluded from this model as determinable downstream from individual
      * stacking interactions like this one.
      *
      * @return the raw stacking topology, or {@code null} if the source tool does not report

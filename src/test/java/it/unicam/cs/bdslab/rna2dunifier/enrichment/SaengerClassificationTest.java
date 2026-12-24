@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
  * Test for {@link BasePairInteraction#getSaengerClassification()}.
  *
  * <p>Confirmed by direct inspection of every sample file that only three of the seven tools
- * report a Saenger classification at all — RNAview, mc-annotate, and x3dna-DSSR (per the
- * relator's own scope for this task) — and each of them genuinely reports a non-placeholder
+ * report a Saenger classification at all — RNAview, mc-annotate, and x3dna-DSSR — and each of them genuinely reports a non-placeholder
  * value in the shared {@code 1YMO_A} sample, so no tool needed to be flagged as "not
  * representative". Each tool's raw format is preserved exactly as reported (RNAview/mc-annotate:
  * {@code "XIX"}; x3dna-DSSR: {@code "19-XIX"}, its own numeric-prefixed variant), with no

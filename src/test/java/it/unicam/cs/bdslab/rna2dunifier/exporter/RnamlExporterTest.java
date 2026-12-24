@@ -53,8 +53,8 @@ import org.xml.sax.InputSource;
  * pairs and one stacking interaction sharing residues, to exercise position resolution in one
  * place; it also sets {@code saengerClassification}/{@code topology}/{@code authAsymId}/
  * {@code insertionCode} to distinctive sentinel values specifically to prove none of them leak
- * anywhere into the RNAML output (no native slot exists for any of them: the relators rejected
- * the structured-{@code comment} extension mechanism from the 0.1.0 design).
+ * anywhere into the RNAML output (no native slot exists for any of them: the
+ * structured-{@code comment} extension mechanism of the 0.1.0 design is not used).
  */
 @DisplayName("RnamlExporter")
 class RnamlExporterTest {
