@@ -141,8 +141,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     private JsonSchema loadSchema() throws IOException {
-        // Loaded straight from docs/, not copied into src/main/resources yet (the design doc,
-        // §9, says that copy happens only once the schema is approved).
+        // Loaded straight from docs/: the schema is part of the documentation and is not packaged in the jar.
         Path schemaPath = Path.of("docs/design/json-export/rna2dunifier-structure.schema.json");
         ObjectMapper mapper = new ObjectMapper();
         JsonNode schemaNode;

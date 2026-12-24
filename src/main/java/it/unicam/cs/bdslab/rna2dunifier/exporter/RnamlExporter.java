@@ -52,7 +52,7 @@ import org.w3c.dom.Element;
  * structured-{@code comment} proposal of the 0.1.0 design is not used), so {@code saengerClassification},
  * stacking {@code topology}, the chain letter ({@code authAsymId}), and {@code insertionCode}
  * have no RNAML representation and are simply not written — they remain JSON-only (see the
- * mapping spec, §5.7, for the full list and rationale). Base triples are
+ * mapping spec, §6, for the full list and rationale). Base triples are
  * excluded entirely, so {@link EnrichedRNASecondaryStructure#getBaseTripleInteractions()}
  * is not read by this class at all.
  *

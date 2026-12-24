@@ -66,7 +66,7 @@ Add dependency:
 <dependency>
     <groupId>it.unicam.cs.bdslab</groupId>
     <artifactId>rna2d-unifier</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
@@ -352,7 +352,7 @@ exporter/
 
 - `Group`: it.unicam.cs.bdslab
 - `Artifact`: rna2d-unifier
-- `Version`: 0.0.1
+- `Version`: 1.0.0
 - `Institution`: University of Camerino
 
 ---
