@@ -8,7 +8,7 @@
 
     <groupId>it.unicam.cs.bdslab</groupId>
     <artifactId>rna2d-unifier</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
 
     <name>RNA 2D Unifier</name>
     <description>A tool for unifying RNA 2D structures</description>
