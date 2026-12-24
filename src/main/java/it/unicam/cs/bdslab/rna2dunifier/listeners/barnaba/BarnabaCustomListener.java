@@ -304,7 +304,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
     public void enterResidueSpec(BarnabaGrammarParser.ResidueSpecContext ctx) {
         ResidueText text = residueText(ctx.RESIDUE().getText(), ctx.RESIDUE().getSymbol());
         // The integer after the last '_' (the "_0" suffix in e.g. "A_1_0") is intentionally not read. It is the
-        // Barnaba chain index (confirmed by the speaker in the meeting of 07/09/2026) and is not required by the
+        // Barnaba chain index and is not required by the
         // current workflow; it is always "_0" in the current samples. ResidueId.authAsymId is therefore left unset
         // for Barnaba.
         requireMapEntry(text.index(), ctx.RESIDUE().getSymbol());

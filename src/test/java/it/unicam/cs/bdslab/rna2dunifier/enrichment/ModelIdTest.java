@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  * Test for {@link it.unicam.cs.bdslab.rna2dunifier.models.ResidueId#getModelId()}.
  *
  * <p>None of the seven supported tools expose a dedicated NMR model‑number field.
- * Per the relator's 2026‑09‑07 decision, {@code RnaModelEnricher} now defaults this field to
+ * By design, {@code RnaModelEnricher} defaults this field to
  * model {@code 1} unconditionally whenever a listener left it unset — which, with today's
  * tools, is always. This is verified here across a real sample per tool (and, for x3dna, both
  * its "full" and "pair‑only" JSON variants).
@@ -115,8 +115,7 @@ class ModelIdTest {
     @Test
     @DisplayName("x3dna – modelId defaults to 1 even in the 'full' JSON variant with the 'm1_chain_A' key")
     void x3dnaFullJsonModelIdDefaultsToOne() throws Exception {
-        // The "m1_" prefix on the "chains" object key is still deliberately not parsed (decision
-        // reconfirmed): it is a compound key, not a dedicated field, and no
+        // The "m1_" prefix on the "chains" object key is still deliberately not parsed: it is a compound key, not a dedicated field, and no
         // multi-model sample exists to verify extraction against. The default-1 value here
         // comes entirely from RnaModelEnricher's default-model fallback, not from that key.
         assertModelIdDefaultsToOne(new X3dnaParser(), ToolType.X3DNA, "rna-output/x3dna-dssr/1YMO_A.json");

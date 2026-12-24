@@ -78,11 +78,11 @@ public final class ResidueId {
      * compound key — the same "don't derive from an indirect source" reasoning applied to
      * {@link #getPdbId()} for RNAview's file‑path header.
      *
-     * <p><strong>Without a reference</strong>: per the relator's 2026‑09‑07 decision, an
+     * <p><strong>Without a reference</strong>: by design, an
      * {@code EnrichedRNASecondaryStructure} produced by {@code RnaModelEnricher} always
      * resolves this to model {@code 1} when no listener set it (that is, for every format but the
      * text format of FR3D) — see {@code RnaModelEnricher.DEFAULT_MODEL_ID}. This is the sole "invented"
-     * default authorised in this codebase; it is applied only at that enrichment step, not by
+     * default in this codebase; it is applied only at that enrichment step, not by
      * this class itself, so a {@code ResidueId} built directly (e.g. by a listener, or in a
      * test) is unaffected and can still be {@code null} here.
      *

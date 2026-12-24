@@ -71,12 +71,11 @@ public final class RnaModelEnricher {
 
     /**
      * Among the formats of the seven supported tools, only the text format of FR3D reports a model
-     * number (in its unit ids); the other listeners do not set it. The relator (2026‑09‑07 meeting)
-     * decided that {@link ResidueId#getModelId()} is model 1 when no listener set it, since it is, in
+     * number (in its unit ids); the other listeners do not set it. By design,
+     * {@link ResidueId#getModelId()} is model 1 when no listener set it, since it is, in
      * practice, always 1 in the sample structures. This is the only "invented" default value
-     * authorised anywhere in this codebase; every other optional field stays {@code null} when
-     * a tool does not report it. Do not reuse this pattern elsewhere without the same explicit
-     * sign‑off.
+     * in this codebase; every other optional field stays {@code null} when
+     * a tool does not report it. Do not reuse this pattern elsewhere.
      *
      * <p>It applies <strong>without a reference</strong>. With a reference, the model of every residue is the
      * model that was read ({@link ChainReference#modelNumber()}): the residues of the pairs get it from

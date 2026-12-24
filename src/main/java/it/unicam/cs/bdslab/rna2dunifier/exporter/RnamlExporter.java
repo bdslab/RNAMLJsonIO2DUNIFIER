@@ -48,15 +48,15 @@ import org.w3c.dom.Element;
  * {@code <molecule>} (no {@code <interactions>} element, no inter-chain placement logic: the
  * model carries a single {@code authAsymId} per document, and {@code interChain}
  * itself was removed from the model). The exporter only writes to element/attribute
- * slots that exist in the real DTD: there is no extension mechanism (the relators rejected the
- * structured-{@code comment} proposal from the 0.1.0 design), so {@code saengerClassification},
+ * slots that exist in the real DTD: there is no extension mechanism (the
+ * structured-{@code comment} proposal of the 0.1.0 design is not used), so {@code saengerClassification},
  * stacking {@code topology}, the chain letter ({@code authAsymId}), and {@code insertionCode}
  * have no RNAML representation and are simply not written — they remain JSON-only (see the
  * mapping spec, §5.7, for the full list and rationale). Base triples are
- * excluded entirely (relator decision), so {@link EnrichedRNASecondaryStructure#getBaseTripleInteractions()}
+ * excluded entirely, so {@link EnrichedRNASecondaryStructure#getBaseTripleInteractions()}
  * is not read by this class at all.
  *
- * <p>Numbering (approved alternative 3): the {@code <seq-data>} has the full length N, and a single
+ * <p>Numbering (alternative 3): the {@code <seq-data>} has the full length N, and a single
  * {@code <numbering-system>} holds one {@code <numbering-table length="N">} with the integers
  * {@code 1 2 ... N}: the position of each residue in the numbering of the document. With a reference
  * ({@code RnaUnifier.processLocal} and the related methods) that position is the one in the full reference sequence
@@ -137,7 +137,7 @@ public class RnamlExporter {
 
         Element sequence = doc.createElement("sequence");
 
-        // Alternative 3, approved by the supervisors: one numbering-system with one numbering-table that
+        // Alternative 3: one numbering-system with one numbering-table that
         // holds 1..length. used-in-file="true" because the base-id of this document (in seq-annotation and in
         // structure) are exactly these numbers, the position of the residue plus one.
         Element system = doc.createElement("numbering-system");
@@ -169,7 +169,7 @@ public class RnamlExporter {
     /**
      * The tokens of the numbering-table: the integers 1..length, separated by a space.
      *
-     * <p>This is the alternative 3 approved by the supervisors: the table holds only the position of the residue,
+     * <p>This is alternative 3: the table holds only the position of the residue,
      * never the author number and never a {@code ?}. The variant that writes {@code ?} for the positions without
      * coordinates is waiting for confirmation and is not implemented; if it is adopted, this is the only place to
      * change.
