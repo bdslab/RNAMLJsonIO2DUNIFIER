@@ -51,7 +51,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * <p>The expected values on the real files (the number of pairs of every recognised fixture, and the mutated lines)
  * were taken with the parsers as they were before the syntax errors were reported, and checked on the text of the
- * files. The mutated inputs are SYNTHETIC: each is the real file with one change on its first data line.
+ * files; those of the stacking files of Barnaba were counted on the text, one pair per row. The mutated inputs are SYNTHETIC: each is the real file with one change on its first data line.
  */
 @DisplayName("Parsers: syntax errors, empty input, BOM, numbers out of range")
 class ParserSyntaxErrorTest {
@@ -61,27 +61,27 @@ class ParserSyntaxErrorTest {
     /** Every recognised fixture: tool, path under src/test/resources, number of pairs. */
     private static final String[][] FIXTURES = {
         { "BARNABA", "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.pairing.out", "32" },
-        { "BARNABA", "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.stacking.out", "2" },
+        { "BARNABA", "rna-output/barnaba/1YMO_A.pdb.ANNOTATE.stacking.out", "27" },
         { "BARNABA", "rna-output/barnaba/2K95_A.pdb.ANNOTATE.pairing.out", "35" },
-        { "BARNABA", "rna-output/barnaba/2K95_A.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/2K95_A.pdb.ANNOTATE.stacking.out", "29" },
         { "BARNABA", "rna-output/barnaba/2M8K_A.pdb.ANNOTATE.pairing.out", "29" },
-        { "BARNABA", "rna-output/barnaba/2M8K_A.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/2M8K_A.pdb.ANNOTATE.stacking.out", "28" },
         { "BARNABA", "rna-output/barnaba/3J6B_A_A.pdb.ANNOTATE.pairing.out", "1494" },
-        { "BARNABA", "rna-output/barnaba/3J6B_A_A.pdb.ANNOTATE.stacking.out", "463" },
+        { "BARNABA", "rna-output/barnaba/3J6B_A_A.pdb.ANNOTATE.stacking.out", "1560" },
         { "BARNABA", "rna-output/barnaba/4PLX_A.pdb.ANNOTATE.pairing.out", "37" },
-        { "BARNABA", "rna-output/barnaba/4PLX_A.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/4PLX_A.pdb.ANNOTATE.stacking.out", "46" },
         { "BARNABA", "rna-output/barnaba/4PLX_B.pdb.ANNOTATE.pairing.out", "38" },
-        { "BARNABA", "rna-output/barnaba/4PLX_B.pdb.ANNOTATE.stacking.out", "6" },
+        { "BARNABA", "rna-output/barnaba/4PLX_B.pdb.ANNOTATE.stacking.out", "37" },
         { "BARNABA", "rna-output/barnaba/4PLX_C.pdb.ANNOTATE.pairing.out", "37" },
-        { "BARNABA", "rna-output/barnaba/4PLX_C.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/4PLX_C.pdb.ANNOTATE.stacking.out", "40" },
         { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_A_1.compact.pdb.ANNOTATE.pairing.out", "37" },
-        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_A_1.compact.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_A_1.compact.pdb.ANNOTATE.stacking.out", "46" },
         { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_B_1.compact.pdb.ANNOTATE.pairing.out", "38" },
-        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_B_1.compact.pdb.ANNOTATE.stacking.out", "6" },
+        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_B_1.compact.pdb.ANNOTATE.stacking.out", "37" },
         { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_C_1.compact.pdb.ANNOTATE.pairing.out", "37" },
-        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_C_1.compact.pdb.ANNOTATE.stacking.out", "5" },
+        { "BARNABA", "rna-output/barnaba/extrarnas-compact/4PLX_C_1.compact.pdb.ANNOTATE.stacking.out", "40" },
         { "BARNABA", "rna-output/barnaba/extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.pairing.out", "37" },
-        { "BARNABA", "rna-output/barnaba/extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.stacking.out", "15" },
+        { "BARNABA", "rna-output/barnaba/extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.stacking.out", "41" },
         { "BPNET", "rna-output/bpnet/1YMO_A.1YMO_A.out", "21" },
         { "BPNET", "rna-output/bpnet/2K95_A.2K95_A.out", "24" },
         { "BPNET", "rna-output/bpnet/2M8K_A.2M8K_A.out", "24" },
@@ -234,7 +234,7 @@ class ParserSyntaxErrorTest {
 
     @ParameterizedTest(name = "{1}")
     @MethodSource("fixtures")
-    @DisplayName("f. Non regression: each recognised fixture is read without exception, with the same number of pairs as before")
+    @DisplayName("f. Non regression: each recognised fixture is read without exception, with the expected number of pairs")
     void fixturesAreReadAsBefore(ToolType tool, String path, int pairs) throws Exception {
         ExtendedRNASecondaryStructure s = ParserFactory.getParser(tool).parse(Files.newInputStream(resource(path)));
         assertEquals(pairs, s.getPairs().size());

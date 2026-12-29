@@ -18,14 +18,24 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 
 /**
  * Unit tests for {@link RnapolisParser}.
@@ -587,5 +597,105 @@ class RnapolisParserTest {
                 );
             }
         }
+    }
+
+    // =========================================================================
+    // Files with more than one strand: only the first one is read, with a warning
+    // =========================================================================
+
+    private static String text(String path) throws IOException {
+        try (InputStream is = RnapolisParserTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(is, "Test resource not found: " + path);
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private record Result(ExtendedRNASecondaryStructure structure, List<String> warnings) {}
+
+    /** Parses the text and collects the warnings, whatever class logs them. */
+    private Result parseWithWarnings(String text) throws Exception {
+        Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        root.addAppender(appender);
+        try {
+            ExtendedRNASecondaryStructure structure = parser.parse(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+            List<String> warnings = appender.list
+                .stream()
+                .filter(e -> e.getLevel() == Level.WARN)
+                .map(ILoggingEvent::getFormattedMessage)
+                .toList();
+            return new Result(structure, warnings);
+        } finally {
+            root.detachAppender(appender);
+        }
+    }
+
+    private static void assertSameStructure(ExtendedRNASecondaryStructure expected, ExtendedRNASecondaryStructure actual) {
+        assertEquals(expected.getSequence(), actual.getSequence());
+        assertEquals(expected.getHeaderInfo(), actual.getHeaderInfo());
+        assertEquals(describe(expected), describe(actual));
+    }
+
+    /** The pairs with their edges, which {@link Pair#equals(Object)} does not compare. */
+    private static List<String> describe(ExtendedRNASecondaryStructure s) {
+        return s
+            .getPairs()
+            .stream()
+            .map(p ->
+                String.join(" ", p.getPos1() + "-" + p.getPos2(), p.getNucleotide1(), p.getNucleotide2(), p.getType().getInfo(), p.getFirstEdge(), p.getSecondEdge())
+            )
+            .toList();
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC, two strands: the result is the first strand, and one warning names the ignored one")
+    void testTwoStrands() throws Exception {
+        // Synthetic: no real sample has more than one strand. The text is the real 4PLX_A.3db followed by the real 4PLX_B.3db.
+        String first = text("rna-output/rnapolis/4PLX_A.3db");
+        Result result = parseWithWarnings(first + text("rna-output/rnapolis/4PLX_B.3db"));
+
+        assertSameStructure(parser.parse(resource("4PLX_A.3db")), result.structure());
+        assertEquals(37, result.structure().getPairs().size());
+        assertEquals("strand_A", result.structure().getHeaderInfo().get("strand_name"));
+        assertEquals(1, result.warnings().size(), result.warnings().toString());
+        String warning = result.warnings().getFirst();
+        assertTrue(warning.contains("2 strands"), warning);
+        assertTrue(warning.contains("strand_A"), warning);
+        assertTrue(warning.endsWith("ignored: strand_B"), warning);
+    }
+
+    @Test
+    @DisplayName("SYNTHETIC, three strands: still one warning, with the names of the two ignored ones")
+    void testThreeStrands() throws Exception {
+        // Synthetic: the real files 4PLX_B.3db, 4PLX_C.3db and 4PLX_A.3db, one after the other.
+        Result result = parseWithWarnings(
+            text("rna-output/rnapolis/4PLX_B.3db") + text("rna-output/rnapolis/4PLX_C.3db") + text("rna-output/rnapolis/4PLX_A.3db")
+        );
+
+        assertSameStructure(parser.parse(resource("4PLX_B.3db")), result.structure());
+        assertEquals(1, result.warnings().size(), result.warnings().toString());
+        String warning = result.warnings().getFirst();
+        assertTrue(warning.contains("3 strands"), warning);
+        assertTrue(warning.endsWith("ignored: strand_C, strand_A"), warning);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+        strings = {
+            "rna-output/rnapolis/1YMO_A.3db",
+            "rna-output/rnapolis/2K95_A.3db",
+            "rna-output/rnapolis/2M8K_A.3db",
+            "rna-output/rnapolis/4PLX_A.3db",
+            "rna-output/rnapolis/4PLX_B.3db",
+            "rna-output/rnapolis/4PLX_C.3db",
+            "extrarnas-reference/all-tools/tool-output/1FJG_1_A.3db",
+            "extrarnas-reference/all-tools/tool-output/4PLX_1_B.3db",
+            "extrarnas-reference/all-tools/tool-output/5LZA_1-lower_v.3db",
+        }
+    )
+    @DisplayName("a real file, with one strand, gives no warning")
+    void testOneStrandGivesNoWarning(String path) throws Exception {
+        assertEquals(List.of(), parseWithWarnings(text(path)).warnings());
     }
 }

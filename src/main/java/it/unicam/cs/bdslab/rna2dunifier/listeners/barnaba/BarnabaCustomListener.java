@@ -42,9 +42,10 @@ import org.slf4j.LoggerFactory;
  * </ul>
  * The listener rebuilds the RNA sequence from the "# sequence" comment (only the residues
  * listed there are appended: residues that Barnaba skipped get no placeholder, so positions
- * are ordinal over the listed residues) and builds a list of base‑pair interactions with
- * appropriate bond types. Every residue takes one letter of the sequence: a name of more than one
- * character becomes {@code N}, while {@code ResidueId.residueName} keeps the name read.
+ * are ordinal over the listed residues) and builds a list of base‑pair and stacking interactions with
+ * appropriate bond types, in the order of the file. Every interaction line whose two residues are in the
+ * sequence gives a pair, also a stacking between consecutive residues. Every residue takes one letter of
+ * the sequence: a name of more than one character becomes {@code N}, while {@code ResidueId.residueName} keeps the name read.
  *
  * <p>A residue is written {@code name_index_chain}. A file may carry a residue map, one line
  * {@code # residue-map <index> <number> [<code>]} per residue, for a PDB file that was compacted before
@@ -277,20 +278,15 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
 
     /**
      * Called when exiting an {@code interactionLine} rule.
-     * Adds the completed pair to the structure builder, unless a residue of the line was not
-     * found in the sequence mapping (the pair is then discarded) or the pair is an adjacent
-     * stacking interaction (see {@code shouldSkipPair}).
+     * Adds the completed pair, base pair or stacking, to the structure builder, unless a residue of the
+     * line was not found in the sequence mapping: the pair is then discarded, with a warning.
      *
      * @param ctx the parse tree context
      */
     @Override
     public void exitInteractionLine(BarnabaGrammarParser.InteractionLineContext ctx) {
-        if (skipCurrentPair) {
-            return;
-        }
-        Pair pair = pairBuilder.build();
-        if (!shouldSkipPair(pair)) {
-            structureBuilder.addPair(pair);
+        if (!skipCurrentPair) {
+            structureBuilder.addPair(pairBuilder.build());
         }
     }
 
@@ -333,11 +329,6 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
             this.pairBuilder.setResidue2(residue);
             nt1Viewed = false;
         }
-    }
-
-    private boolean shouldSkipPair(Pair pair) {
-        // Skip only adjacent stacking interactions
-        return Math.abs(pair.getPos1() - pair.getPos2()) == 1 && pair.getType() == BondType.STACKING;
     }
 
     // ----------------------------------------------------------------------
