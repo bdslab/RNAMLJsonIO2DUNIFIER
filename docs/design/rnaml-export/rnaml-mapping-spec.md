@@ -6,11 +6,11 @@
 | **Versione mapping** | `0.3.0` |
 | **Data** | 2026-11-30 |
 | **Inventario dei campi** | quello di [`json-schema-spec.md`, §2](../json-export/json-schema-spec.md#2-inventario-completo-dei-campi-del-modello), riusato senza modifiche |
-| **File collegati** | [`RnamlExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporter.java), fac-simile [mc-annotate](examples/1YMO_A.mcannotate.example.rnaml.xml) e [x3dna-DSSR](examples/1YMO_A.x3dna.example.rnaml.xml) (stessi dati degli [esempi JSON](../json-export/examples/)), test: [`RnamlExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterTest.java), [`RnamlExporterWellFormednessTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterWellFormednessTest.java); punti aperti in [`../open-questions.md`](../open-questions.md) |
+| **File collegati** | [`RnamlExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporter.java), fac-simile [mc-annotate](examples/1YMO_A.mcannotate.example.rnaml.xml) e [x3dna-DSSR](examples/1YMO_A.x3dna.example.rnaml.xml) (stessi dati degli [esempi JSON](../json-export/examples/)), DTD: [`rnaml.dtd`](rnaml.dtd), test: [`RnamlExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterTest.java), [`RnamlExporterWellFormednessTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/RnamlExporterWellFormednessTest.java); punti aperti in [`../open-questions.md`](../open-questions.md) |
 
 Formato di riferimento: RNAML (Waugh et al. 2002, *RNA* 8:707-717). Se questo documento e i fac-simile divergono, prevale questo documento.
 
-La versione 0.2.0 ha sostituito integralmente la prima bozza (0.1.0): da allora è stato trovato il PDF col **DTD reale**, trascritto per intero in appendice (§10). Non ci sono più ipotesi non verificate sui nomi degli elementi o sul loro annidamento. La versione 0.3.0 cambia solo la costruzione della numerazione della molecola (§4): un solo `numbering-system` con una `numbering-table` di soli interi 1…N, e nessuna deroga al *tipo* dichiarato dal DTD. Non c'è comunque un validatore DTD a disposizione (§8).
+La versione 0.2.0 ha sostituito integralmente la prima bozza (0.1.0): da allora è stato trovato il PDF col **DTD reale**, trascritto per intero in [`rnaml.dtd`](rnaml.dtd) (§10). Non ci sono più ipotesi non verificate sui nomi degli elementi o sul loro annidamento. La versione 0.3.0 cambia solo la costruzione della numerazione della molecola (§4): un solo `numbering-system` con una `numbering-table` di soli interi 1…N, e nessuna deroga al *tipo* dichiarato dal DTD. I documenti prodotti sono validati contro il DTD da un test (§1.3, §8).
 
 ---
 
@@ -46,15 +46,17 @@ La versione 0.2.0 ha sostituito integralmente la prima bozza (0.1.0): da allora 
 
 ### 1.1 Provenienza
 
-Trovato come PDF leggibile (non più necessario dedurlo da un writer reale o dalla sola Figura 1 del paper). Trascritto per intero in **§10**; questo documento vi fa riferimento direttamente, senza più la legenda di stati di verifica `[W]`/`[F]`/`[H]`/`[X]`/`[S]` della prima bozza (0.1.0) — non serve più: ogni affermazione su nomi, annidamento e cardinalità è ora verificabile leggendo §10.
+Trovato come PDF leggibile (non più necessario dedurlo da un writer reale o dalla sola Figura 1 del paper). Trascritto per intero in [`rnaml.dtd`](rnaml.dtd) (**§10**); questo documento vi fa riferimento direttamente, senza più la legenda di stati di verifica `[W]`/`[F]`/`[H]`/`[X]`/`[S]` della prima bozza (0.1.0) — non serve più: ogni affermazione su nomi, annidamento e cardinalità è ora verificabile leggendo quel file.
 
 ### 1.2 Cosa l'analisi precedente (writer reale di RNAView, 0.1.0) aveva già indovinato giusto
 
 Utile solo come nota storica, non più come fonte di verità (quella è il DTD stesso, §10): l'analisi del writer di RNAView (`rnaxml-new.c`) aveva correttamente anticipato `base-id-5p`/`base-id-3p` → `base-id` → `position`, `edge-5p`/`edge-3p`, l'esistenza di `bond-orientation` **e il suo vocabolario `c`/`t`** (contro l'ipotesi `cis`/`trans` del brief iniziale), `numbering-system`/`numbering-table`/`seq-data`, `modification`/`modified-type`. Aveva sbagliato un solo punto strutturale, non di vocabolario: `numbering-table` non è un fratello di `numbering-system` sotto `sequence` (il writer di RNAView non lo mostrava neppure, essendo un'inferenza della versione 0.1.0 del documento) — il DTD reale lo vincola a stare **dentro** un `numbering-system` dedicato, dato che `numbering-system` ammette **o** `numbering-range*` **o** `numbering-table`, non un terzo contenitore a parte (§4, punto 3).
 
-### 1.3 Perché manca ancora una validazione DTD vera
+### 1.3 Validazione contro il DTD
 
-Abbiamo il testo del DTD ma non un validatore DTD configurato nella pipeline Java di questo progetto (richiederebbe un parser SAX/DOM con `setValidating(true)` e il file `rnaml.dtd` fisicamente presente, risolvibile anche solo come entità locale). Le verifiche (§8) si fermano quindi alla buona formazione XML più un insieme di controlli puntuali che replicano a mano i vincoli del DTD più rilevanti (cardinalità, ordine dei figli, attributi `ID`); non c'è un controllo automatico di conformità completa al DTD. Restare entro il DTD è garantito **per costruzione** nel codice di `RnamlExporter`, non da una validazione a parte.
+La conformità al DTD è verificata da un test, `RnamlExporterWellFormednessTest`: un parser JAXP validante (`setValidating(true)`) legge i documenti prodotti da `RnamlExporter` e risolve il `rnaml.dtd` del loro DOCTYPE nel file locale [`rnaml.dtd`](rnaml.dtd), senza accessi alla rete. Ogni errore di validità (ordine e cardinalità dei figli, attributi obbligatori, collegamenti `ID`/`IDREF`, nomi non dichiarati) fa fallire il test. I casi coperti sono in §8.
+
+Il DTD dichiara il contenuto delle foglie solo come testo: la validazione non controlla quindi il vocabolario dei valori (ad es. `c`/`t` di `bond-orientation`), verificato da `RnamlExporterTest`. La validazione sta solo nei test: `RnamlExporter` non valida ciò che scrive, e il DTD non è incluso nel jar.
 
 ---
 
@@ -67,7 +69,7 @@ Abbiamo il testo del DTD ma non un validatore DTD configurato nella pipeline Jav
 | M3 | **Nessun meccanismo di estensione**: solo gli slot nativi del DTD reale vengono popolati | scelta di progetto (§0); i campi senza slot nativo restano solo nel JSON (§6) |
 | M4 | **Molecola a lunghezza piena**, posizioni = posizione di riferimento 1…N (con un riferimento, la posizione in `_entity_poly_seq`; senza, l'ordinale del modello: le stesse del JSON e del BPSEQ); posizioni non note marcate `N` in `seq-data`; `numbering-table` con i soli interi 1…N, senza `?` | scelta confermata (alternativa 3 per la numerazione, 0.3.0); unica costruzione uguale per tutti i tool e coerente col JSON; costo dichiarato in §4 |
 | M5 | `base-id-5p`/`base-id-3p` = residuo con posizione minore/maggiore; le edge seguono il proprio residuo | i nomi `5p`/`3p` affermano una polarità che il modello non garantisce; il DTD non impone quale sia 5p (§5.3) |
-| M6 | `normalizedFamily` **non viene scritta**: si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo per la famiglia Leontis-Westhof già nominata; verificato: 0 eccezioni su 4.103 coppie reali (§5.3) |
+| M6 | `normalizedFamily` **non viene scritta**: si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo per la famiglia Leontis-Westhof già nominata; verificato: 0 eccezioni su 4.097 coppie reali (§5.3) |
 | M7 | `strandOrientation` **è** uno slot nativo (`<strand-orientation>`), scritta come elemento reale quando riportata | confermato dal DTD reale (non più un'ipotesi, §0) |
 | M8 | La provenienza sta **a livello di documento**, in un solo `<analysis>` | un documento è un tool; è già così *nel modello* (`EnrichedRNASecondaryStructure.getProvenance()`), non più solo una convenzione dell'exporter |
 | M9 | **Nessuna tripla di basi scritta** (`base-triple` mai emesso) | scelta di progetto (§0); le triple restano solo nel JSON, dove sono comunque sempre derivate |
@@ -144,10 +146,10 @@ Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/jso
 
 | Campo | Posizione in RNAML | Note |
 |---|---|---|
-| `firstResidue`, `secondResidue` | `base-id-5p`/`base-id-3p` → `base-id` → `position` | **riordinate per posizione** (M5): 5p = posizione minore, 3p = posizione maggiore. Si perde *quale dei due era "primo"* nel modello — succede su 6 coppie su 176 di bpnet, 0 negli altri 6 tool; non ha semantica nel modello oltre all'associazione con le edge, che segue il residuo |
+| `firstResidue`, `secondResidue` | `base-id-5p`/`base-id-3p` → `base-id` → `position` | **riordinate per posizione** (M5): 5p = posizione minore, 3p = posizione maggiore. Si perde *quale dei due era "primo"* nel modello — non succede in nessuna delle 4.097 coppie dei 54 campioni; non ha semantica nel modello oltre all'associazione con le edge, che segue il residuo |
 | `firstEdge`, `secondEdge` | `edge-5p`, `edge-3p` | edge grezze, **seguono il proprio residuo** attraverso il riordino di cui sopra. Omesse (non `<edge-5p>`/`<edge-3p>`) se `null` |
 | `cisTransOrientation` | `bond-orientation` | **`c`/`t`** (confermato dal DTD reale, CDATA libero — non `cis`/`trans`). Omesso se `null` (famiglia `unknown`) |
-| `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.103 coppie reali: 3.746 ricostruibili esattamente, 357 senza edge/orientamento e tutte `unknown`, 0 eccezioni |
+| `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.097 coppie reali: 3.740 ricostruibili esattamente, 357 senza orientamento (a volte con uno o entrambi i bordi) e tutte `unknown`, 0 eccezioni |
 | `strandOrientation` | `strand-orientation` | **slot nativo confermato** (§0, M7): scritto verbatim quando riportato (solo mc-annotate), omesso altrimenti |
 | `saengerClassification` | **non scritta** | nessuno slot nativo nel DTD reale (il testo del paper citava "overall base pair geometry", ma nessun elemento del DTD lo rappresenta); niente più `comment` (M3). Resta solo nel JSON |
 
@@ -236,9 +238,15 @@ A differenza della versione 0.1.0 del documento (verificata con script temporane
 | `numbering-table` = 1…N, con N = lunghezza di `seq-data`, per ciascuno dei sette tool, senza `?` | `RnamlExporterTest#numberingTableIsOneToNForEveryTool` | passa |
 | Con un riferimento (4PLX catena B): tabella 1…76, `seq-data` di 76 lettere, nessun `base-id` nelle posizioni non modellate 56-58; senza riferimento: 1…73 | `RnamlExporterTest#numberingTableWithAndWithoutReference` | passa |
 | Il documento resta ben formato e con DOCTYPE | `RnamlExporterTest#documentKeepsDoctypeAndIsWellFormed` | passa |
-| XML ben formato per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `RnamlExporterWellFormednessTest` (parametrizzato) | **54/54 ben formati** |
+| XML ben formato per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `RnamlExporterWellFormednessTest#everySampleExportsWellFormedXml` | **54/54 ben formati** |
+| Validità contro il DTD, senza riferimento, per **ciascuno dei 54 file campione** | `RnamlExporterWellFormednessTest#everySampleIsValidAgainstTheDtd` | **54/54 validi** |
+| Validità contro il DTD con un riferimento mmCIF, un campione per ciascuno dei sette tool (4PLX catena B; per RNAview 4V9D catena AV) | `RnamlExporterWellFormednessTest#documentsWithAReferenceAreValidAgainstTheDtd` | **7/7 validi** |
+| Validità contro il DTD con un riferimento PDB (4PLX catena B) | `RnamlExporterWellFormednessTest#documentWithAPdbReferenceIsValidAgainstTheDtd` | passa |
+| Validità contro il DTD con un riferimento e zero interazioni | `RnamlExporterWellFormednessTest#documentWithAReferenceAndNoInteractionsIsValidAgainstTheDtd` | passa |
+| Validità contro il DTD dei due fac-simile in [`examples/`](examples/) | `RnamlExporterWellFormednessTest#examplesInDocsAreValidAgainstTheDtd` | **2/2 validi** |
+| Controlli negativi (documenti sintetici, ottenuti alterando un documento valido): figli di `base-pair` in ordine errato, `molecule` senza `id`, `analysis-ids` verso un `id` inesistente, elemento non dichiarato | `RnamlExporterWellFormednessTest#alteredDocumentsAreRejected` | **4/4 rifiutati** |
 
-**Non verificato** (invariato dalla 0.1.0, §1.3): la validità contro il DTD. Abbiamo il testo del DTD ma nessun validatore DTD configurato in questo progetto; la conformità è garantita per costruzione nel codice, non da una validazione a parte. Nessun campione multi-catena.
+**Non verificato**: nessun campione multi-catena.
 
 Esecuzione dell'intera suite: `mvn test` → tutti i test passano.
 
@@ -250,7 +258,7 @@ La maggior parte dei punti aperti della versione 0.1.0 del documento è stata ch
 
 | Punto | Stato |
 |---|---|
-| **R1** — DTD esatto | **Chiuso**: trascritto per intero in §10 |
+| **R1** — DTD esatto | **Chiuso**: trascritto per intero in [`rnaml.dtd`](rnaml.dtd) (§10) |
 | **R2** — molecola piena vs sparsa | **Chiuso**: confermata piena (§4) |
 | **R3** — meccanismo di estensione | **Chiuso**: respinto (M3); i campi senza slot restano solo nel JSON (§6) |
 | **R4** — vocabolario `bond-orientation`; slot nativi probabili | **Chiuso**: `c`/`t` confermato dal DTD; `strand-orientation` confermato nativo (M7); Saenger confermato **senza** slot nativo |
@@ -267,483 +275,6 @@ Più i punti del design JSON: **Q1** (`authSeqId` non reale per RNApolis senza r
 
 ## 10. Appendice — il DTD RNAML reale (trascrizione integrale)
 
+Il testo del DTD è nel file [`rnaml.dtd`](rnaml.dtd), l'unica copia nel repository; è lo stesso file usato dai test di validazione (§1.3).
+
 Fonte: PDF del DTD RNAML (Waugh et al. 2002), reperito e reso leggibile. Le dichiarazioni `<!ELEMENT>` e `<!ATTLIST>` sono trascritte per intero e confrontate con il PDF; i commenti sono in parte abbreviati o annotati per questo progetto (ad es. «Not used in this project»).
-
-```dtd
-<!-- FORMAT ************************************************************ -->
-
-<!-- RNAML: The root of any rnaml document. ************************** -->
-<!ELEMENT rnaml (molecule | molecule-class | interactions | reference |
-                 database-entry | analysis | revision)*>
-<!ATTLIST rnaml
-        version (1.1)   #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- MOLECULE: A given RNA molecule. ********************************** -->
-<!ELEMENT molecule (identity?, sequence*, structure?)>
-<!ATTLIST molecule
-        id              ID              #REQUIRED
-        type            (rna | dna)     "rna"
-        comment         CDATA           #IMPLIED
-        reference-ids   IDREFS          #IMPLIED
-        analysis-ids    IDREFS          #IMPLIED
-        database-ids    IDREFS          #IMPLIED>
-
-<!-- IDENTITY: The symbolic description of the RNA molecule. --------- -->
-<!ELEMENT identity (name, taxonomy?)>
-<!ATTLIST identity
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT name (#PCDATA)>                              <!-- type: string -->
-
-<!-- SEQUENCE: A description of the rna sequence. --------------------- -->
-<!ELEMENT sequence (numbering-system*, seq-data?, seq-annotation?)>
-<!ATTLIST sequence
-        strand          CDATA           #IMPLIED
-        length          CDATA           #IMPLIED
-        circular        (true | false)  #IMPLIED
-        comment         CDATA           #IMPLIED
-        reference-ids   IDREFS          #IMPLIED
-        analysis-ids    IDREFS          #IMPLIED
-        database-ids    IDREFS          #IMPLIED>
-
-<!-- NUMBERING SYSTEM: A numbering-system provides how the bases are
-     numbered. used-in-file indicates if the numbering-system is the
-     one used throughout the file. If no numbering-system is provided
-     or used-in-file, the numbering from 1 to N is used. -->
-<!ELEMENT numbering-system ((numbering-range)* | numbering-table)>
-<!ATTLIST numbering-system
-        id              ID      #REQUIRED
-        used-in-file    (true | false) "false"
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT numbering-range (start, (end | length))>
-<!ATTLIST numbering-range
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT numbering-table (#PCDATA)> <!-- type: space delimited integers -->
-<!ATTLIST numbering-table
-        length          CDATA   #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- SEQ-DATA: The actual data for a sequence. The IUPAC (1984)
-     symbols should be used:
-       G=G, A=A, U=U, C=C, R=G|A, Y=U|C, M=A|C, K=G|U,
-       S=G|C, W=A|U, H=A|C|U, B=G|U|C,
-       V=G|C|A, D=G|A|U, N=G|A|U|C -->
-<!ELEMENT seq-data (#PCDATA)>                          <!-- type: string -->
-<!ATTLIST seq-data
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- SEQ-ANNOTATION -->
-<!ELEMENT seq-annotation (modification | segment)*>
-<!ATTLIST seq-annotation
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT modification (base-id, modified-type)>
-<!ATTLIST modification
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT modified-type (#PCDATA)>                     <!-- type: string -->
-
-<!ELEMENT segment (seg-name?, base-id-5p, (base-id-3p | length))>
-<!ATTLIST segment
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT seg-name (#PCDATA)>                          <!-- type: string -->
-
-<!-- STRUCTURE: A description of the structure of the rna. ----------- -->
-<!ELEMENT structure (model)*>
-<!ATTLIST structure
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- MODEL: A model for the RNA structure. ---------------------------- -->
-<!ELEMENT model (model-info?, base*, str-annotation?, secondary-structure-display?)>
-<!ATTLIST model
-        id              ID      #IMPLIED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT model-info (method?, resolution?, free-energy*)>
-<!ATTLIST model-info
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT method (#PCDATA)>                            <!-- type: string -->
-<!ATTLIST method
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT resolution (#PCDATA)>        <!-- type: float, unit: angstroms -->
-<!ATTLIST resolution
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT free-energy (#PCDATA)>       <!-- type: float, unit: kcal/mole -->
-<!ATTLIST free-energy
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- BASE: A base is a residue in secondary or tertiary structure. --- -->
-<!ELEMENT base (strand?, position, base-type?, alt-loc?, insertion?, atom*)>
-<!ATTLIST base
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT base-type (#PCDATA)>                         <!-- type: string -->
-<!ELEMENT alt-loc (#PCDATA)>                           <!-- type: char   -->
-<!ELEMENT insertion (#PCDATA)>                         <!-- type: char   -->
-
-<!-- ATOM: An atom with support for PDB fields. ----------------------- -->
-<!ELEMENT atom (atom-type, coordinates?, occupancy?,
-                temp-factor?, seg-id?, element?, charge?)>
-<!ATTLIST atom
-        serial          CDATA   #IMPLIED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT atom-type (#PCDATA)>                         <!-- type: string -->
-<!ELEMENT coordinates (#PCDATA)>       <!-- three space delimited floats -->
-<!ELEMENT occupancy (#PCDATA)>                         <!-- type: float  -->
-<!ELEMENT temp-factor (#PCDATA)>                       <!-- type: float  -->
-<!ELEMENT seg-id (#PCDATA)>                            <!-- type: string -->
-<!ELEMENT element (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT charge (#PCDATA)>                            <!-- type: string -->
-
-<!-- STR-ANNOTATION: ---------------------------------------------------- -->
-<!ELEMENT str-annotation ((base-conformation | base-pair |
-                           base-triple | base-stack | helix |
-                           pseudoknot |
-                           single-strand | distance-constraint |
-                           surface-constraint)*)>
-<!ATTLIST str-annotation
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- BASE-CONFORMATION: ------------------------------------------------- -->
-<!ELEMENT base-conformation (base-id, pucker?, glycosyl?, base-torsion-angles?)>
-<!ATTLIST base-conformation
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT pucker (#PCDATA)>                            <!-- type: string -->
-<!ELEMENT glycosyl (#PCDATA)>                          <!-- type: string -->
-
-<!ELEMENT base-torsion-angles (alpha?, beta?, gamma?, delta?, epsilon?,
-                                zeta?, chi?, nu0?, nu1?, nu2?, nu3?, nu4?)>
-<!ATTLIST base-torsion-angles
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT alpha   (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT beta    (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT gamma   (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT delta   (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT epsilon (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT zeta    (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT chi     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT nu0     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT nu1     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT nu2     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT nu3     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-<!ELEMENT nu4     (#PCDATA)>                   <!-- type: float, unit: degrees -->
-
-<!-- BASE-PAIR: A base pair requires two bases from the same molecule
-     (molecule id unnecessary) or from two molecules. -->
-<!ELEMENT base-pair (base-id-5p, base-id-3p, edge-5p?, edge-3p?,
-                      bond-orientation?, strand-orientation?)>
-<!ATTLIST base-pair
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!ELEMENT base-id-5p          (base-id)>               <!-- type: string -->
-<!ELEMENT base-id-3p          (base-id)>               <!-- type: string -->
-<!ELEMENT edge-5p             (#PCDATA)>               <!-- type: string -->
-<!ELEMENT edge-3p             (#PCDATA)>               <!-- type: string -->
-<!ELEMENT bond-orientation    (#PCDATA)>               <!-- type: string -->
-<!ELEMENT strand-orientation  (#PCDATA)>               <!-- type: string -->
-
-<!-- BASE-TRIPLE: A base triple is formed of two or three base-pairs. -->
-<!ELEMENT base-triple ((base-pair | base-pair-id),
-                        (base-pair | base-pair-id),
-                        (base-pair | base-pair-id))>
-<!ATTLIST base-triple
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- BASE-STACK: -->
-<!ELEMENT base-stack (base-id, base-id)>
-<!ATTLIST base-stack
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- HELIX: -->
-<!ELEMENT helix (base-id-5p, base-id-3p, length)>
-<!ATTLIST helix
-        id              ID      #IMPLIED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- PSEUDOKNOT: -->
-<!ELEMENT pseudoknot (helix-id, helix-id)>
-<!ATTLIST pseudoknot
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!ELEMENT helix-id EMPTY>
-<!ATTLIST helix-id
-        ref             IDREF   #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- SINGLE-STRAND: A single strand is a segment! -->
-<!ELEMENT single-strand (segment)>
-<!ATTLIST single-strand
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- DISTANCE-CONSTRAINT: -->
-<!ELEMENT distance-constraint (base-id, atom-type,
-                                base-id, atom-type,
-                                mean, range?, weight?)>
-<!ATTLIST distance-constraint
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!ELEMENT mean   (#PCDATA)>                    <!-- type: float, unit: angstroms -->
-<!ELEMENT range  (#PCDATA)>                    <!-- type: float, unit: angstroms -->
-<!ELEMENT weight (#PCDATA)>                    <!-- type: float -->
-
-<!-- SURFACE-CONSTRAINT: -->
-<!ELEMENT surface-constraint (base-id, atom-type, surface-value?)>
-<!ATTLIST surface-constraint
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!ELEMENT surface-value (#PCDATA)>                     <!-- type: float -->
-
-<!-- SECONDARY-STRUCTURE-DISPLAY: X,Y coordinates can be defined for the
-     sequence and then used to display the secondary structure. -->
-<!ELEMENT secondary-structure-display (ss-base-coord)*>
-<!ATTLIST secondary-structure-display
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!-- This provides an x,y position for a base. -->
-<!ELEMENT ss-base-coord (base-id, coordinates)>
-<!ATTLIST ss-base-coord
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- MOLECULE-CLASS: used to group molecules representing the same RNA
-     in various organisms. (Not used in this project.) -->
-<!ELEMENT molecule-class (identity?, (molecule | molecule-id |
-                           numbering-system | consensus-molecule | alignment)*)>
-<!ATTLIST molecule-class
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- CONSENSUS MOLECULE: -->
-<!ELEMENT consensus-molecule (alignment-id, molecule)>
-<!ATTLIST consensus-molecule
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- ALIGNMENT: An alignment is defined explicitly by using a
-     numbering table. -->
-<!ELEMENT alignment (ali-sequence*)>
-<!ATTLIST alignment
-        id              ID      #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- ALI-SEQUENCE: A sequence description in the alignment -->
-<!ELEMENT ali-sequence (molecule-id, seq-data)>
-<!ATTLIST ali-sequence
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- INTERACTIONS represent chemical interactions between two molecules
-     and is implemented as structural annotation of the corresponding
-     structures. -->
-<!ELEMENT interactions (str-annotation)*>
-<!ATTLIST interactions
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- TAXONOMY: The identification of the molecule. (Not populated: no
-     tool among the 7 supported reports this.) -->
-<!ELEMENT taxonomy (domain?, kingdom?, phylum?, class?,
-                     order?, family?, genus?, species?, strain?)>
-<!ATTLIST taxonomy
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!ELEMENT domain  (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT kingdom (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT phylum  (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT class   (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT order   (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT family  (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT genus   (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT species (#PCDATA)>                           <!-- type: string -->
-<!ELEMENT strain  (#PCDATA)>                           <!-- type: string -->
-
-<!-- REFERENCE: (Not used in this project.) -->
-<!ELEMENT reference (author | title | journal | date | pubmed-id |
-                      book-title | editor | volume | issue | pages | path)*>
-<!ATTLIST reference
-        id      ID      #REQUIRED
-        comment CDATA   #IMPLIED>
-<!ELEMENT author     (person)>
-<!ELEMENT title      (#PCDATA)>                        <!-- type: string -->
-<!ELEMENT journal    (#PCDATA)>                        <!-- type: string -->
-<!ELEMENT pubmed-id  (#PCDATA)>                        <!-- type: string -->
-<!ELEMENT book-title (#PCDATA)>                        <!-- type: string -->
-<!ELEMENT editor     (#PCDATA)>                        <!-- type: string -->
-<!ELEMENT volume     (#PCDATA)>                        <!-- type: integer -->
-<!ELEMENT issue      (#PCDATA)>                        <!-- type: integer -->
-<!ELEMENT pages      (#PCDATA)>              <!-- type: comma delimited integers -->
-
-<!-- DATABASE-ENTRY: -->
-<!ELEMENT database-entry (database, entry, path?)>
-<!ATTLIST database-entry
-        id              ID      #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-<!ELEMENT database (#PCDATA)>                          <!-- type: string -->
-<!ELEMENT entry    (#PCDATA)>                          <!-- type: string -->
-
-<!-- ANALYSIS: -->
-<!ELEMENT analysis (program | date | author | reference)*>
-<!ATTLIST analysis
-        id              ID      #REQUIRED
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- REVISION: (Not used in this project.) -->
-<!ELEMENT revision (#PCDATA | date)*>
-<!ATTLIST revision
-        comment         CDATA   #IMPLIED
-        reference-ids   IDREFS  #IMPLIED
-        analysis-ids    IDREFS  #IMPLIED
-        database-ids    IDREFS  #IMPLIED>
-
-<!-- GENERAL ELEMENTS **************************************************** -->
-<!ELEMENT url  (#PCDATA)>                              <!-- type: string -->
-<!ELEMENT file (#PCDATA)>                              <!-- type: string -->
-<!ELEMENT path (url | file)>
-
-<!ELEMENT person (first-name, last-name, affiliation*)>
-<!ELEMENT first-name   (#PCDATA)>                      <!-- type: string -->
-<!ELEMENT last-name    (#PCDATA)>                      <!-- type: string -->
-<!ELEMENT affiliation  (#PCDATA)>                      <!-- type: string -->
-
-<!ELEMENT program (prog-name | prog-version | reference)*>
-<!ELEMENT prog-name    (#PCDATA)>                      <!-- type: string -->
-<!ELEMENT prog-version (#PCDATA)>                      <!-- type: string -->
-
-<!ELEMENT date (day?, month?, year)>
-<!ELEMENT day   (#PCDATA)>                             <!-- type: integer -->
-<!ELEMENT month (#PCDATA)>                             <!-- type: integer -->
-<!ELEMENT year  (#PCDATA)>                             <!-- type: integer -->
-
-<!ELEMENT position (#PCDATA)>                          <!-- type: integer -->
-<!ELEMENT start  (#PCDATA)>                            <!-- type: integer -->
-<!ELEMENT end    (#PCDATA)>                            <!-- type: integer -->
-<!ELEMENT length (#PCDATA)>                            <!-- type: integer -->
-
-<!ELEMENT base-id (molecule-id?, model-id?, strand?, position)>
-<!ELEMENT molecule-id EMPTY>
-<!ATTLIST molecule-id ref IDREF #REQUIRED>
-<!ELEMENT model-id EMPTY>
-<!ATTLIST model-id ref IDREF #IMPLIED>
-<!ELEMENT strand (#PCDATA)>                            <!-- type: string -->
-<!ELEMENT base-pair-id EMPTY>
-<!ATTLIST base-pair-id ref IDREF #REQUIRED>
-<!ELEMENT alignment-id EMPTY>
-<!ATTLIST alignment-id ref IDREF #REQUIRED>
-```
