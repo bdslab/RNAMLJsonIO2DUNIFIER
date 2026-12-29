@@ -24,10 +24,14 @@ import it.unicam.cs.bdslab.rnapolis.RNApolisGrammarParser;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.ParseException;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Parser implementation for RNApolis output files.
@@ -35,7 +39,9 @@ import org.antlr.v4.runtime.tree.ParseTree;
  * <p>This parser uses the ANTLR-generated lexer and parser for the RNApolis grammar.
  * It reads an input stream, walks the parse tree with a {@link RNApolisCustomListener},
  * and builds a list of {@link ExtendedRNASecondaryStructure} objects (one per strand).
- * The method {@link #parse(InputStream)} returns the first structure in the list.
+ * The method {@link #parse(InputStream)} returns the first structure in the list. If the file has more than one
+ * strand, the others are ignored and one warning is logged, with the number of strands, the name of the one that is
+ * read and the names of the ignored ones.
  *
  * <p>The input is read as UTF-8, and an initial byte order mark is ignored. An input that is empty or has only blank
  * characters is rejected, and so is an input with a lexical or syntax error: the parsing fails with a {@link ParseException}
@@ -50,9 +56,12 @@ import org.antlr.v4.runtime.tree.ParseTree;
  */
 public class RnapolisParser implements RnaStructureParser {
 
+    private static final Logger logger = LoggerFactory.getLogger(RnapolisParser.class);
+
     /**
      * Parses an RNApolis file from the given input stream and returns the first
-     * secondary structure (i.e., the first strand section).
+     * secondary structure (i.e., the first strand section). The other strands, if any, are ignored and named in
+     * one warning.
      *
      * @param inputStream the input stream containing the RNApolis file content
      * @return an {@link ExtendedRNASecondaryStructure} representing the first strand
@@ -80,6 +89,19 @@ public class RnapolisParser implements RnaStructureParser {
         ParserSupport.walk(listener, tree);
 
         // Return secondary structure (first strand)
-        return listener.getStructures().getFirst();
+        List<ExtendedRNASecondaryStructure> strands = listener.getStructures();
+        if (strands.size() > 1) {
+            logger.warn(
+                "The RNApolis file has {} strands. Only the first one is read: {}; ignored: {}",
+                strands.size(),
+                strandName(strands.getFirst()),
+                strands.stream().skip(1).map(RnapolisParser::strandName).collect(Collectors.joining(", "))
+            );
+        }
+        return strands.getFirst();
+    }
+
+    private static String strandName(ExtendedRNASecondaryStructure strand) {
+        return strand.getHeaderInfo().get("strand_name");
     }
 }

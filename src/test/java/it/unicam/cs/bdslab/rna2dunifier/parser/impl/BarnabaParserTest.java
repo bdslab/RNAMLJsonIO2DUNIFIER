@@ -18,12 +18,18 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher;
+import it.unicam.cs.bdslab.rna2dunifier.exporter.JsonExporter;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
+import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -235,42 +241,76 @@ class BarnabaParserTest {
     }
 
     // -------------------------------------------------------------------------
-    // Stacking files (.ANNOTATE.stacking.out) – must produce zero base pairs
-    // and must NOT treat adjacent stacking (e.g., 3-4) as a pair.
+    // Stacking files (.ANNOTATE.stacking.out) – every row is a pair of type STACKING,
+    // also when the two residues are consecutive (e.g., 3-4); there are no base pairs.
     // -------------------------------------------------------------------------
 
     @Test
-    @DisplayName("1YMO_A stacking – no base pairs, adjacent stacking not added")
+    @DisplayName("1YMO_A stacking – 27 stacking pairs, no base pairs")
     void test1YMO_A_stacking() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("1YMO_A.pdb.ANNOTATE.stacking.out"));
-        assertEquals(2, s.getPairs().size(), "Stacking file should have 0 base pairs");
+        assertOnlyStackings(27, s);
         // Sequence still present
         assertEquals(47, s.getSequence().length());
     }
 
     @Test
-    @DisplayName("2K95_A stacking – no base pairs")
+    @DisplayName("2K95_A stacking – 29 stacking pairs, no base pairs")
     void test2K95_A_stacking() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("2K95_A.pdb.ANNOTATE.stacking.out"));
-        assertEquals(5, s.getPairs().size());
+        assertOnlyStackings(29, s);
         assertEquals(48, s.getSequence().length());
     }
 
     @Test
-    @DisplayName("2M8K_A stacking – no base pairs")
+    @DisplayName("2M8K_A stacking – 28 stacking pairs, no base pairs")
     void test2M8K_A_stacking() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("2M8K_A.pdb.ANNOTATE.stacking.out"));
-        assertEquals(5, s.getPairs().size());
+        assertOnlyStackings(28, s);
         assertEquals(48, s.getSequence().length());
     }
 
     @Test
-    @DisplayName("4PLX_A stacking – no base pairs, adjacent stacking ignored")
+    @DisplayName("4PLX_A stacking – 46 stacking pairs, no base pairs")
     void test4PLX_A_stacking() throws Exception {
         ExtendedRNASecondaryStructure s = parser.parse(resource("4PLX_A.pdb.ANNOTATE.stacking.out"));
-        assertEquals(5, s.getPairs().size());
+        assertOnlyStackings(46, s);
         // The stacking file for 4PLX_A has 74 residues (uncommon skipped) – just check not empty.
         assertNotNull(s.getSequence());
+    }
+
+    private static void assertOnlyStackings(int expected, ExtendedRNASecondaryStructure s) {
+        assertEquals(expected, s.getPairs().size());
+        assertTrue(s.getPairs().stream().allMatch(p -> p.getType() == BondType.STACKING), "Only stacking pairs are expected");
+        assertTrue(s.getCanonical().isEmpty());
+    }
+
+    @Test
+    @DisplayName("1YMO_A stacking – the JSON has the 27 stackings of the file, also between consecutive positions, and no base pairs")
+    void test1YMO_A_stackingsInJson() throws Exception {
+        String name = "1YMO_A.pdb.ANNOTATE.stacking.out";
+        // The numbers of this file start from 1 and have no gaps, so they are also the positions of the JSON.
+        List<String> rows = new ArrayList<>();
+        try (InputStream is = resource(name)) {
+            for (String line : new String(is.readAllBytes(), StandardCharsets.UTF_8).lines().map(String::strip).toList()) {
+                if (!line.isEmpty() && !line.startsWith("#")) {
+                    String[] fields = line.split("\\s+");
+                    rows.add(fields[0].split("_")[1] + "-" + fields[1].split("_")[1]);
+                }
+            }
+        }
+
+        ExtendedRNASecondaryStructure s = parser.parse(resource(name));
+        String json = new JsonExporter().export(RnaModelEnricher.enrich(s, ToolType.BARNABA, "2026-01-01T00:00:00Z"));
+        JsonNode document = new ObjectMapper().readTree(json);
+
+        List<String> stackings = new ArrayList<>();
+        document.get("stackings").forEach(n -> stackings.add(n.get("firstResidue").asInt() + "-" + n.get("secondResidue").asInt()));
+        assertEquals(27, stackings.size());
+        assertTrue(stackings.contains("1-2"), "line 'G_1_0 G_2_0 >>'");
+        assertEquals(rows, stackings);
+        assertTrue(document.get("basePairs").isArray());
+        assertEquals(0, document.get("basePairs").size());
     }
 
     // -------------------------------------------------------------------------

@@ -61,6 +61,26 @@ class BarnabaCompactParserTest {
         "2-71 3-70 4-69 5-68 6-67 7-66 10-25 11-24 12-23 13-22 19-56 26-44 27-43 28-42 29-41 30-40 31-39 32-38 " +
         "49-65 50-64 51-63 52-62 53-61";
 
+    private static final String STACKINGS_4PLX_A =
+        "2-3 3-4 4-5 5-6 6-7 7-8 8-9 10-11 13-14 14-15 15-16 16-17 17-18 18-19 20-34 21-22 23-24 25-29 26-27 " +
+        "27-28 29-30 34-35 36-37 39-75 41-42 41-73 42-43 43-44 45-46 46-47 48-49 50-66 51-52 52-53 53-54 " +
+        "55-56 56-57 58-59 59-60 61-62 62-63 63-64 64-65 66-67 71-72 73-74";
+
+    private static final String STACKINGS_4PLX_B =
+        "2-3 4-5 6-7 7-8 8-9 13-14 14-15 15-16 16-17 17-18 18-19 20-34 21-22 23-24 23-31 25-29 26-27 27-28 " +
+        "29-30 31-32 36-37 37-38 39-75 41-42 41-73 42-43 43-44 44-45 45-46 50-66 51-52 52-53 53-54 61-62 " +
+        "63-64 64-65 71-72";
+
+    private static final String STACKINGS_4PLX_C =
+        "2-3 3-4 4-5 6-7 7-8 8-9 9-10 10-11 13-14 14-15 15-16 16-17 17-18 18-19 20-34 21-22 23-24 26-27 " +
+        "27-28 29-30 31-32 34-35 36-37 37-38 39-75 40-74 41-42 41-73 42-43 43-44 44-45 45-46 46-47 50-66 " +
+        "52-53 53-54 62-63 63-64 64-65 71-72";
+
+    private static final String STACKINGS_5LZA =
+        "2-3 2-72 4-70 5-6 9-45 9-46 11-12 12-13 14-22 15-59 18-57 18-58 19-57 21-46 21-48 22-23 23-24 24-25 " +
+        "26-27 29-42 31-32 32-33 35-36 37-38 38-39 42-43 43-44 44-45 49-50 52-63 53-54 53-62 54-55 58-61 " +
+        "59-60 64-65 67-68 68-69 70-71 72-73 75-76";
+
     private static ExtendedRNASecondaryStructure parseResource(String name) throws IOException, ParseException {
         try (InputStream is = open(name)) {
             return new BarnabaParser().parse(is);
@@ -178,18 +198,19 @@ class BarnabaCompactParserTest {
 
     @ParameterizedTest(name = "{0}: {1} stacking pairs")
     @CsvSource({
-        "4PLX_A_1, 5, 20-34 25-29 39-75 41-73 50-66",
-        "4PLX_B_1, 6, 20-34 23-31 25-29 39-75 41-73 50-66",
-        "4PLX_C_1, 5, 20-34 39-75 40-74 41-73 50-66",
-        "5LZA_v_1-lower, 15, 2-72 4-70 9-45 9-46 14-22 15-59 18-57 18-58 19-57 21-46 21-48 29-42 52-63 53-62 58-61",
+        "4PLX_A_1, 46, " + STACKINGS_4PLX_A,
+        "4PLX_B_1, 37, " + STACKINGS_4PLX_B,
+        "4PLX_C_1, 40, " + STACKINGS_4PLX_C,
+        "5LZA_v_1-lower, 41, " + STACKINGS_5LZA,
     })
-    @DisplayName("compacted stacking files – non-adjacent stacking pairs in author numbers")
+    @DisplayName("compacted stacking files – all the stacking pairs, also between consecutive residues, in author numbers")
     void compactStacking(String molecule, int pairs, String authorNumbers) throws Exception {
         ExtendedRNASecondaryStructure s = parseCompact(molecule, "stacking");
 
         assertTrue(s.reportsInsertionCodes());
         assertEquals(pairs, s.getPairs().size());
         assertEquals(expected(authorNumbers), authorPairs(s.getPairs()));
+        assertTrue(s.getPairs().stream().allMatch(p -> p.getType() == BondType.STACKING));
         assertNoInsertionCode(s);
     }
 
@@ -200,21 +221,21 @@ class BarnabaCompactParserTest {
     @ParameterizedTest(name = "{0}: {1} pairs")
     @CsvSource({
         "1YMO_A.pdb.ANNOTATE.pairing, 32",
-        "1YMO_A.pdb.ANNOTATE.stacking, 2",
+        "1YMO_A.pdb.ANNOTATE.stacking, 27",
         "2K95_A.pdb.ANNOTATE.pairing, 35",
-        "2K95_A.pdb.ANNOTATE.stacking, 5",
+        "2K95_A.pdb.ANNOTATE.stacking, 29",
         "2M8K_A.pdb.ANNOTATE.pairing, 29",
-        "2M8K_A.pdb.ANNOTATE.stacking, 5",
+        "2M8K_A.pdb.ANNOTATE.stacking, 28",
         "3J6B_A_A.pdb.ANNOTATE.pairing, 1494",
-        "3J6B_A_A.pdb.ANNOTATE.stacking, 463",
+        "3J6B_A_A.pdb.ANNOTATE.stacking, 1560",
         "4PLX_A.pdb.ANNOTATE.pairing, 37",
-        "4PLX_A.pdb.ANNOTATE.stacking, 5",
+        "4PLX_A.pdb.ANNOTATE.stacking, 46",
         "4PLX_B.pdb.ANNOTATE.pairing, 38",
-        "4PLX_B.pdb.ANNOTATE.stacking, 6",
+        "4PLX_B.pdb.ANNOTATE.stacking, 37",
         "4PLX_C.pdb.ANNOTATE.pairing, 37",
-        "4PLX_C.pdb.ANNOTATE.stacking, 5",
+        "4PLX_C.pdb.ANNOTATE.stacking, 40",
     })
-    @DisplayName("files without a residue map – the numbers read are the author numbers")
+    @DisplayName("files without a residue map – every row is a pair, in the order of the file, and the numbers read are the author numbers")
     void filesWithoutMap(String name, int pairs) throws Exception {
         ExtendedRNASecondaryStructure s = parseResource(name + ".out");
         String text;
@@ -224,11 +245,11 @@ class BarnabaCompactParserTest {
 
         assertFalse(s.reportsInsertionCodes());
         assertEquals(pairs, s.getPairs().size());
-        assertEquals(rowsOf(text), s.getPairs().stream().map(BarnabaCompactParserTest::describe).sorted().toList());
+        assertEquals(rowsOf(text), s.getPairs().stream().map(BarnabaCompactParserTest::describe).toList());
         assertNoInsertionCode(s);
     }
 
-    /** Reads the rows that make a pair with plain string splitting, in the form of {@link #describe(Pair)}. */
+    /** Reads the rows with plain string splitting, in the order of the file and in the form of {@link #describe(Pair)}. */
     private static List<String> rowsOf(String text) {
         Map<String, Integer> positions = new HashMap<>();
         List<String> rows = new ArrayList<>();
@@ -243,14 +264,13 @@ class BarnabaCompactParserTest {
                 String[] second = fields[1].split("_");
                 Integer pos1 = positions.get(first[1]);
                 Integer pos2 = positions.get(second[1]);
-                boolean stacking = fields[2].matches("[<>]{2}");
-                if (pos1 == null || pos2 == null || (stacking && Math.abs(pos1 - pos2) == 1)) {
+                if (pos1 == null || pos2 == null) {
                     continue;
                 }
                 rows.add(String.join(" ", pos1.toString(), pos2.toString(), first[0], second[0], first[1], second[1], first[0], second[0]));
             }
         }
-        return rows.stream().sorted().toList();
+        return rows;
     }
 
     /** Positions, nucleotides, author numbers and residue names of a pair. */
