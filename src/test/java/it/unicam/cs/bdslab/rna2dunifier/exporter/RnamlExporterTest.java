@@ -138,8 +138,8 @@ class RnamlExporterTest {
 
     private Document parse(String xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        // Never resolve the external DTD: we have no local rnaml.dtd to validate against, and
-        // the point here is well-formedness plus our own content checks, not DTD validation.
+        // The external DTD is deliberately not loaded: validation against it is done in
+        // RnamlExporterWellFormednessTest, while this test checks the form and the contents.
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
         DocumentBuilder builder = factory.newDocumentBuilder();
         builder.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));

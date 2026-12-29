@@ -42,7 +42,7 @@ import org.w3c.dom.Element;
 /**
  * Exports an {@link EnrichedRNASecondaryStructure} to RNAML (Waugh et al. 2002, <i>RNA</i>
  * 8:707-717), per the mapping in {@code docs/design/rnaml-export/rnaml-mapping-spec.md} and the
- * real DTD transcribed there in full.
+ * real DTD transcribed in full in {@code docs/design/rnaml-export/rnaml.dtd}.
  *
  * <p>A document represents one tool's analysis of one structure, written as a single
  * {@code <molecule>} (no {@code <interactions>} element, no inter-chain placement logic: the
