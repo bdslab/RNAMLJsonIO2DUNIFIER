@@ -46,8 +46,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests of {@link RcsbCifDownloader} against a {@link HttpServer} on {@code 127.0.0.1} started by each test: nothing
- * contacts files.rcsb.org. The server serves the fixture {@code 4PLX.cif} at {@code /4PLX.cif}, redirects
- * {@code /1OLD.cif} to it, and answers 404 anywhere else.
+ * contacts files.rcsb.org. The server serves the fixture {@code 4PLX.cif} at {@code /4PLX.cif} and at
+ * {@code /pdb_00004plx.cif} (the extended form of the same ID), redirects {@code /1OLD.cif} to the first, and answers
+ * 404 anywhere else.
  */
 @DisplayName("RcsbCifDownloader – contro un server HTTP locale")
 class RcsbCifDownloaderTest {
@@ -77,7 +78,7 @@ class RcsbCifDownloaderTest {
         requestedPaths.add(path);
         userAgents.add(exchange.getRequestHeaders().getFirst("User-Agent"));
         try (exchange) {
-            if (path.equals("/4PLX.cif")) {
+            if (path.equals("/4PLX.cif") || path.equals("/pdb_00004plx.cif")) {
                 exchange.sendResponseHeaders(200, served.length);
                 try (OutputStream os = exchange.getResponseBody()) {
                     os.write(served);
@@ -221,5 +222,94 @@ class RcsbCifDownloaderTest {
         // a chain that is not in the downloaded file: the error is the reader's, the temporary file is gone as well
         assertThrows(IllegalArgumentException.class, () -> unifier.process(tool, ToolType.BPNET, OutputFormat.BPSEQ, "4PLX", "Z"));
         assertEquals(before, downloadedTempFiles());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Extended PDB IDs                                                   //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("h. ID esteso: pdb_00004plx -> /pdb_00004plx.cif, con il contenuto servito")
+    void extendedIdIsDownloaded() throws Exception {
+        File file = new RcsbCifDownloader(baseUrl).download("pdb_00004plx");
+        try {
+            assertEquals(List.of("/pdb_00004plx.cif"), requestedPaths);
+            assertArrayEquals(served, Files.readAllBytes(file.toPath()));
+        } finally {
+            Files.deleteIfExists(file.toPath());
+        }
+    }
+
+    @Test
+    @DisplayName("i. L'ID esteso viene portato in minuscolo nell'URL: PDB_00004PLX -> /pdb_00004plx.cif")
+    void extendedIdIsLowerCased() throws Exception {
+        File file = new RcsbCifDownloader(baseUrl).download("PDB_00004PLX");
+        try {
+            assertEquals(List.of("/pdb_00004plx.cif"), requestedPaths);
+            assertArrayEquals(served, Files.readAllBytes(file.toPath()));
+        } finally {
+            Files.deleteIfExists(file.toPath());
+        }
+    }
+
+    @Test
+    @DisplayName("j. ID estesi validi: pdb_ (maiuscolo o minuscolo) e otto lettere o cifre")
+    void validExtendedIds() {
+        for (String good : List.of("pdb_1000axyz", "pdb_00004plx", "PDB_00004PLX", "Pdb_00004pLx")) {
+            assertDoesNotThrow(() -> RcsbCifDownloader.requireValidPdbId(good), good);
+        }
+    }
+
+    @Test
+    @DisplayName("k. ID estesi non validi (lunghezza, separatore, percorso, spazi, estensione, lettera non ASCII): rifiutati senza richieste e senza file temporanei")
+    void invalidExtendedIdsNeverReachTheServer() throws Exception {
+        RcsbCifDownloader downloader = new RcsbCifDownloader(baseUrl);
+        int before = downloadedTempFiles();
+        List<String> invalid = List.of(
+            "pdb_",
+            "pdb_0004plx", // seven
+            "pdb_000004plx", // nine
+            "pdb00004plx",
+            "pdb-00004plx",
+            "pdb_0000/plx",
+            "pdb_0000..lx",
+            " pdb_00004plx",
+            "pdb_00004plx.cif",
+            "pdb_0000àplx",
+            "xpdb_00004plx"
+        );
+        for (String bad : invalid) {
+            assertThrows(IllegalArgumentException.class, () -> downloader.download(bad), "'" + bad + "'");
+            assertThrows(IllegalArgumentException.class, () -> RcsbCifDownloader.requireValidPdbId(bad), "'" + bad + "'");
+        }
+        assertTrue(requestedPaths.isEmpty(), "the server received: " + requestedPaths);
+        assertEquals(before, downloadedTempFiles(), "no temporary file is created for an invalid ID");
+    }
+
+    @Test
+    @DisplayName("l. Il messaggio di errore cita entrambe le forme, con gli esempi 4PLX e pdb_00004plx, e l'ID rifiutato")
+    void theErrorNamesBothForms() {
+        for (String bad : List.of("4PL", "pdb_0004plx")) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> RcsbCifDownloader.requireValidPdbId(bad));
+            assertTrue(e.getMessage().contains("4PLX"), e.getMessage());
+            assertTrue(e.getMessage().contains("pdb_00004plx"), e.getMessage());
+            assertTrue(e.getMessage().endsWith("'" + bad + "'"), e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("m. RnaUnifier.process con l'ID esteso sul server locale: stesso risultato di processLocal, file temporaneo cancellato")
+    void unifierWithAnExtendedId() throws Exception {
+        RnaUnifier unifier = new RnaUnifier(new BpseqExporter(), new RcsbCifDownloader(baseUrl));
+        File tool = fixtureFile("rna-output/bpnet/4PLX_B.4PLX_B.out");
+        int before = downloadedTempFiles();
+
+        String downloaded = unifier.process(tool, ToolType.BPNET, OutputFormat.BPSEQ, "pdb_00004plx", "B");
+        String local = unifier.processLocal(tool, ToolType.BPNET, OutputFormat.BPSEQ, fixtureFile("mmcif/4PLX.cif"), "B");
+
+        assertEquals(local, downloaded);
+        assertEquals(76, downloaded.lines().count());
+        assertEquals(List.of("/pdb_00004plx.cif"), requestedPaths);
+        assertEquals(before, downloadedTempFiles(), "the temporary file of the download is deleted");
     }
 }

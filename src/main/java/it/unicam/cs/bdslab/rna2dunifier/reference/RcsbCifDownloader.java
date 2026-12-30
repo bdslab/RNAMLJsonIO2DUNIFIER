@@ -32,8 +32,15 @@ import java.util.regex.Pattern;
 /**
  * Downloads the mmCIF file of a PDB entry from the RCSB PDB ({@code https://files.rcsb.org/download/<ID>.cif}).
  *
- * <p>The PDB ID is validated before any request: it must be a digit followed by three letters or digits, so that an
- * input cannot alter the URL. The file is written to a temporary file ({@code rna2dunifier-*.cif}); on any error the
+ * <p>Two forms of PDB ID are accepted, and neither is converted into the other:
+ * <ul>
+ *   <li>the one of four characters, a digit followed by three letters or digits ({@code 4PLX}): it is written in upper
+ *       case in the URL ({@code 4PLX.cif});</li>
+ *   <li>the extended one, {@code pdb_} followed by eight letters or digits ({@code pdb_00004plx}): it is written in lower
+ *       case in the URL ({@code pdb_00004plx.cif}).</li>
+ * </ul>
+ * The case of the input does not matter, in both forms. The PDB ID is validated before any request, so that an input
+ * cannot alter the URL. The file is written to a temporary file ({@code rna2dunifier-*.cif}); on any error the
  * temporary file is deleted before the exception is thrown.
  */
 public final class RcsbCifDownloader implements CifDownloader {
@@ -41,7 +48,11 @@ public final class RcsbCifDownloader implements CifDownloader {
     /** The base URL of the RCSB download service. */
     public static final String DEFAULT_BASE_URL = "https://files.rcsb.org/download/";
 
-    private static final Pattern PDB_ID = Pattern.compile("^[0-9][A-Za-z0-9]{3}$");
+    /** The PDB ID of four characters. */
+    private static final Pattern SHORT_PDB_ID = Pattern.compile("[0-9][A-Za-z0-9]{3}");
+
+    /** The extended PDB ID. */
+    private static final Pattern EXTENDED_PDB_ID = Pattern.compile("[Pp][Dd][Bb]_[A-Za-z0-9]{8}");
 
     private final String baseUrl;
     private final HttpClient client;
@@ -66,7 +77,8 @@ public final class RcsbCifDownloader implements CifDownloader {
     }
 
     /**
-     * Checks that a string is a PDB ID: a digit followed by three letters or digits.
+     * Checks that a string is a PDB ID: a digit followed by three letters or digits ({@code 4PLX}), or {@code pdb_}, in any
+     * case, followed by eight letters or digits ({@code pdb_00004plx}).
      *
      * @param pdbId the PDB ID
      * @throws NullPointerException     if {@code pdbId} is {@code null}
@@ -74,15 +86,22 @@ public final class RcsbCifDownloader implements CifDownloader {
      */
     public static void requireValidPdbId(String pdbId) {
         Objects.requireNonNull(pdbId, "pdbId");
-        if (!PDB_ID.matcher(pdbId).matches()) {
-            throw new IllegalArgumentException("Not a PDB ID (a digit and three letters or digits, like 4PLX): '" + pdbId + "'");
+        if (!SHORT_PDB_ID.matcher(pdbId).matches() && !isExtended(pdbId)) {
+            throw new IllegalArgumentException(
+                "Not a PDB ID (a digit and three letters or digits, like 4PLX, or pdb_ and eight letters or digits, like pdb_00004plx): '"
+                    + pdbId + "'"
+            );
         }
+    }
+
+    private static boolean isExtended(String pdbId) {
+        return EXTENDED_PDB_ID.matcher(pdbId).matches();
     }
 
     @Override
     public File download(String pdbId) throws IOException {
         requireValidPdbId(pdbId);
-        String id = pdbId.toUpperCase(Locale.ROOT);
+        String id = isExtended(pdbId) ? pdbId.toLowerCase(Locale.ROOT) : pdbId.toUpperCase(Locale.ROOT);
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + id + ".cif"))
             .timeout(Duration.ofSeconds(60))
             .header("User-Agent", "RNA2DUnifier")

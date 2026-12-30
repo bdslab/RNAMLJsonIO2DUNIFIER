@@ -275,7 +275,7 @@ public class RnaUnifier {
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param toolType the tool that generated the output (determines the parser)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the structure in the requested format
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -308,7 +308,7 @@ public class RnaUnifier {
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param toolType the tool that generated the output (determines the parser)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the structure in the requested format
@@ -335,7 +335,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the structure in the requested format
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -355,7 +355,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the structure in the requested format
@@ -382,7 +382,7 @@ public class RnaUnifier {
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param toolType the tool that generated the output (determines the parser)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the structure in the requested format
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -403,7 +403,7 @@ public class RnaUnifier {
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param toolType the tool that generated the output (determines the parser)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the structure in the requested format
@@ -430,7 +430,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the structure in the requested format
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -450,7 +450,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the structure in the requested format
@@ -482,7 +482,7 @@ public class RnaUnifier {
      * @param toolType the tool that generated the output (determines the parser)
      * @param outputFile the file where the output will be written
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
      * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
@@ -507,7 +507,7 @@ public class RnaUnifier {
      * @param toolType the tool that generated the output (determines the parser)
      * @param outputFile the file where the output will be written
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
@@ -535,7 +535,7 @@ public class RnaUnifier {
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param outputFile the file where the output will be written
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
      * @throws IllegalArgumentException if {@code authChainId} is blank, {@code modelNumber} is below 1, the PDB ID is not valid,
@@ -559,7 +559,7 @@ public class RnaUnifier {
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param outputFile the file where the output will be written
      * @param format the output format ({@link OutputFormat#BPSEQ}, {@link OutputFormat#BPSEQE}, {@link OutputFormat#RNAML} or {@link OutputFormat#JSON})
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read, downloaded or written)
@@ -905,7 +905,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param toolType the tool that generated the output (determines the parser)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the enriched structure, with the positions of the reference
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -936,7 +936,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
      * @param toolType the tool that generated the output (determines the parser)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the enriched structure, with the positions of the reference
@@ -961,7 +961,7 @@ public class RnaUnifier {
      * Same as {@link #parse(File, ToolType, String, String, int)} but it detects the tool automatically, uses model 1 of the reference.
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the enriched structure, with the positions of the reference
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -980,7 +980,7 @@ public class RnaUnifier {
      * Same as {@link #parse(File, ToolType, String, String, int)} but it detects the tool automatically.
      *
      * @param toolOutput the output file of the annotation tool, for a single chain
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the enriched structure, with the positions of the reference
@@ -1005,7 +1005,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param toolType the tool that generated the output (determines the parser)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the enriched structure, with the positions of the reference
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -1025,7 +1025,7 @@ public class RnaUnifier {
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
      * @param toolType the tool that generated the output (determines the parser)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the enriched structure, with the positions of the reference
@@ -1050,7 +1050,7 @@ public class RnaUnifier {
      * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped), uses model 1 of the reference.
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @return the enriched structure, with the positions of the reference
      * @throws NullPointerException     if an argument is {@code null} (thrown before anything is read or downloaded)
@@ -1069,7 +1069,7 @@ public class RnaUnifier {
      * Same as {@link #parse(File, ToolType, String, String, int)} but it reads the tool output from a stream, detects the tool automatically (the stream must support mark/reset, or is wrapped).
      *
      * @param toolOutput the output of the annotation tool, for a single chain (the stream is not closed)
-     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}): its mmCIF file is downloaded from RCSB, used and deleted
+     * @param pdbId the PDB ID of the structure (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx}): its mmCIF file is downloaded from RCSB, used and deleted
      * @param authChainId the author chain identifier ({@code auth_asym_id}) of the chain of the reference to align to (the tool output is for a single chain)
      * @param modelNumber the 1-based model of the reference (1 when omitted)
      * @return the enriched structure, with the positions of the reference

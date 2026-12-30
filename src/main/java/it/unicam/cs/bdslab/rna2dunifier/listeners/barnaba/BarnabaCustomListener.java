@@ -354,7 +354,7 @@ public class BarnabaCustomListener extends BarnabaGrammarBaseListener {
          * the raw, position‑faithful edge letters — which residue (first vs second, per
          * {@code interactionLine}'s residue order) had which edge.
          *
-         * @param type       the resolved {@link BondType}, exactly as before this task
+         * @param type       the resolved {@link BondType}, a symmetric family that does not keep the order of the edges
          * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
          * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
          */

@@ -361,7 +361,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * raw, position‑faithful edge letters that {@link BondType#fromString} alone cannot
      * preserve.
      *
-     * @param type       the resolved {@link BondType}, exactly as before this task
+     * @param type       the resolved {@link BondType}, a symmetric family that does not keep the order of the edges
      * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
      * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
      */
@@ -377,7 +377,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @param orientation the orientation token (may be null)
      * @param bond        the bond string (e.g., "W/W")
      * @return the resolved bond and its raw edges; {@link BondEdges#type()} is
-     *         {@link BondType#UNKNOWN} if orientation is missing, exactly as before this task
+     *         {@link BondType#UNKNOWN} if the orientation is missing, or if the bond is malformed or not recognised
      */
     private BondEdges getBondType(TerminalNode orientation, String bond) {
         if (orientation == null || orientation.getText().isEmpty()) {
