@@ -26,6 +26,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,8 +93,9 @@ import org.slf4j.LoggerFactory;
  * {@code AV} (4V9D): the rule by ending is inferred from that example, it is not a guaranteed behaviour of RNAview.
  * So, with RNAview only, a reference of another chain whose name also ends with the chain read ({@code BV} when the
  * output is the one of {@code AV}) passes the chain check, and if the two chains have the same numbering they cannot
- * be told apart. If the reference file has two chains that differ only by the case (such as {@code v} and {@code V} of
- * 5LZA), the chain of the reference is always the one that the caller asks for, and the file of RNAview is taken to
+ * be told apart with certainty: when the chain read is accepted only because it is shortened, one {@code WARN} for the
+ * structure gives the two chains. A chain that differs only by the case gives none. If the reference file has two
+ * chains that differ only by the case (such as {@code v} and {@code V} of 5LZA), the chain of the reference is always the one that the caller asks for, and the file of RNAview is taken to
  * describe that single chain. A {@code null} chain is not compared. Neither the sequence of the structure nor its
  * length is used.
  *
@@ -101,8 +106,19 @@ import org.slf4j.LoggerFactory;
  * {@link IllegalArgumentException} is thrown.
  *
  * <p>Every pair that is kept is rebuilt with all its fields, only the positions and the two {@link ResidueId} changing.
- * The nucleotides of the pair stay those of the tool. If the tool letter and the reference letter are both one of
- * A, C, G, U and differ, a {@code WARN} is logged (wrong numbering or chain), and the pair is kept.
+ * The nucleotides of the pair stay those of the tool.
+ *
+ * <p><strong>Check of the letters.</strong> For every tool, at the end, the letters of the tool are compared with the ones
+ * of the reference, on the pairs that are kept. The compared residues are the distinct reference positions where both
+ * letters are one of A, C, G, U; a position is different if at least one pair gives it a letter that is not the one of
+ * the reference, and it counts once.
+ * <ul>
+ *   <li>No different residue: nothing is reported.</li>
+ *   <li>At least 10 compared residues, and at least 20% of them different: the numbering, the chain or the structure is
+ *       probably wrong, and an {@link IllegalArgumentException} is thrown. An example is the output of Barnaba on a PDB file that
+ *       was renumbered, without its residue map: its indices are taken for author numbers.</li>
+ *   <li>Otherwise one {@code WARN} gives the same numbers and the first different positions, and the pairs are kept.</li>
+ * </ul>
  *
  * <p>The new {@link ResidueId}s keep the {@code pdbId} of the original. Their author data are:
  * <ul>
@@ -119,6 +135,18 @@ import org.slf4j.LoggerFactory;
 public final class ReferenceReindexer {
 
     private static final Logger logger = LoggerFactory.getLogger(ReferenceReindexer.class);
+
+    /**
+     * The least number of compared residues for which different letters can reject the structure: with fewer residues
+     * the percentage says little, and they are only reported.
+     */
+    private static final int MIN_COMPARED_RESIDUES = 10;
+
+    /** The percentage of different residues, among the compared ones, from which the structure is rejected. */
+    private static final int REJECTED_DIFFERENT_PERCENT = 20;
+
+    /** How many different positions the warning lists. */
+    private static final int MAX_LISTED_POSITIONS = 10;
 
     private ReferenceReindexer() {
         throw new UnsupportedOperationException("Utility class");
@@ -150,7 +178,9 @@ public final class ReferenceReindexer {
      * @return a new structure with the positions of the reference, without the pairs that cannot be aligned
      * @throws NullPointerException     if an argument is {@code null}
      * @throws IllegalArgumentException for RNApolis, if the number of modelled residues of the reference differs from
-     *                                  the length of the sequence of the structure
+     *                                  the length of the sequence of the structure; for every tool, if at least 10
+     *                                  residues of the kept pairs can be compared with the reference and at least 20% of
+     *                                  them have a different letter
      */
     public static ExtendedRNASecondaryStructure reindex(
         ExtendedRNASecondaryStructure structure,
@@ -180,7 +210,9 @@ public final class ReferenceReindexer {
             kept,
             total - kept
         );
-        return builder.build();
+        ExtendedRNASecondaryStructure reindexed = builder.build();
+        checkLetters(reindexed, toolType, reference);
+        return reindexed;
     }
 
     // ------------------------------------------------------------------ //
@@ -298,6 +330,7 @@ public final class ReferenceReindexer {
         ChainReference reference,
         ExtendedRNASecondaryStructure.Builder builder
     ) {
+        warnShortenedChain(structure, toolType, reference);
         List<ReferenceResidue> modelled = modelledResidues(reference);
         int kept = 0;
         for (Pair pair : structure.getPairs()) {
@@ -370,6 +403,27 @@ public final class ReferenceReindexer {
             return reference.equals(readChain) || reference.endsWith(readChain);
         }
         return read.equals(referenceChain);
+    }
+
+    /** One warning if a chain of the structure is accepted only as the end of the name of the reference chain. */
+    private static void warnShortenedChain(ExtendedRNASecondaryStructure structure, ToolType toolType, ChainReference reference) {
+        String referenceChain = reference.authChainId();
+        structure
+            .getPairs()
+            .stream()
+            .flatMap(pair -> Stream.of(pair.getResidue1(), pair.getResidue2()).filter(Objects::nonNull))
+            .map(ResidueId::getAuthAsymId)
+            .filter(read -> read != null && acceptsChain(toolType, read, referenceChain) && !read.equalsIgnoreCase(referenceChain))
+            .findFirst()
+            .ifPresent(read ->
+                logger.warn(
+                    "{}: the tool output has chain {} and the reference chain is {}: {} is accepted as its shortened name, but it can also be another chain, and the two cannot be told apart with certainty",
+                    toolType,
+                    read,
+                    referenceChain,
+                    read
+                )
+            );
     }
 
     private static String wrongChain(ToolType toolType, String read, String referenceChain) {
@@ -447,8 +501,6 @@ public final class ReferenceReindexer {
         ChainReference reference,
         ToolType toolType
     ) {
-        checkLetter(pair.getNucleotide1(), ref1, toolType);
-        checkLetter(pair.getNucleotide2(), ref2, toolType);
         Alignment alignment = alignmentOf(toolType);
         return new Pair.Builder()
             .setPos1(ref1.position() - 1)
@@ -536,20 +588,56 @@ public final class ReferenceReindexer {
             .setLabelAsymId(reference.labelAsymId());
     }
 
-    private static void checkLetter(String toolNucleotide, ReferenceResidue refResidue, ToolType toolType) {
+    /**
+     * Compares the letters of the kept pairs with the ones of the reference, by distinct reference position: too many
+     * different ones reject the structure, some of them are reported with one warning.
+     */
+    private static void checkLetters(ExtendedRNASecondaryStructure reindexed, ToolType toolType, ChainReference reference) {
+        Set<Integer> compared = new HashSet<>();
+        SortedMap<Integer, String> different = new TreeMap<>();
+        for (Pair pair : reindexed.getPairs()) {
+            compareLetter(pair.getNucleotide1(), reference.residueAt(pair.getPos1() + 1), compared, different);
+            compareLetter(pair.getNucleotide2(), reference.residueAt(pair.getPos2() + 1), compared, different);
+        }
+        if (different.isEmpty()) {
+            return;
+        }
+        String counts = toolType + " on chain " + reference.authChainId() + ": " + different.size() + " of the " + compared.size()
+            + " compared residues have a letter different from the one of the reference";
+        if (compared.size() >= MIN_COMPARED_RESIDUES && different.size() * 100 >= compared.size() * REJECTED_DIFFERENT_PERCENT) {
+            throw new IllegalArgumentException(
+                counts + ". Probable cause: wrong numbering, chain or structure"
+                    + (toolType == ToolType.BARNABA ? ", or a PDB file renumbered before running Barnaba, with no residue map in the output" : "")
+            );
+        }
+        String positions = different.values().stream().limit(MAX_LISTED_POSITIONS).collect(Collectors.joining(", "));
+        int others = different.size() - MAX_LISTED_POSITIONS;
+        logger.warn(
+            "{} (wrong numbering, chain or structure?). The pairs are kept. Positions: {}{}",
+            counts,
+            positions,
+            others > 0 ? " and " + others + " more" : ""
+        );
+    }
+
+    private static void compareLetter(
+        String toolNucleotide,
+        ReferenceResidue refResidue,
+        Set<Integer> compared,
+        SortedMap<Integer, String> different
+    ) {
         if (toolNucleotide == null || toolNucleotide.length() != 1) {
             return;
         }
         char tool = toolNucleotide.charAt(0);
         char ref = refResidue.letter();
-        if (isStandard(tool) && isStandard(ref) && tool != ref) {
-            logger.warn(
-                "{}: the tool says {} but the reference position {} is {}: wrong numbering or chain?",
-                toolType,
-                tool,
-                refResidue.position(),
-                ref
-            );
+        if (!isStandard(tool) || !isStandard(ref)) {
+            return;
+        }
+        int position = refResidue.position();
+        compared.add(position);
+        if (tool != ref) {
+            different.putIfAbsent(position, position + " (tool " + tool + ", reference " + ref + ")");
         }
     }
 

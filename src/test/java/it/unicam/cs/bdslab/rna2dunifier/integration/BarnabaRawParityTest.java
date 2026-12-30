@@ -29,8 +29,11 @@ import it.unicam.cs.bdslab.rna2dunifier.RnaUnifier;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ParserFactory;
 import it.unicam.cs.bdslab.rna2dunifier.parser.ToolType;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ChainReference;
+import it.unicam.cs.bdslab.rna2dunifier.reference.ChainReferenceReader;
 import it.unicam.cs.bdslab.rna2dunifier.reference.ReferenceReindexer;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,6 +71,9 @@ import org.slf4j.LoggerFactory;
  *       reference ({@code _pdbx_poly_seq_scheme}, read by a small reader of this class: no BioJava, no parser of the project):
  *       the author number of every residue, its insertion code and its position.</li>
  * </ul>
+ *
+ * <p>The last tests are about the letters: an output on a renumbered PDB file that lost its {@code # residue-map} lines is
+ * read with the index in place of the author number, and only the letters can tell it.
  *
  * <p>The fixtures are read normalising CRLF to LF, because the working copy on Windows can convert them.
  */
@@ -379,5 +385,117 @@ class BarnabaRawParityTest {
             assertEquals(Integer.parseInt(e[2]), text.split("\n", -1).length - 1, "lines of " + e[0]);
             assertEquals(Integer.parseInt(e[3]), pairLines(e[0]).size(), "pairs of " + e[0]);
         }
+    }
+
+    // ------------------------------------------------------------------ //
+    //  The letters of the tool against the ones of the reference          //
+    // ------------------------------------------------------------------ //
+    //
+    // The expected numbers (pairs kept, residues compared, residues with a different letter and their positions) were
+    // counted with a script on the text of the Barnaba files and of _pdbx_poly_seq_scheme and _entity_poly of the
+    // references.
+
+    private static final String COMPACT_4PLX_A = COMPACT + "4PLX_A_1.compact.pdb.ANNOTATE.pairing.out";
+    private static final String COMPACT_4PLX_B = COMPACT + "4PLX_B_1.compact.pdb.ANNOTATE.pairing.out";
+    private static final String COMPACT_4PLX_C = COMPACT + "4PLX_C_1.compact.pdb.ANNOTATE.pairing.out";
+    private static final String COMPACT_5LZA_V = COMPACT + "5LZA_v_1-lower.compact.pdb.ANNOTATE.pairing.out";
+
+    /** SYNTHETIC: the text of a real compacted output without its {@code # residue-map} lines. */
+    private static String withoutMap(String path) throws IOException {
+        String text = text(path);
+        String cut = text.replaceAll("(?m)^# residue-map.*\\n", "");
+        assertNotEquals(text, cut, "the file has a residue map: " + path);
+        assertFalse(cut.contains("residue-map"));
+        return cut;
+    }
+
+    private record Aligned(int pairs, List<String> warnings) {
+        List<String> letterWarnings() {
+            return warnings.stream().filter(w -> w.contains("letter")).toList();
+        }
+
+        long discarded() {
+            return warnings.stream().filter(w -> w.contains("discarded:")).count();
+        }
+    }
+
+    /** Aligns the text of a Barnaba output and collects the warnings of the realignment. */
+    private static Aligned align(String barnaba, String reference, String chain) throws Exception {
+        ChainReference ref = ChainReferenceReader.read(file(reference), chain);
+        ExtendedRNASecondaryStructure parsed = ParserFactory
+            .getParser(ToolType.BARNABA)
+            .parse(new ByteArrayInputStream(barnaba.getBytes(StandardCharsets.UTF_8)));
+        Logger logger = (Logger) LoggerFactory.getLogger(ReferenceReindexer.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(parsed, ToolType.BARNABA, ref);
+            return new Aligned(
+                out.getPairs().size(),
+                appender.list.stream().filter(e -> e.getLevel() == Level.WARN).map(ILoggingEvent::getFormattedMessage).toList()
+            );
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
+
+    @Test
+    @DisplayName("SINTETICO, 5LZA v compattato senza la residue map: 31 lettere discordi su 61, IllegalArgumentException")
+    void renumberedOutputWithoutMapIsRejected() throws Exception {
+        String barnaba = withoutMap(COMPACT_5LZA_V);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> align(barnaba, REF_5LZA_V, "v"));
+        assertTrue(e.getMessage().startsWith("BARNABA on chain v: 31 of the 61 compared residues"), e.getMessage());
+        assertTrue(e.getMessage().contains("residue map"), e.getMessage());
+    }
+
+    @Test
+    @DisplayName("SINTETICO, 4PLX compattato senza la residue map: B 38 tenute e un WARN con 4 su 60, C 35 tenute e un WARN con 2 su 58, A nessun WARN")
+    void renumberedOutputWithFewDifferentLettersIsReported() throws Exception {
+        Aligned b = align(withoutMap(COMPACT_4PLX_B), REF_4PLX, "B");
+        assertEquals(38, b.pairs());
+        assertEquals(1, b.warnings().size(), b.warnings().toString());
+        assertTrue(b.warnings().get(0).startsWith("BARNABA on chain B: 4 of the 60 compared residues"), b.warnings().get(0));
+        assertTrue(
+            b.warnings().get(0)
+                .endsWith("Positions: 68 (tool G, reference A), 69 (tool C, reference A), 71 (tool A, reference G), 72 (tool A, reference C)"),
+            b.warnings().get(0)
+        );
+
+        Aligned c = align(withoutMap(COMPACT_4PLX_C), REF_4PLX, "C");
+        assertEquals(35, c.pairs());
+        assertEquals(2, c.discarded());
+        assertEquals(3, c.warnings().size(), c.warnings().toString());
+        assertEquals(1, c.letterWarnings().size(), c.warnings().toString());
+        String warning = c.letterWarnings().get(0);
+        assertTrue(warning.startsWith("BARNABA on chain C: 2 of the 58 compared residues"), warning);
+        assertTrue(warning.endsWith("Positions: 66 (tool G, reference A), 67 (tool C, reference A)"), warning);
+
+        // in chain A the index is the author number: nothing to report
+        Aligned a = align(withoutMap(COMPACT_4PLX_A), REF_4PLX, "A");
+        assertEquals(37, a.pairs());
+        assertEquals(List.of(), a.warnings());
+    }
+
+    private static Stream<Arguments> outputsWithTheRightNumbers() {
+        return Stream.of(
+            Arguments.of(COMPACT_4PLX_A, REF_4PLX, "A", 37, 0),
+            Arguments.of(COMPACT_4PLX_B, REF_4PLX, "B", 38, 0),
+            Arguments.of(COMPACT_4PLX_C, REF_4PLX, "C", 37, 0),
+            Arguments.of(COMPACT_5LZA_V, REF_5LZA_V, "v", 37, 0),
+            Arguments.of(RAW_4PLX_B, REF_4PLX, "B", 38, 0),
+            Arguments.of(RAW_5LZA_V, REF_5LZA_V, "v", 37, 0),
+            Arguments.of(RAW_1FJG, REF_1FJG, "A", 903, 17)
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("outputsWithTheRightNumbers")
+    @DisplayName("i quattro file compattati con la residue map e i tre grezzi: nessun WARN sulle lettere")
+    void rightNumbersGiveNoLetterWarning(String path, String reference, String chain, int pairs, int discarded) throws Exception {
+        Aligned aligned = align(text(path), reference, chain);
+        assertEquals(pairs, aligned.pairs());
+        assertEquals(List.of(), aligned.letterWarnings());
+        assertEquals(discarded, aligned.discarded());
     }
 }

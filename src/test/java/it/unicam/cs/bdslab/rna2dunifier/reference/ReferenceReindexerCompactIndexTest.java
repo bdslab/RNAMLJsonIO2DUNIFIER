@@ -234,6 +234,14 @@ class ReferenceReindexerCompactIndexTest {
             .build();
     }
 
+    /** The only warning is the one of a chain accepted because it is shortened. */
+    private static void assertOneShortenedChainWarning(Run run, String read, String referenceChain) {
+        assertEquals(1, run.warnings().size(), run.warnings().toString());
+        String warning = run.warnings().get(0);
+        assertTrue(warning.contains("the tool output has chain " + read + " and the reference chain is " + referenceChain + ":"), warning);
+        assertTrue(warning.contains("cannot be told apart with certainty"), warning);
+    }
+
     /** The same pair with no author chain in its two {@link ResidueId}. */
     private static Pair withoutChain(Pair p) {
         return pairWithChains(p.getPos1(), p.getPos2(), p.getResidue1().getAuthSeqId(), p.getResidue2().getAuthSeqId(), null, null);
@@ -353,7 +361,7 @@ class ReferenceReindexerCompactIndexTest {
     // ------------------------------------------------------------------ //
 
     @Test
-    @DisplayName("RNAview 4V9D catena AV: il tool scrive V, le 44 coppie sono tenute e la catena è quella del riferimento")
+    @DisplayName("RNAview 4V9D catena AV: il tool scrive V, le 44 coppie sono tenute, la catena è quella del riferimento e un solo WARN dice che è abbreviata")
     void rnaview4v9dChainTakenFromTheReference() throws IOException {
         List<Modelled> modelled = modelledResidues(F_4V9D, "AV");
         assertEquals(76, modelled.size());
@@ -370,7 +378,7 @@ class ReferenceReindexerCompactIndexTest {
         Run run = reindex(in, ToolType.RNAVIEW, ref);
 
         assertEquals(44, run.out().getPairs().size(), "no pair is discarded");
-        assertEquals(List.of(), run.warnings());
+        assertOneShortenedChainWarning(run, "V", "AV");
         for (int k = 0; k < rows.size(); k++) {
             Row row = rows.get(k);
             Pair out = run.out().getPairs().get(k);
@@ -598,7 +606,7 @@ class ReferenceReindexerCompactIndexTest {
     }
 
     @Test
-    @DisplayName("SINTETICO, RNAview con catena letta A e riferimento di una catena AA: tenuta, perché il nome della catena del riferimento termina con quello letto")
+    @DisplayName("SINTETICO, RNAview con catena letta A e riferimento di una catena AA: tenuta, perché il nome della catena del riferimento termina con quello letto, con il WARN di catena abbreviata")
     void syntheticRnaviewEndOfTheChainName() throws IOException {
         // Not an observed case: it is a consequence of the rule by ending, which is inferred from V written for AV.
         // Hand-built structure from the real line of RNAview 4PLX A "2_54, A:     2 G-U    54 A: W/W cis"; the
@@ -608,13 +616,13 @@ class ReferenceReindexerCompactIndexTest {
         Run run = reindex(structureOf(pair(1, 53, 2, 54, "A")), ToolType.RNAVIEW, refAA);
 
         assertEquals(1, run.out().getPairs().size());
-        assertEquals(List.of(), run.warnings());
+        assertOneShortenedChainWarning(run, "A", "AA");
         assertEquals("AA", run.out().getPairs().get(0).getResidue1().getAuthAsymId(), "the chain is the one of the reference");
         assertEquals("AA", run.out().getPairs().get(0).getResidue2().getAuthAsymId(), "the chain is the one of the reference");
     }
 
     @Test
-    @DisplayName("SINTETICO, bpnet con catena letta V e riferimento AV: scartata, per bpnet la catena deve essere uguale; la stessa struttura è tenuta per RNAview")
+    @DisplayName("SINTETICO, bpnet con catena letta V e riferimento AV: scartata, per bpnet la catena deve essere uguale; la stessa struttura è tenuta per RNAview, con il WARN di catena abbreviata")
     void syntheticBpnetChainMustBeEqual() throws IOException {
         // Hand-built structure from the real line of RNAview 4V9D "1_72, V:     1 G-C    72 V: +/+ cis" (there is no
         // bpnet file of this chain): residues 1 and 72 of chain AV, chain written V.
@@ -628,7 +636,7 @@ class ReferenceReindexerCompactIndexTest {
 
         Run rnaview = reindex(in, ToolType.RNAVIEW, ref);
         assertEquals(1, rnaview.out().getPairs().size());
-        assertEquals(List.of(), rnaview.warnings());
+        assertOneShortenedChainWarning(rnaview, "V", "AV");
     }
 
     @Test
@@ -759,5 +767,77 @@ class ReferenceReindexerCompactIndexTest {
         assertTrue(run.out().getPairs().isEmpty());
         assertEquals(1, run.warnings().size());
         assertTrue(run.warnings().get(0).contains("discarded: chain V is not the reference chain v"), run.warnings().get(0));
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Shortened chain and letters                                        //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("RNAview 5LZA catena v: il tool scrive V, che è uguale a v a meno delle maiuscole: 38 coppie tenute e nessun WARN")
+    void rnaview5lzaChainIsNotShortened() throws IOException {
+        // 38 rows in the base-pair block, counted on the text of the file
+        ExtendedRNASecondaryStructure in = parse(
+            ToolType.RNAVIEW,
+            Files.newInputStream(resourceFile("extrarnas-reference/all-tools/tool-output/5LZA_1-lower_v.pdb.out").toPath())
+        );
+        assertTrue(in.getPairs().stream().allMatch(p -> "V".equals(p.getResidue1().getAuthAsymId())));
+        Run run = reindex(in, ToolType.RNAVIEW, reference(F_5LZA_V, "v"));
+
+        assertEquals(38, run.out().getPairs().size());
+        assertEquals(List.of(), run.warnings());
+    }
+
+    @Test
+    @DisplayName("SINTETICO (file reale RNAview 4V9D AV, riferimento rinominato BV): le coppie sono tenute, e il WARN è il solo segnale che la catena può essere un'altra")
+    void anotherChainWithTheSameEndingIsReported() throws IOException {
+        ChainReference refAv = reference(F_4V9D, "AV");
+        ChainReference refBv = new ChainReference("BV", refAv.modelNumber(), refAv.source(), refAv.residues(), refAv.labelAsymId());
+        Run run = reindex(parse(ToolType.RNAVIEW, RNAVIEW_4V9D), ToolType.RNAVIEW, refBv);
+
+        assertEquals(44, run.out().getPairs().size());
+        assertOneShortenedChainWarning(run, "V", "BV");
+    }
+
+    @Test
+    @DisplayName("SINTETICO, lettere: la regola vale anche per bpnet e RNAview (errore con 2 discordi su 10 confrontati, un WARN con 1 su 10)")
+    void lettersOfTheCompactIndexTools() {
+        // A reference of ten residues A with author number = position; the five pairs 1-2, 3-4, ... have the letter A,
+        // except the residues given as different, which have G.
+        List<ReferenceResidue> residues = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            residues.add(new ReferenceResidue(i, "A", 'A', true, i, null));
+        }
+        ChainReference ref = new ChainReference("A", 1, ReferenceSource.PDB, residues);
+        for (ToolType tool : List.of(ToolType.BPNET, ToolType.RNAVIEW)) {
+            IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> ReferenceReindexer.reindex(tenResidues(Set.of(3, 8)), tool, ref)
+            );
+            assertTrue(e.getMessage().startsWith(tool + " on chain A: 2 of the 10 compared residues"), e.getMessage());
+
+            Run run = reindex(tenResidues(Set.of(3)), tool, ref);
+            assertEquals(5, run.out().getPairs().size(), tool.toString());
+            assertEquals(1, run.warnings().size(), tool.toString());
+            assertTrue(run.warnings().get(0).contains("1 of the 10 compared residues"), run.warnings().get(0));
+            assertTrue(run.warnings().get(0).endsWith("Positions: 3 (tool G, reference A)"), run.warnings().get(0));
+        }
+    }
+
+    private static ExtendedRNASecondaryStructure tenResidues(Set<Integer> different) {
+        Pair[] pairs = new Pair[5];
+        for (int k = 0; k < 5; k++) {
+            int first = 2 * k + 1;
+            pairs[k] = new Pair.Builder()
+                .setPos1(first - 1)
+                .setPos2(first)
+                .setType(BondType.LEONTIS_WESTHOF_cWW)
+                .setNucleotide1(different.contains(first) ? "G" : "A")
+                .setNucleotide2(different.contains(first + 1) ? "G" : "A")
+                .setResidue1(new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(first).build())
+                .setResidue2(new ResidueId.Builder().setAuthAsymId("A").setAuthSeqId(first + 1).build())
+                .build();
+        }
+        return structureOf(pairs);
     }
 }
