@@ -60,6 +60,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.xml.sax.InputSource;
 
 /**
@@ -742,7 +743,7 @@ class RnaUnifierReferenceTest {
         assertFalse(jsonSequence.contains("N"), "no modified residue is left with N in this chain");
 
         // The modified residues that a pair touches (x3dna names them 2MG, 5MC, PSU, ...): at least some, and every
-        // pair letter agrees with the reference letter when both are A, C, G or U (what checkLetter would warn about)
+        // pair letter agrees with the reference letter when both are A, C, G or U (what the realignment checks)
         ChainReference reference = ChainReferenceReader.read(ref, "a");
         ExtendedRNASecondaryStructure parsed;
         try (InputStream is = resourceStream("rna-output/x3dna-dssr/5LZA_a_1_dssr.json")) {
@@ -762,10 +763,45 @@ class RnaUnifierReferenceTest {
                 }
             }
         }
-        assertEquals(0, disagreements, "the tool letter and the reference letter agree: no new warning of checkLetter");
+        assertEquals(0, disagreements, "the tool letter and the reference letter agree: no warning about the letters");
         assertFalse(touched.isEmpty(), "some modified residue is in a pair: " + touched);
         for (int position : touched) {
             assertNotEquals('N', reference.residueAt(position).letter());
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Letters that do not agree with the reference: no output file
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("SINTETICO, Barnaba 5LZA v senza la residue map: processToFile e processToFileLocal lanciano IllegalArgumentException, non creano il file e non toccano quello che c'è")
+    void rejectedLettersWriteNoFile(@TempDir java.nio.file.Path directory) throws Exception {
+        // Synthetic: the real compacted output without its "# residue-map" lines
+        String text = raw("rna-output/barnaba/extrarnas-compact/5LZA_v_1-lower.compact.pdb.ANNOTATE.pairing.out");
+        String cut = text.replaceAll("(?m)^# residue-map.*\\R", "");
+        assertNotEquals(text, cut);
+        File tool = Files.writeString(directory.resolve("barnaba.out"), cut).toFile();
+        File ref = file("mmcif/5LZA_chain_v_C1prime.cif");
+        RnaUnifier downloading = new RnaUnifier(new BpseqExporter(), new FakeDownloader("mmcif/5LZA_chain_v_C1prime.cif"));
+
+        File missing = directory.resolve("missing.txt").toFile();
+        File existing = Files.writeString(directory.resolve("existing.txt"), "previous content").toFile();
+        for (OutputFormat format : OutputFormat.values()) {
+            for (File out : List.of(missing, existing)) {
+                IllegalArgumentException local = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> unifier.processToFileLocal(tool, ToolType.BARNABA, out, format, ref, "v")
+                );
+                assertTrue(local.getMessage().contains("31 of the 61 compared residues"), local.getMessage());
+                IllegalArgumentException remote = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> downloading.processToFile(tool, ToolType.BARNABA, out, format, "5LZA", "v")
+                );
+                assertEquals(local.getMessage(), remote.getMessage());
+            }
+        }
+        assertFalse(missing.exists(), "no output file is created");
+        assertEquals("previous content", Files.readString(existing.toPath()));
     }
 }

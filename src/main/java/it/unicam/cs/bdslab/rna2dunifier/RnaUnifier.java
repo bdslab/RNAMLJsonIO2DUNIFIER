@@ -79,7 +79,12 @@ import org.slf4j.LoggerFactory;
  * upper case, so for RNAview the comparison ignores the case, and it can also write the last part of it) makes its pair
  * be discarded with a warning; so do the pairs with a residue that cannot be found in
  * the reference: it is not in it, has no coordinates, has an ambiguous number or, for RNAview and bpnet, is at a
- * position or has an author number that is not the one of the reference. {@code modelNumber} (1-based, 1 when omitted) selects the model of the reference.
+ * position or has an author number that is not the one of the reference. With RNAview, a chain that is accepted only
+ * because it is the last part of the one of the reference is reported with a warning. The letters of the pairs that are
+ * kept are then compared with the ones of the reference: if at least 10 residues can be compared and at least 20% of them
+ * are different, every method with a reference throws an {@link IllegalArgumentException} (the numbering, the chain or
+ * the structure is probably wrong) and no output file is written; fewer different letters are reported with one warning
+ * (see {@link ReferenceReindexer}). {@code modelNumber} (1-based, 1 when omitted) selects the model of the reference.
  * Every such method also exists without the {@link ToolType}, which is then detected automatically.
  *
  * <p>The unification process consists of:

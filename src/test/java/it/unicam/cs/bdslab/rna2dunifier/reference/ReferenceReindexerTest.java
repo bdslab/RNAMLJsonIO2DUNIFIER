@@ -18,6 +18,10 @@ package it.unicam.cs.bdslab.rna2dunifier.reference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import it.unicam.cs.bdslab.rna2dunifier.enrichment.RnaModelEnricher;
 import it.unicam.cs.bdslab.rna2dunifier.exporter.BpseqExporter;
 import it.unicam.cs.bdslab.rna2dunifier.models.BasePairInteraction;
@@ -42,6 +46,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 /**
  * Tests of {@link ReferenceReindexer} on the real outputs of the tools in {@code src/test/resources/rna-output},
@@ -920,5 +925,181 @@ class ReferenceReindexerTest {
         assertPositions(out.getPairs().get(1), 17, 3);
         assertEquals("A", out.getPairs().get(1).getResidue1().getInsertionCode());
         assertPositions(out.getPairs().get(2), 18, 2);
+    }
+
+    // ------------------------------------------------------------------ //
+    //  13. The letters of the tool against the ones of the reference      //
+    // ------------------------------------------------------------------ //
+    //
+    // SYNTHETIC: a reference of N residues A with author number = position, and pairs built by hand. A residue is
+    // written as its position and the letter of the tool, such as 3G.
+
+    private static ChainReference referenceOfA(int length) {
+        List<ReferenceResidue> residues = new ArrayList<>();
+        for (int i = 1; i <= length; i++) {
+            residues.add(new ReferenceResidue(i, "A", 'A', true, i, null));
+        }
+        return new ChainReference("X", 1, ReferenceSource.PDB, residues);
+    }
+
+    /** A structure whose pairs are written {@code 1A-2G}: position and letter of the tool, for the two sides. */
+    private static ExtendedRNASecondaryStructure letters(int length, String... pairs) {
+        ExtendedRNASecondaryStructure.Builder b = new ExtendedRNASecondaryStructure.Builder().setSequence("A".repeat(length));
+        for (String pair : pairs) {
+            String[] sides = pair.split("-");
+            int n1 = Integer.parseInt(sides[0].replaceAll("\\D", ""));
+            int n2 = Integer.parseInt(sides[1].replaceAll("\\D", ""));
+            b.addPair(
+                new Pair.Builder()
+                    .setPos1(n1 - 1)
+                    .setPos2(n2 - 1)
+                    .setType(BondType.LEONTIS_WESTHOF_cWW)
+                    .setNucleotide1(sides[0].replaceAll("\\d", ""))
+                    .setNucleotide2(sides[1].replaceAll("\\d", ""))
+                    .setResidue1(new ResidueId.Builder().setAuthSeqId(n1).build())
+                    .setResidue2(new ResidueId.Builder().setAuthSeqId(n2).build())
+                    .build()
+            );
+        }
+        return b.build();
+    }
+
+    private record Run(ExtendedRNASecondaryStructure out, List<String> warnings) {}
+
+    /** Reindexes and collects the {@code WARN} messages of the reindexer. */
+    private static Run run(ExtendedRNASecondaryStructure in, ToolType tool, ChainReference ref) {
+        Logger logger = (Logger) LoggerFactory.getLogger(ReferenceReindexer.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(in, tool, ref);
+            return new Run(
+                out,
+                appender.list.stream().filter(e -> e.getLevel() == Level.WARN).map(ILoggingEvent::getFormattedMessage).toList()
+            );
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
+
+    private static void assertOneLetterWarning(Run run, int pairs, String counts, String positions) {
+        assertEquals(pairs, run.out().getPairs().size(), "the pairs are kept");
+        assertEquals(1, run.warnings().size(), run.warnings().toString());
+        String warning = run.warnings().get(0);
+        assertTrue(warning.contains(counts + " compared residues have a letter different"), warning);
+        assertTrue(warning.endsWith("Positions: " + positions), warning);
+    }
+
+    @Test
+    @DisplayName("13a. SINTETICO, lettere: 10 residui confrontati e 2 discordi (20%) → IllegalArgumentException con strumento, catena e numeri; la causa della residue map solo per Barnaba")
+    void lettersAtTheThresholdAreRejected() {
+        ExtendedRNASecondaryStructure in = letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8C", "9A-10A");
+        for (ToolType tool : List.of(ToolType.FR3D, ToolType.X3DNA, ToolType.MCANNOTATE, ToolType.BARNABA)) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ReferenceReindexer.reindex(in, tool, referenceOfA(10)));
+            assertTrue(e.getMessage().startsWith(tool + " on chain X: 2 of the 10 compared residues"), e.getMessage());
+            assertEquals(tool == ToolType.BARNABA, e.getMessage().contains("residue map"), e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("13b. SINTETICO, lettere: 10 confrontati e 1 discorde → un WARN e coppie tenute; nessun discorde → nessun WARN")
+    void lettersBelowThePercentageAreReported() {
+        Run one = run(letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8A", "9A-10A"), ToolType.FR3D, referenceOfA(10));
+        assertOneLetterWarning(one, 5, "1 of the 10", "3 (tool G, reference A)");
+        assertTrue(one.warnings().get(0).startsWith("FR3D on chain X: "), one.warnings().get(0));
+
+        Run none = run(letters(10, "1A-2A", "3A-4A", "5A-6A", "7A-8A", "9A-10A"), ToolType.FR3D, referenceOfA(10));
+        assertEquals(5, none.out().getPairs().size());
+        assertEquals(List.of(), none.warnings());
+    }
+
+    @Test
+    @DisplayName("13c. SINTETICO, lettere: 9 confrontati e 9 discordi → un WARN, sono troppo pochi per rifiutare")
+    void fewLettersAreNeverRejected() {
+        Run run = run(letters(9, "1G-2G", "3G-4G", "5C-6C", "7U-8U", "9G-1G"), ToolType.FR3D, referenceOfA(9));
+        assertOneLetterWarning(
+            run,
+            5,
+            "9 of the 9",
+            "1 (tool G, reference A), 2 (tool G, reference A), 3 (tool G, reference A), 4 (tool G, reference A), " +
+                "5 (tool C, reference A), 6 (tool C, reference A), 7 (tool U, reference A), 8 (tool U, reference A), 9 (tool G, reference A)"
+        );
+    }
+
+    @Test
+    @DisplayName("13d. SINTETICO, lettere: un residuo discorde in più coppie conta una volta, anche se in un'altra coppia ha la lettera giusta")
+    void aResidueInMorePairsCountsOnce() {
+        // counted by side they would be 8 of 18
+        Run run = run(
+            letters(10, "1G-2A", "1G-3A", "1G-4A", "5A-1G", "6A-1G", "1G-7A", "1G-8A", "1G-9A", "1A-10A"),
+            ToolType.FR3D,
+            referenceOfA(10)
+        );
+        assertOneLetterWarning(run, 9, "1 of the 10", "1 (tool G, reference A)");
+    }
+
+    @Test
+    @DisplayName("13e. SINTETICO, lettere: N, una lettera minuscola o assente nello strumento e N nel riferimento non si confrontano")
+    void nonStandardLettersAreNotCompared() {
+        // without the exclusion 10 residues would be compared and 2 would differ: an error
+        Run run = run(letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8C", "9A-10N"), ToolType.FR3D, referenceOfA(10));
+        assertOneLetterWarning(run, 5, "2 of the 9", "3 (tool G, reference A), 8 (tool C, reference A)");
+        assertEquals(List.of(), run(letters(4, "1A-2N", "3a-4g", "1A-3GTP"), ToolType.FR3D, referenceOfA(4)).warnings());
+
+        ChainReference refN = new ChainReference(
+            "X",
+            1,
+            ReferenceSource.PDB,
+            List.of(new ReferenceResidue(1, "PSU", 'N', true, 1, null), new ReferenceResidue(2, "A", 'A', true, 2, null))
+        );
+        assertEquals(List.of(), run(letters(2, "1U-2A"), ToolType.FR3D, refN).warnings());
+        // no letter at all
+        Pair noLetters = new Pair.Builder()
+            .setPos1(0)
+            .setPos2(1)
+            .setType(BondType.LEONTIS_WESTHOF_cWW)
+            .setResidue1(new ResidueId.Builder().setAuthSeqId(1).build())
+            .setResidue2(new ResidueId.Builder().setAuthSeqId(2).build())
+            .build();
+        assertEquals(List.of(), run(structureOf(noLetters), ToolType.FR3D, referenceOfA(4)).warnings());
+    }
+
+    @Test
+    @DisplayName("13f. SINTETICO, lettere: con 11 discordi su 60 il WARN elenca le prime 10 posizioni e dice quante altre ce ne sono")
+    void theListOfPositionsIsCut() {
+        String[] pairs = new String[30];
+        for (int k = 0; k < 30; k++) {
+            pairs[k] = (2 * k + 1) + (k < 11 ? "G" : "A") + "-" + (2 * k + 2) + "A";
+        }
+        Run run = run(letters(60, pairs), ToolType.FR3D, referenceOfA(60));
+        StringBuilder positions = new StringBuilder();
+        for (int k = 0; k < 10; k++) {
+            positions.append(k == 0 ? "" : ", ").append(2 * k + 1).append(" (tool G, reference A)");
+        }
+        assertOneLetterWarning(run, 30, "11 of the 60", positions + " and 1 more");
+    }
+
+    @Test
+    @DisplayName("13g. SINTETICO, lettere: contano solo le coppie tenute, una coppia scartata non entra nel confronto")
+    void discardedPairsAreNotCompared() {
+        // number 99 is not in the reference: the pairs with 3G and 7G are discarded, 8 residues are left, none different
+        Run run = run(letters(10, "1A-2A", "3G-99A", "5A-6A", "7G-99A", "9A-10A", "4A-8A"), ToolType.FR3D, referenceOfA(10));
+        assertEquals(4, run.out().getPairs().size());
+        assertEquals(2, run.warnings().size(), run.warnings().toString());
+        assertTrue(run.warnings().stream().allMatch(w -> w.contains("discarded")), run.warnings().toString());
+    }
+
+    @Test
+    @DisplayName("13h. SINTETICO, lettere: la regola vale anche per RNApolis (errore con 2 su 10, WARN con 1 su 10)")
+    void lettersOfRnapolis() {
+        IllegalArgumentException e = assertThrows(
+            IllegalArgumentException.class,
+            () -> ReferenceReindexer.reindex(letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8C", "9A-10A"), ToolType.RNAPOLIS, referenceOfA(10))
+        );
+        assertTrue(e.getMessage().startsWith("RNAPOLIS on chain X: 2 of the 10 compared residues"), e.getMessage());
+
+        Run run = run(letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8A", "9A-10A"), ToolType.RNAPOLIS, referenceOfA(10));
+        assertOneLetterWarning(run, 5, "1 of the 10", "3 (tool G, reference A)");
     }
 }

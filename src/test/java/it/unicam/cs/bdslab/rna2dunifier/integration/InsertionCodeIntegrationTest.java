@@ -844,7 +844,7 @@ class InsertionCodeIntegrationTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("combinations")
-    @DisplayName("e. Numero di coppie in uscita = coppie del file del tool: nessuna scartata dal riallineamento")
+    @DisplayName("e. Numero di coppie in uscita = coppie del file del tool: nessuna scartata dal riallineamento, e il solo WARN è quello della catena abbreviata di 4V9D")
     void pairCounts(Combination c) throws Exception {
         JsonNode json = json(c);
         int expected = rawInteractionCount(c);
@@ -853,8 +853,17 @@ class InsertionCodeIntegrationTest {
         assertEquals(c.stackings(), json.get("stackings").size(), c.id() + ": stackings");
         assertEquals(expected, parsed(c).getPairs().size(), c.id() + ": pairs read by the parser");
 
-        // a pair that cannot be aligned is discarded with a warning of the realignment: there is none
-        assertEquals(List.of(), run(c).realignmentWarnings(), c.id() + ": warnings of the realignment");
+        // a pair that cannot be aligned is discarded with a warning of the realignment: there is none. The only warning is
+        // the one of the chain that RNAview shortens (V for AV in 4V9D), once for each of the four outputs of run().
+        List<String> warnings = run(c).realignmentWarnings();
+        if (c.id().equals("4V9D AV RNAVIEW")) {
+            assertEquals(4, warnings.size(), warnings.toString());
+            for (String warning : warnings) {
+                assertTrue(warning.contains("the tool output has chain V and the reference chain is AV:"), warning);
+            }
+        } else {
+            assertEquals(List.of(), warnings, c.id() + ": warnings of the realignment");
+        }
 
         Document d = rnaml(c);
         assertEquals(c.basePairs(), d.getElementsByTagName("base-pair").getLength());
