@@ -298,7 +298,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
          * residue (first vs second, i.e. {@code pos1} vs {@code pos2}) had which edge before
          * that canonicalisation.
          *
-         * @param type       the resolved {@link BondType}, exactly as before this task
+         * @param type       the resolved {@link BondType}, a symmetric family that does not keep the order of the edges
          * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
          * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
          */
@@ -311,7 +311,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
          * @param edgePair    the edge pair string (e.g., "W/W", "-/-", "S/H")
          * @param orientation the orientation ("cis" or "trans")
          * @return the conversion result; {@link EdgeConversion#type()} is
-         *         {@code BondType.UNKNOWN} if not recognised, exactly as before this task
+         *         {@code BondType.UNKNOWN} if the edge pair is malformed or not recognised
          */
         static EdgeConversion convert(String edgePair, String orientation) {
             String prefix = "cis".equals(orientation) ? "c" : "t";

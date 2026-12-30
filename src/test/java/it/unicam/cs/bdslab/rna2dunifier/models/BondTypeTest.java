@@ -22,10 +22,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test for {@link BondType}, focused on the new static helpers
- * ({@link BondType#edgeLetterOrNull(char)}, {@link BondType#extractRawEdges(String)}) and on
- * confirming {@link BondType#fromString(String)}'s canonicalising behaviour — the actual "bug"
- * this task works around rather than changes — is completely unaffected by their addition.
+ * Test for {@link BondType}: the static helpers ({@link BondType#edgeLetterOrNull(char)},
+ * {@link BondType#extractRawEdges(String)}) keep the edges in the order in which they are written, while
+ * {@link BondType#fromString(String)} resolves the two orders of the same edges to one symmetric family.
  */
 @DisplayName("BondType")
 class BondTypeTest {
@@ -73,8 +72,8 @@ class BondTypeTest {
     @DisplayName("fromString's canonicalisation is unaffected by the new helpers")
     void fromStringCanonicalisationUnchanged() {
         // These are the exact real, non-canonical-order values found in the test samples
-        // (FR3D's "bp", x3dna's "LW", RNApolis' interaction type). fromString must keep
-        // resolving them to the same symmetric family as before this task.
+        // (FR3D's "bp", x3dna's "LW", RNApolis' interaction type). fromString resolves each of
+        // them to its symmetric family.
         assertEquals(BondType.LEONTIS_WESTHOF_cWS, BondType.fromString("cSW"));
         assertEquals(BondType.LEONTIS_WESTHOF_cWH, BondType.fromString("cHW"));
         assertEquals(BondType.LEONTIS_WESTHOF_cHS, BondType.fromString("cSH"));

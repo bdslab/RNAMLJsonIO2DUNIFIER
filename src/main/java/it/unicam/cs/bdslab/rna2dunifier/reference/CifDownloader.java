@@ -29,7 +29,7 @@ public interface CifDownloader {
     /**
      * Downloads the mmCIF file of a PDB entry into a temporary file.
      *
-     * @param pdbId the PDB ID (four characters, such as {@code 4PLX})
+     * @param pdbId the PDB ID (four characters, such as {@code 4PLX}, or the extended form, such as {@code pdb_00004plx})
      * @return the temporary {@code .cif} file; the caller deletes it
      * @throws IllegalArgumentException if {@code pdbId} is not a valid PDB ID
      * @throws IOException              if the file cannot be downloaded or written
