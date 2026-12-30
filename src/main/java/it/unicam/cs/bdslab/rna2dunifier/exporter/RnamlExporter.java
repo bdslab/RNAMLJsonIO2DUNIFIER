@@ -254,7 +254,8 @@ public class RnamlExporter {
      * a polarity the model does not guarantee; see the mapping spec, M5). Each edge follows its
      * own residue through the reordering. {@code bond-orientation} uses the DTD's actual
      * (unenumerated) vocabulary, {@code c}/{@code t} — confirmed by RNAView's real writer, not
-     * the {@code cis}/{@code trans} of the 0.1.0 hypothesis. {@code strand-orientation} is a
+     * the {@code cis}/{@code trans} of the 0.1.0 hypothesis; it is written also for a pair of unknown family,
+     * if the tool reports its orientation. {@code strand-orientation} is a
      * confirmed native element (not a {@code comment} guess as in 0.1.0).
      */
     private Element buildBasePair(Document doc, BasePairInteraction bp, Map<ResidueId, Integer> positionOf) {

@@ -60,7 +60,7 @@ import java.util.SortedMap;
 public class JsonExporter {
 
     /** Version of the JSON export schema this exporter produces (design doc §9 versioning). */
-    public static final String SCHEMA_VERSION = "0.4.0";
+    public static final String SCHEMA_VERSION = "0.5.0";
 
     private final ObjectMapper mapper;
     private final DefaultPrettyPrinter prettyPrinter;

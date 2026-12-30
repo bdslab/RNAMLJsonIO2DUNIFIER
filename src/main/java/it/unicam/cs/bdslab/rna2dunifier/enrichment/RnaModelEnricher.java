@@ -219,7 +219,7 @@ public final class RnaModelEnricher {
                         .setProvenance(basePairProvenance)
                         .setFirstResidue(first)
                         .setSecondResidue(second)
-                        .setCisTransOrientation(cisTransOf(pair.getType()))
+                        .setCisTransOrientation(cisTransOf(pair))
                         .setNormalizedFamily(pair.getType())
                         .setFirstEdge(pair.getFirstEdge())
                         .setSecondEdge(pair.getSecondEdge())
@@ -354,10 +354,11 @@ public final class RnaModelEnricher {
             .build();
     }
 
-    private static String cisTransOf(BondType type) {
-        if (type.isCis()) return "cis";
-        if (type.isTrans()) return "trans";
-        return null;
+    /** The orientation of the family; for a pair without a known family, the one read by the listener, or {@code null}. */
+    private static String cisTransOf(Pair pair) {
+        if (pair.getType().isCis()) return "cis";
+        if (pair.getType().isTrans()) return "trans";
+        return pair.getCisTransOrientation();
     }
 
     /**

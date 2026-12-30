@@ -181,4 +181,28 @@ class PairTest {
         assertTrue(s.contains("0"), "toString should contain pos1");
         assertTrue(s.contains("6"), "toString should contain pos2");
     }
+
+    // ------------------------------------------------------------------ //
+    //  cis/trans orientation                                             //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("cisTransOrientation is optional and is not part of equals and hashCode")
+    void cisTransOrientationIsOptionalAndNotPartOfTheIdentity() {
+        Pair plain = new Pair(3, 11, "G", "C", BondType.UNKNOWN);
+        assertNull(plain.getCisTransOrientation(), "null unless it is set");
+        for (String orientation : new String[] { "cis", "trans" }) {
+            Pair withOrientation = new Pair.Builder()
+                .setPos1(3)
+                .setPos2(11)
+                .setNucleotide1("G")
+                .setNucleotide2("C")
+                .setType(BondType.UNKNOWN)
+                .setCisTransOrientation(orientation)
+                .build();
+            assertEquals(orientation, withOrientation.getCisTransOrientation());
+            assertEquals(plain, withOrientation);
+            assertEquals(plain.hashCode(), withOrientation.hashCode());
+        }
+    }
 }

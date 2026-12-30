@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@link JsonExporter}, against the schema in
- * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.4.0).
+ * {@code docs/design/json-export/json-schema-spec.md} (schema version 0.5.0).
  *
  * <p>{@link #threePairsSharingAResidue()} builds a small synthetic structure with two base
  * pairs and one stacking interaction sharing residues, specifically to exercise position
@@ -96,8 +96,8 @@ class JsonExporterTest {
     void threePairsSharingAResidue() throws Exception {
         JsonNode root = mapper.readTree(exporter.export(threeResidueStructure()));
 
-        // 0.3.0 -> 0.4.0 (labelSeqId, structure.labelAsymId, nullable authSeqId)
-        assertEquals("0.4.0", root.get("schemaVersion").asText());
+        // 0.4.0 -> 0.5.0 (cisTransOrientation of the unknown pairs)
+        assertEquals("0.5.0", root.get("schemaVersion").asText());
 
         JsonNode structure = root.get("structure");
         assertEquals("1ABC", structure.get("pdbId").asText());

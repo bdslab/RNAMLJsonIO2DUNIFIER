@@ -44,7 +44,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Validates {@link JsonExporter}'s output against
- * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.4.0), on
+ * {@code docs/design/json-export/rna2dunifier-structure.schema.json} (schema version 0.5.0), on
  * every one of the 54 real sample files used throughout the design doc for all 7 supported
  * tools (json-schema-spec.md §7: "Costruito un documento nella forma dello schema per ognuno
  * dei 54 file campione ... e validato con JSON Schema 2020-12").
@@ -197,7 +197,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     @Test
-    @DisplayName("documents with a reference (mmCIF with unmodelled residues, PDB, zero interactions) validate against the schema 0.4.0")
+    @DisplayName("documents with a reference (mmCIF with unmodelled residues, PDB, zero interactions) validate against the schema 0.5.0")
     void documentsWithAReferenceAreValid() throws Exception {
         var toolOutput = "rna-output/bpnet/4PLX_B.4PLX_B.out";
         for (String referenceFile : List.of("mmcif/4PLX.cif", "mmcif/4PLX_chain_B.pdb", "mmcif/4PLX_no_seqres.cif")) {
@@ -224,7 +224,7 @@ class JsonExporterSchemaValidationTest {
     }
 
     @Test
-    @DisplayName("the schema 0.4.0 rejects a document that drops labelSeqId or structure.labelAsymId, or that has an unmodelled residue without labelSeqId")
+    @DisplayName("the schema 0.5.0 rejects a document that drops labelSeqId or structure.labelAsymId, or that has an unmodelled residue without labelSeqId")
     void schemaRequiresTheNewKeys() throws Exception {
         String valid = new JsonExporter().export(
             RnaModelEnricher.enrich(
@@ -246,7 +246,7 @@ class JsonExporterSchemaValidationTest {
 
         com.fasterxml.jackson.databind.node.ObjectNode oldVersion = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
         oldVersion.put("schemaVersion", "0.3.0");
-        assertFalse(loadSchema().validate(oldVersion).isEmpty(), "schemaVersion is 0.4.0");
+        assertFalse(loadSchema().validate(oldVersion).isEmpty(), "schemaVersion is 0.5.0");
 
         // authSeqId null is now allowed (a residue without coordinates), labelSeqId 0 is not
         com.fasterxml.jackson.databind.node.ObjectNode nullAuth = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(valid);
@@ -272,5 +272,145 @@ class JsonExporterSchemaValidationTest {
             Set<ValidationMessage> errors = validate(Files.readString(example));
             assertTrue(errors.isEmpty(), example + " is not valid:\n" + messages(errors));
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pairs of unknown family: orientation and edges
+    // -------------------------------------------------------------------------
+
+    /** A valid document with a single base pair, of the given family and orientation. */
+    private JsonNode documentWithPair(String family, String orientation) throws Exception {
+        com.fasterxml.jackson.databind.node.ObjectNode document = (com.fasterxml.jackson.databind.node.ObjectNode) new ObjectMapper().readTree(
+            new JsonExporter().export(
+                RnaModelEnricher.enrich(
+                    ParserFactory.getParser(ToolType.BPNET).parse(resource("rna-output/bpnet/1YMO_A.1YMO_A.out")),
+                    ToolType.BPNET,
+                    "2026-09-19T00:00:00Z"
+                )
+            )
+        );
+        com.fasterxml.jackson.databind.node.ObjectNode pair = (com.fasterxml.jackson.databind.node.ObjectNode) document.get("basePairs").get(0);
+        pair.put("normalizedFamily", family);
+        pair.put("cisTransOrientation", orientation);
+        document.putArray("basePairs").add(pair);
+        return document;
+    }
+
+    @Test
+    @DisplayName("the schema accepts cis, trans or null for an unknown family, and only the orientation of the family for a known one")
+    void schemaConstrainsTheOrientationOfKnownFamiliesOnly() throws Exception {
+        JsonSchema schema = loadSchema();
+        for (String orientation : new String[] { "cis", "trans", null }) {
+            assertTrue(schema.validate(documentWithPair("unknown", orientation)).isEmpty(), "unknown with " + orientation);
+        }
+        assertTrue(schema.validate(documentWithPair("cWW", "cis")).isEmpty());
+        assertTrue(schema.validate(documentWithPair("tWH", "trans")).isEmpty());
+        assertFalse(schema.validate(documentWithPair("cWW", "trans")).isEmpty(), "cWW with trans");
+        assertFalse(schema.validate(documentWithPair("cWW", null)).isEmpty(), "cWW without orientation");
+        assertFalse(schema.validate(documentWithPair("tWH", "cis")).isEmpty(), "tWH with cis");
+        assertFalse(schema.validate(documentWithPair("unknown", "tran")).isEmpty(), "the word of RNAview is not in the vocabulary");
+    }
+
+    @Test
+    @DisplayName("the schema 0.5.0 rejects a document that declares the version 0.4.0")
+    void schemaRejectsThePreviousVersion() throws Exception {
+        com.fasterxml.jackson.databind.node.ObjectNode document = (com.fasterxml.jackson.databind.node.ObjectNode) documentWithPair("cWW", "cis");
+        assertEquals("0.5.0", document.get("schemaVersion").asText());
+        assertTrue(loadSchema().validate(document).isEmpty());
+        document.put("schemaVersion", "0.4.0");
+        assertFalse(loadSchema().validate(document).isEmpty());
+    }
+
+    /** The exported base pairs of unknown family of a sample. */
+    private List<JsonNode> unknownPairs(ToolType type, String path) throws Exception {
+        String json = new JsonExporter().export(
+            RnaModelEnricher.enrich(ParserFactory.getParser(type).parse(resource(path)), type, "2026-09-19T00:00:00Z")
+        );
+        List<JsonNode> unknown = new java.util.ArrayList<>();
+        for (JsonNode pair : new ObjectMapper().readTree(json).get("basePairs")) {
+            if (pair.get("normalizedFamily").asText().equals("unknown")) unknown.add(pair);
+        }
+        return unknown;
+    }
+
+    /** All the real outputs of a tool under rna-output, the 54 samples included. */
+    private List<String> allOutputs(ToolType type) throws Exception {
+        String directory = switch (type) {
+            case BARNABA -> "barnaba";
+            case BPNET -> "bpnet";
+            case FR3D -> "fr3d";
+            case MCANNOTATE -> "mc-annotate";
+            case RNAPOLIS -> "rnapolis";
+            case RNAVIEW -> "rnaview";
+            case X3DNA -> "x3dna-dssr";
+        };
+        Path root = resourceFile("rna-output").toPath();
+        try (var files = Files.walk(root.resolve(directory))) {
+            return files
+                .filter(Files::isRegularFile)
+                .filter(p -> !p.toString().endsWith(".docx"))
+                .map(p -> "rna-output/" + root.relativize(p).toString().replace('\\', '/'))
+                .sorted()
+                .toList();
+        }
+    }
+
+    private static boolean hasOrientation(JsonNode pair) {
+        return !pair.get("cisTransOrientation").isNull();
+    }
+
+    private static int edges(JsonNode pair) {
+        return (pair.get("firstEdge").isNull() ? 0 : 1) + (pair.get("secondEdge").isNull() ? 0 : 1);
+    }
+
+    @Test
+    @DisplayName("the 357 unknown pairs of the 54 samples: 25 with an orientation; 302 with no edge, 42 with one, 13 with two")
+    void unknownPairsOfTheSamples() throws Exception {
+        // Expected values counted on the text of the files, without the parsers
+        java.util.Map<ToolType, Integer> oriented = new java.util.EnumMap<>(ToolType.class);
+        int[] byEdges = new int[3];
+        int rnaviewWithEdge = 0;
+        int mcAnnotateWithEdgeOnly = 0;
+        for (Sample sample : samples()) {
+            for (JsonNode pair : unknownPairs(sample.type(), sample.path())) {
+                byEdges[edges(pair)]++;
+                if (hasOrientation(pair)) oriented.merge(sample.type(), 1, Integer::sum);
+                if (sample.type() == ToolType.RNAVIEW && edges(pair) > 0) rnaviewWithEdge++;
+                if (sample.type() == ToolType.MCANNOTATE && edges(pair) > 0 && !hasOrientation(pair)) mcAnnotateWithEdgeOnly++;
+            }
+        }
+        assertEquals(java.util.Map.of(ToolType.X3DNA, 19, ToolType.MCANNOTATE, 3, ToolType.RNAVIEW, 3), oriented);
+        assertEquals(List.of(302, 42, 13), java.util.Arrays.stream(byEdges).boxed().toList(), "with no edge, one, two");
+        assertEquals(3, rnaviewWithEdge, "RNAview: one edge is '.' or '?', the other is kept");
+        assertEquals(13, mcAnnotateWithEdgeOnly, "mc-annotate: no cis/trans, one edge is kept");
+    }
+
+    @Test
+    @DisplayName("all the outputs under rna-output: 136 unknown pairs with an orientation; the edges of 53 RNAview and 202 mc-annotate pairs are kept")
+    void unknownPairsOfAllTheOutputs() throws Exception {
+        // Expected values counted on the text of the files, without the parsers
+        java.util.Map<ToolType, Integer> oriented = new java.util.EnumMap<>(ToolType.class);
+        int files = 0;
+        int rnaviewWithEdge = 0;
+        int mcAnnotateWithEdgeOnly = 0;
+        int mcAnnotateWithEdgeOnlyIn1fjg = 0;
+        for (ToolType type : ToolType.values()) {
+            for (String path : allOutputs(type)) {
+                files++;
+                for (JsonNode pair : unknownPairs(type, path)) {
+                    if (hasOrientation(pair)) oriented.merge(type, 1, Integer::sum);
+                    if (type == ToolType.RNAVIEW && edges(pair) > 0) rnaviewWithEdge++;
+                    if (type == ToolType.MCANNOTATE && edges(pair) > 0 && !hasOrientation(pair)) {
+                        mcAnnotateWithEdgeOnly++;
+                        if (path.contains("1FJG")) mcAnnotateWithEdgeOnlyIn1fjg++;
+                    }
+                }
+            }
+        }
+        assertEquals(76, files);
+        assertEquals(java.util.Map.of(ToolType.X3DNA, 61, ToolType.MCANNOTATE, 21, ToolType.RNAVIEW, 54), oriented);
+        assertEquals(53, rnaviewWithEdge);
+        assertEquals(202, mcAnnotateWithEdgeOnly);
+        assertEquals(181, mcAnnotateWithEdgeOnlyIn1fjg);
     }
 }

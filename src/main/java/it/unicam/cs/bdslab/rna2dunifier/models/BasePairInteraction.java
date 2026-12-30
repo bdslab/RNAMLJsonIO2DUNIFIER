@@ -81,10 +81,11 @@ public final class BasePairInteraction extends Interaction {
 
     /**
      * Returns the cis/trans orientation of the pair, as {@code "cis"} or {@code "trans"}.
-     * Derived from {@link #getNormalizedFamily()} (the {@code c}/{@code t} prefix of the
-     * Leontis‑Westhof family); {@code null} for {@link BondType#UNKNOWN}.
+     * For a known family it is the one of {@link #getNormalizedFamily()} (the {@code c}/{@code t} prefix of the
+     * Leontis‑Westhof family); for {@link BondType#UNKNOWN} it is the one that the source tool reports
+     * ({@link Pair#getCisTransOrientation()}).
      *
-     * @return {@code "cis"}, {@code "trans"}, or {@code null}
+     * @return {@code "cis"}, {@code "trans"}, or {@code null} if the family is unknown and the tool reports no orientation
      */
     public String getCisTransOrientation() {
         return cisTransOrientation;
@@ -199,7 +200,7 @@ public final class BasePairInteraction extends Interaction {
         /**
          * Sets the cis/trans orientation.
          *
-         * @param cisTransOrientation {@code "cis"} or {@code "trans"}
+         * @param cisTransOrientation {@code "cis"}, {@code "trans"}, or {@code null}
          * @return this builder
          */
         public Builder setCisTransOrientation(String cisTransOrientation) {

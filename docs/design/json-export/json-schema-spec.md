@@ -2,16 +2,16 @@
 
 | | |
 |---|---|
-| **Stato** | **Implementato** — `JsonExporter`, schema versione 0.4.0 |
-| **Versione schema** | `0.4.0` |
-| **Data** | 2026-11-30 |
+| **Stato** | **Implementato** — `JsonExporter`, schema versione 0.5.0 |
+| **Versione schema** | `0.5.0` |
+| **Data** | 2026-12-30 |
 | **File collegati** | [`rna2dunifier-structure.schema.json`](rna2dunifier-structure.schema.json) (JSON Schema 2020-12), [`JsonExporter.java`](../../../src/main/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporter.java), [esempio mc-annotate](examples/1YMO_A.mcannotate.example.json), [esempio x3dna-DSSR](examples/1YMO_A.x3dna.example.json), [esempio con riferimento mmCIF](examples/4PLX_B.bpnet.reference.example.json), test: [`JsonExporterTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterTest.java), [`JsonExporterSchemaValidationTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterSchemaValidationTest.java), [`JsonExporterReferenceTest`](../../../src/test/java/it/unicam/cs/bdslab/rna2dunifier/exporter/JsonExporterReferenceTest.java) |
 
 Questo documento è il riferimento principale; lo JSON Schema ne è la trascrizione formale, `JsonExporter` ne è l'implementazione e gli esempi ne sono l'illustrazione. Se divergono, prevale questo documento.
 
-Questa versione (0.4.0) descrive l'exporter realmente implementato, non una proposta.
+Questa versione (0.5.0) descrive l'exporter realmente implementato, non una proposta.
 
-La versione 0.4.0 aggiunge i residui non modellati: con un riferimento mmCIF/PDB la tabella `residues[]` ha una riga per ogni posizione 1…N del riferimento, un residuo senza coordinate si riconosce da `authSeqId = null`, e compaiono `residues[].labelSeqId` e `structure.labelAsymId` (§1.1).
+La versione 0.4.0 aggiunge i residui non modellati: con un riferimento mmCIF/PDB la tabella `residues[]` ha una riga per ogni posizione 1…N del riferimento, un residuo senza coordinate si riconosce da `authSeqId = null`, e compaiono `residues[].labelSeqId` e `structure.labelAsymId` (§1.1). La versione 0.5.0 riporta l'orientamento cis/trans anche per le coppie di famiglia `unknown`, quando il tool lo fornisce (§1.2).
 
 ---
 
@@ -46,6 +46,16 @@ Le decisioni D4-D7 chiudono le questioni sulla provenienza e sull'assetto di `ba
 | `schemaVersion` `"0.3.0"` | `"0.4.0"` |
 
 Nessuna chiave è stata rimossa o rinominata: sono cambi additivi, più il tipo di `authSeqId` allargato a `null`. I documenti senza riferimento differiscono dai 0.3.0 solo per `schemaVersion` e per le due chiavi nuove, entrambe `null` (verificato rigenerando i due esempi esistenti).
+
+### 1.2 Differenze 0.4.0 → 0.5.0
+
+| Punto 0.4.0 | Ora (0.5.0) |
+|---|---|
+| `cisTransOrientation` sempre `null` se `normalizedFamily` è `unknown` | **Se la famiglia è `unknown` vale `cis`, `trans` o `null`**: è l'orientamento letto dal tool (x3dna-DSSR, mc-annotate, RNAview), `null` se il tool non lo riporta. Per le famiglie note il vincolo non cambia: `cis` con le `c*`, `trans` con le `t*` |
+| `firstEdge`/`secondEdge` `null` per RNAview quando uno dei due edge è `.` o `?`, e per mc-annotate quando la riga non ha `cis`/`trans` | L'edge noto è conservato: `H/. tran` di RNAview dà `H` e `null`; `O2'/Hh` di mc-annotate senza orientamento dà `null` e `H`. La famiglia resta `unknown` |
+| `schemaVersion` `"0.4.0"` | `"0.5.0"` |
+
+Nessuna chiave è stata aggiunta, rimossa o rinominata. I documenti differiscono dai 0.4.0 solo per `schemaVersion` e, nelle coppie `unknown`, per `cisTransOrientation`, `firstEdge` e `secondEdge`.
 
 ---
 
@@ -107,7 +117,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 | | `annotationType` | `String` | nullable; usato solo per le tre `AnalysisProvenance` per-interazione interne all'enricher, **non esportato** (D5) |
 | `Interaction` (astratta) | `provenance` | `AnalysisProvenance` | non null |
 | `BasePairInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null |
-| | `cisTransOrientation` | `String` | null se `unknown` (derivato da `normalizedFamily`) |
+| | `cisTransOrientation` | `String` | derivato da `normalizedFamily`; se `unknown`, quello letto dal tool, o null |
 | | `normalizedFamily` | `BondType` | effettivamente non null |
 | | `firstEdge`, `secondEdge`, `strandOrientation`, `saengerClassification` | `String` | null |
 | `StackingInteraction` | `firstResidue`, `secondResidue` | `ResidueId` | non null |
@@ -164,7 +174,7 @@ Ricavato leggendo il codice di `dev` e confermato eseguendo i 7 parser reali su 
 
 ```
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "structure":   { pdbId, sequence, header{}, modelId, authAsymId, labelAsymId, provenance{} },
   "residues":    [ { position, authSeqId, insertionCode, residueName, labelSeqId } ],
   "basePairs":   [ { firstResidue, secondResidue, normalizedFamily, cisTransOrientation,
@@ -190,7 +200,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 
 | Campo | Tipo | Null? | Descrizione |
 |---|---|---|---|
-| `schemaVersion` | string (const `"0.4.0"`) | no | versione dello schema |
+| `schemaVersion` | string (const `"0.5.0"`) | no | versione dello schema |
 | `structure` | object | no | vedi 5.2 |
 | `residues` | array | no (può essere `[]`) | tabella residui, ordinata per `position` crescente, `position` unici. Senza riferimento: i soli residui con interazioni; con un riferimento: tutte le posizioni 1…N (§6.4) |
 | `basePairs` | array | no | interazioni non-stacking, nell'ordine prodotto dal parser |
@@ -216,7 +226,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 | `position` | integer ≥ 1 | no | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | posizione 1-based nella numerazione del documento; chiave di riferimento delle interazioni. Con un riferimento è la posizione nella sequenza di riferimento e la tabella non ha buchi |
 | `authSeqId` | integer | **sì** | ✓ | ✓ | ◇ | ✓ | ✓ | ✓ | ✓ | numero di residuo, quello che riporta il tool (FR3D: `seq_id`; Barnaba e bpnet: il numero PDB, non il seriale; x3dna, mc-annotate e RNAview: il numero nell'identificativo del residuo). **◇ = fallback posizione+1, non il numero reale: vale solo per RNApolis, che non riporta alcuna identità di residuo, e solo senza riferimento (con un riferimento RNApolis riceve i numeri d'autore del riferimento).** **`null` = residuo non modellato nel riferimento** (0.4.0, D-JSON-2): è l'unico segnale, non c'è un campo `modelled`; ha sempre un `labelSeqId`. Il fallback posizione+1 vale solo senza riferimento |
 | `insertionCode` | string | sì | △ | — | — | ✓ | △ | — | ✓ | codice di inserzione del residuo; `null` se il residuo non ne ha o se il tool non lo riporta. Lo riportano mc-annotate (dopo il punto: `A190.A`) e x3dna-DSSR (suffisso `^X`: `A.C190^A`); FR3D solo nel formato testuale (non nel JSON) e Barnaba solo con le righe `# residue-map`. Non lo riportano RNAView, RNApolis e bpnet (la colonna di bpnet vale sempre `?`, che significa «nessun codice» e non viene salvata). Con un riferimento, i residui senza interazioni e quelli di RNAView, bpnet e RNApolis prendono il codice del riferimento, se c'è. Solo nel JSON: il RNAML non lo porta |
-| `residueName` | string | sì | ✓ | ✓ | ◇ | ✓ | ◇ | ✓ | ✓ | codice grezzo (`"A23"`, `"GTP"`, `"a"` minuscolo di RNAview); per P e B è il nucleotide normalizzato |
+| `residueName` | string | sì | ✓ | ✓ | ◇ | ✓ | ◇ | ✓ | ✓ | codice grezzo (`"A23"`, `"GTP"`, `"a"` minuscolo di RNAview); per P è il nucleotide normalizzato, per B il nome letto dal tool |
 | `labelSeqId` | integer ≥ 1 | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | **nuova nella 0.4.0 (D-JSON-3)**. Posizione del residuo nella sequenza completa del riferimento (`label_seq_id` = `_entity_poly_seq.num`). Solo con un riferimento mmCIF con sequenza completa; `null` senza riferimento, con un PDB e con un mmCIF senza `_entity_poly_seq`. Vale `position` quando c'è |
 
 `modelId`, `authAsymId` e `labelAsymId` **non** compaiono più qui (D4, D-JSON-3): sono in `structure` (5.2).
@@ -227,7 +237,7 @@ Le colonne dei tool usano la legenda del §2. Una riga "tutti" significa che il 
 |---|---|---|---|---|---|---|---|---|---|---|
 | `firstResidue`, `secondResidue` | integer ≥ 1 | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `position` nella tabella `residues` |
 | `normalizedFamily` | enum | no | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `cWW tWW cWH tWH cWS tWS cHH tHH cHS tHS cSS tSS unknown`. Edge **riordinati** in forma canonica (`S/W` → `cWS`); l'ordine reale sta in `firstEdge/secondEdge`. `unknown` osservato per V, M, B, X |
-| `cisTransOrientation` | enum `cis`/`trans` | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | derivato dal prefisso di `normalizedFamily`; `null` se `unknown`. Ridondante, mantenuto perché nel modello |
+| `cisTransOrientation` | enum `cis`/`trans` | sì | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | ◇ | derivato dal prefisso di `normalizedFamily`; se `unknown`, è quello letto dal tool (V, M, X), o `null` se il tool non lo riporta. Ridondante solo per le famiglie note |
 | `firstEdge`, `secondEdge` | enum `W`/`H`/`S` | sì | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | edge grezzo per residuo, **non** riordinato. `null` se il token del tool non è W/H/S (es. mc-annotate `Bs/Bh`) |
 | `strandOrientation` | enum `parallel`/`antiparallel` | sì | — | — | — | ✓ | — | — | — | solo mc-annotate |
 | `saengerClassification` | string | sì | — | ✓ | — | ✓ | — | — | ✓ | verbatim nel formato del tool: V/M `"XIX"` (V anche `"!(b_s)"`, `"!1H(b_b)"`); X `"19-XIX"`. `n/a` (V) e `--` (X) → `null`. Mai derivato da Leontis-Westhof |
@@ -293,7 +303,7 @@ Risolto allo stesso modo di `residueByPosition`: `RnaModelEnricher.enrich()` cos
 
 ### 6.3 Regole non esprimibili in JSON Schema
 
-Lo schema controlla forma, tipi, enumerazioni e la coerenza `normalizedFamily` ↔ `cisTransOrientation`. Queste restano verificate a parte (vedi §7, test):
+Lo schema controlla forma, tipi, enumerazioni e la coerenza `normalizedFamily` ↔ `cisTransOrientation` (per le famiglie note; con `unknown` sono ammessi `cis`, `trans` e `null`). Queste restano verificate a parte (vedi §7, test):
 
 1. **Integrità referenziale**: ogni `firstResidue`/`secondResidue`/elemento di `residues` esiste in `residues[].position`.
 2. **Tabella ordinata**: `position` unici, in ordine crescente. Senza riferimento sono minimali (tutti referenziati da un'interazione); con un riferimento sono tutte le posizioni 1…N, senza buchi, anche quelle non referenziate.
@@ -329,7 +339,9 @@ A differenza della versione 0.1.0 del documento (verificata con script temporane
 | `""` → `null` per `structure.sequence` | `JsonExporterTest#emptySequenceBecomesNull` | passa |
 | `structure.provenance` presente anche a zero interazioni | `JsonExporterTest#documentProvenancePresentEvenWithoutAnyInteraction` | passa |
 | `originalLabel` assente ovunque | `JsonExporterTest#originalLabelNeverPresent` | passa |
-| Documento esportato valido contro lo schema 2020-12, per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `JsonExporterSchemaValidationTest` (parametrizzato, `networknt/json-schema-validator` 1.5.9) | **54/54 validi** (schema 0.4.0) |
+| Documento esportato valido contro lo schema 2020-12, per **ciascuno dei 54 file campione** (7 tool, tutte le varianti) | `JsonExporterSchemaValidationTest` (parametrizzato, `networknt/json-schema-validator` 1.5.9) | **54/54 validi** (schema 0.5.0) |
+| Famiglia `unknown`: lo schema accetta `cis`, `trans` e `null`; per una famiglia nota solo l'orientamento della famiglia; un documento 0.4.0 è rifiutato | `JsonExporterSchemaValidationTest#schemaConstrainsTheOrientationOfKnownFamiliesOnly`, `#schemaRejectsThePreviousVersion` | passa |
+| Coppie `unknown` dei 54 campioni: 357, di cui 25 con orientamento (x3dna-DSSR 19, mc-annotate 3, RNAview 3) | `JsonExporterSchemaValidationTest#unknownPairsOfTheSamples` | passa |
 | Con un riferimento: 76 righe, posizioni 1…76 senza buchi, 56-58 con `authSeqId` `null` e `labelSeqId` = `position`, `labelAsymId` letto dal file | `JsonExporterReferenceTest#fullTableWithUnmodelledResidues` | passa |
 | Con un riferimento ogni posizione delle interazioni esiste in `residues[]` | `JsonExporterReferenceTest#interactionsPointToExistingRows` | passa |
 | Senza riferimento: stesse righe di prima, `labelSeqId` e `labelAsymId` `null`, fallback di `authSeqId` | `JsonExporterReferenceTest#withoutReferenceNothingChangesButTheNewNullKeys` | passa |
@@ -344,7 +356,7 @@ Esecuzione dell'intera suite: `mvn test` → tutti i test passano.
 
 ### Sugli esempi
 
-Gli esempi (`examples/1YMO_A.mcannotate.example.json`, `examples/1YMO_A.x3dna.example.json`) sono il **documento completo** reale prodotto da `JsonExporter` su `1YMO_A` (mc-annotate, e x3dna-DSSR variante *full*), rigenerati con la 0.4.0: rispetto alla 0.3.0 cambiano solo `schemaVersion` e le due chiavi nuove, `null` (nessun riferimento). Il terzo, `examples/4PLX_B.bpnet.reference.example.json`, è l'output bpnet della catena B di 4PLX con il riferimento `4PLX.cif` (catena B, modello 1): 76 righe in `residues[]`, con i residui 56, 57 e 58 senza `authSeqId`. `executionDate` è fissata (`2026-09-19T00:00:00Z` per i primi due, `2026-11-30T00:00:00Z` per il terzo) per riproducibilità (in produzione è l'ora di esecuzione); gli esempi sono rigenerati con l'esportatore reale, con uno script temporaneo non versionato (stessa convenzione della versione 0.1.0 del documento), poi eliminato.
+Gli esempi (`examples/1YMO_A.mcannotate.example.json`, `examples/1YMO_A.x3dna.example.json`) sono il **documento completo** reale prodotto da `JsonExporter` su `1YMO_A` (mc-annotate, e x3dna-DSSR variante *full*), rigenerati con la 0.5.0: rispetto alla 0.4.0 cambia `schemaVersion` e, solo in quello di mc-annotate, il `secondEdge` di tre coppie `unknown`. Il terzo, `examples/4PLX_B.bpnet.reference.example.json`, è l'output bpnet della catena B di 4PLX con il riferimento `4PLX.cif` (catena B, modello 1): 76 righe in `residues[]`, con i residui 56, 57 e 58 senza `authSeqId`. `executionDate` è fissata (`2026-09-19T00:00:00Z` per i primi due, `2026-11-30T00:00:00Z` per il terzo) per riproducibilità (in produzione è l'ora di esecuzione); gli esempi sono rigenerati con l'esportatore reale, con uno script temporaneo non versionato (stessa convenzione della versione 0.1.0 del documento), poi eliminato.
 
 ---
 
@@ -370,6 +382,6 @@ Restano aperti — vedi [`../open-questions.md`](../open-questions.md) per il te
 
 ## 9. Evoluzione e collocazione dei file
 
-- **Versionamento**: `0.1.0` → `0.2.0` (chiavi rimosse/spostate — `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure`) → `0.3.0` (`basePairs[].originalLabel` rimossa) → `0.4.0` (aggiunte `structure.labelAsymId` e `residues[].labelSeqId`, `residues[].authSeqId` ammette `null`; con un riferimento `residues[]` ha tutte le posizioni). Le prime due versioni erano cambi incompatibili (rimozione/spostamento di chiavi); anche la 0.4.0 è un bump di minore: le chiavi nuove sono additive, ma `schemaVersion` deve viaggiare col documento perché `authSeqId` è ora nullable. Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
+- **Versionamento**: `0.1.0` → `0.2.0` (chiavi rimosse/spostate — `interChain`, `annotationType`, `confirmedByTool`, `derivedFromPairs`, `residues[].modelId/authAsymId` spostati in `structure`) → `0.3.0` (`basePairs[].originalLabel` rimossa) → `0.4.0` (aggiunte `structure.labelAsymId` e `residues[].labelSeqId`, `residues[].authSeqId` ammette `null`; con un riferimento `residues[]` ha tutte le posizioni) → `0.5.0` (`cisTransOrientation` ammette `cis`/`trans` anche con famiglia `unknown`). Le prime due versioni erano cambi incompatibili (rimozione/spostamento di chiavi); anche la 0.4.0 è un bump di minore: le chiavi nuove sono additive, ma `schemaVersion` deve viaggiare col documento perché `authSeqId` è ora nullable. La 0.5.0 è un bump di minore: nessuna chiave cambia, si allarga solo l'insieme dei valori ammessi. Da qui in avanti: aggiunta di una chiave o di un valore d'enum = minore (i validatori vecchi con `additionalProperties: false` la rifiuteranno, quindi `schemaVersion` deve viaggiare col documento); rimozione/rinomina/cambio di tipo = maggiore.
 - **Chiusura del vocabolario**: `strandOrientation` e `topology` sono enum chiusi perché la sorgente (grammatica mc-annotate) è chiusa. Se un altro tool ne riportasse uno con vocabolario diverso servirebbe un bump di versione, non un valore libero.
 - **Collocazione**: questi file stanno in `docs/design/json-export/` (cartella `docs/` alla radice, fuori da `src/` e quindi non impacchettata nel jar). Lo schema resta qui come storico della decisione; `src/main/resources/schema/` (impacchettamento nel jar, uso nei test di validazione a runtime) non esiste: lo schema fa parte della documentazione e non è impacchettato nel jar; `JsonExporterSchemaValidationTest` lo legge direttamente da `docs/`.

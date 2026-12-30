@@ -129,21 +129,50 @@ class RnaModelEnricherTest {
     }
 
     @Test
-    @DisplayName("cisTransOrientation is derived from the normalized Leontis-Westhof family")
-    void cisTransOrientationDerived() throws Exception {
-        ExtendedRNASecondaryStructure structure = parseX3dnaSample();
+    @DisplayName("cisTransOrientation is the one of the Leontis-Westhof family; for an unknown family, the one the tool reports or null")
+    void cisTransOrientationOfKnownAndUnknownFamilies() throws Exception {
+        // Counted on the file: 1244 pairs, 36 with an LW that is not a family, of which 8 start with 'c' and 9 with 't'
+        ExtendedRNASecondaryStructure structure = parseSample(ToolType.X3DNA, "rna-output/x3dna-dssr/3J6B_A_A_dssr.json");
 
         EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
 
+        assertEquals(1244, enriched.getBasePairInteractions().size());
+        int cis = 0;
+        int trans = 0;
+        int none = 0;
         for (BasePairInteraction bp : enriched.getBasePairInteractions()) {
             if (bp.getNormalizedFamily().isCis()) {
                 assertEquals("cis", bp.getCisTransOrientation());
             } else if (bp.getNormalizedFamily().isTrans()) {
                 assertEquals("trans", bp.getCisTransOrientation());
             } else {
-                assertNull(bp.getCisTransOrientation());
+                assertEquals(BondType.UNKNOWN, bp.getNormalizedFamily());
+                if ("cis".equals(bp.getCisTransOrientation())) cis++;
+                else if ("trans".equals(bp.getCisTransOrientation())) trans++;
+                else if (bp.getCisTransOrientation() == null) none++;
             }
         }
+        assertEquals(List.of(8, 9, 19), List.of(cis, trans, none), "unknown pairs: cis, trans, no orientation");
+    }
+
+    @Test
+    @DisplayName("a known family decides the orientation, whatever the pair says; the triples do not count an unknown pair with an orientation")
+    void knownFamilyDecidesTheOrientation() {
+        ExtendedRNASecondaryStructure structure = new ExtendedRNASecondaryStructure.Builder()
+            .setSequence("GCAU")
+            .addPair(new Pair.Builder().setPos1(0).setPos2(1).setType(BondType.LEONTIS_WESTHOF_cWW).setCisTransOrientation("trans").build())
+            .addPair(new Pair.Builder().setPos1(0).setPos2(2).setType(BondType.LEONTIS_WESTHOF_tWH).build())
+            .addPair(new Pair.Builder().setPos1(0).setPos2(3).setType(BondType.UNKNOWN).setCisTransOrientation("trans").build())
+            .build();
+
+        EnrichedRNASecondaryStructure enriched = RnaModelEnricher.enrich(structure, ToolType.X3DNA);
+
+        assertEquals(
+            List.of("cis", "trans", "trans"),
+            enriched.getBasePairInteractions().stream().map(BasePairInteraction::getCisTransOrientation).toList()
+        );
+        assertEquals(BondType.UNKNOWN, enriched.getBasePairInteractions().get(2).getNormalizedFamily());
+        assertEquals(1, enriched.getBaseTripleInteractions().size(), "only the triple of the two classified pairs");
     }
 
     @Test

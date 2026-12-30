@@ -47,6 +47,7 @@ public final class Pair {
     private ResidueId residue2;
     private String firstEdge;
     private String secondEdge;
+    private String cisTransOrientation;
     private String strandOrientation;
     private String saengerClassification;
     private String stackingTopology;
@@ -199,6 +200,17 @@ public final class Pair {
     }
 
     /**
+     * Returns the cis/trans orientation of the pair as read from the output of the source tool, {@code "cis"} or
+     * {@code "trans"}, also when the bond type cannot be classified ({@link BondType#UNKNOWN}). Only the listeners of
+     * x3dna‑DSSR, mc‑annotate and RNAview set it. It is not part of {@link #equals(Object)} and {@link #hashCode()}.
+     *
+     * @return {@code "cis"}, {@code "trans"}, or {@code null} if no orientation was read
+     */
+    public String getCisTransOrientation() {
+        return cisTransOrientation;
+    }
+
+    /**
      * Returns the pair's strand orientation as reported verbatim by the source tool — e.g.
      * {@code "antiparallel"} or {@code "parallel"} — describing how the two residues' strands
      * run relative to each other. Unlike {@link #getFirstEdge()}/
@@ -323,6 +335,7 @@ public final class Pair {
         private ResidueId residue2;
         private String firstEdge;
         private String secondEdge;
+        private String cisTransOrientation;
         private String strandOrientation;
         private String saengerClassification;
         private String stackingTopology;
@@ -429,6 +442,17 @@ public final class Pair {
         }
 
         /**
+         * Sets the cis/trans orientation read from the output of the source tool.
+         *
+         * @param cisTransOrientation {@code "cis"}, {@code "trans"}, or {@code null} if the tool does not report it
+         * @return this builder
+         */
+        public Builder setCisTransOrientation(String cisTransOrientation) {
+            this.cisTransOrientation = cisTransOrientation;
+            return this;
+        }
+
+        /**
          * Sets the pair's strand orientation, verbatim as reported by the source tool.
          *
          * @param strandOrientation e.g. {@code "antiparallel"} or {@code "parallel"}
@@ -474,6 +498,7 @@ public final class Pair {
             pair.residue2 = this.residue2;
             pair.firstEdge = this.firstEdge;
             pair.secondEdge = this.secondEdge;
+            pair.cisTransOrientation = this.cisTransOrientation;
             pair.strandOrientation = this.strandOrientation;
             pair.saengerClassification = this.saengerClassification;
             pair.stackingTopology = this.stackingTopology;

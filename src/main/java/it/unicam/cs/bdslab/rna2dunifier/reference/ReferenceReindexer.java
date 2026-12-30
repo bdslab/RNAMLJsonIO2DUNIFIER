@@ -510,6 +510,7 @@ public final class ReferenceReindexer {
             .setNucleotide2(pair.getNucleotide2())
             .setFirstEdge(pair.getFirstEdge())
             .setSecondEdge(pair.getSecondEdge())
+            .setCisTransOrientation(pair.getCisTransOrientation())
             .setStrandOrientation(pair.getStrandOrientation())
             .setSaengerClassification(pair.getSaengerClassification())
             .setStackingTopology(pair.getStackingTopology())

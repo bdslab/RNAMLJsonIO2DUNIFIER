@@ -484,6 +484,25 @@ class RnamlExporterTest {
     }
 
     @Test
+    @DisplayName("a pair of unknown family has a bond-orientation when the tool reports it, and only the edges that are known")
+    void unknownFamilyKeepsTheReportedOrientation() throws Exception {
+        ExtendedRNASecondaryStructure structure = new ExtendedRNASecondaryStructure.Builder()
+            .setSequence("GCA")
+            .addPair(new Pair.Builder().setPos1(0).setPos2(1).setType(BondType.UNKNOWN).setCisTransOrientation("trans").setSecondEdge("W").build())
+            .addPair(new Pair.Builder().setPos1(0).setPos2(2).setType(BondType.UNKNOWN).setFirstEdge("H").build())
+            .build();
+
+        Document doc = parse(exporter.export(RnaModelEnricher.enrich(structure, ToolType.X3DNA, "2026-01-01T00:00:00Z")));
+
+        assertEquals(2, nodes(doc, "//base-pair").getLength());
+        assertEquals("t", text(doc, "//base-pair[1]/bond-orientation"));
+        assertEquals("W", text(doc, "//base-pair[1]/edge-3p"));
+        assertEquals(0, nodes(doc, "//base-pair[1]/edge-5p").getLength());
+        assertEquals("H", text(doc, "//base-pair[2]/edge-5p"));
+        assertEquals(0, nodes(doc, "//base-pair[2]/bond-orientation").getLength(), "not reported: not written");
+    }
+
+    @Test
     @DisplayName("the document stays well-formed and keeps its DOCTYPE")
     void documentKeepsDoctypeAndIsWellFormed() throws Exception {
         String xml = exporter.export(threeResidueStructure());

@@ -148,8 +148,8 @@ Le righe seguono l'inventario di [`json-schema-spec.md`, §2](../json-export/jso
 |---|---|---|
 | `firstResidue`, `secondResidue` | `base-id-5p`/`base-id-3p` → `base-id` → `position` | **riordinate per posizione** (M5): 5p = posizione minore, 3p = posizione maggiore. Si perde *quale dei due era "primo"* nel modello — non succede in nessuna delle 4.097 coppie dei 54 campioni; non ha semantica nel modello oltre all'associazione con le edge, che segue il residuo |
 | `firstEdge`, `secondEdge` | `edge-5p`, `edge-3p` | edge grezze, **seguono il proprio residuo** attraverso il riordino di cui sopra. Omesse (non `<edge-5p>`/`<edge-3p>`) se `null` |
-| `cisTransOrientation` | `bond-orientation` | **`c`/`t`** (confermato dal DTD reale, CDATA libero — non `cis`/`trans`). Omesso se `null` (famiglia `unknown`) |
-| `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.097 coppie reali: 3.740 ricostruibili esattamente, 357 senza orientamento (a volte con uno o entrambi i bordi) e tutte `unknown`, 0 eccezioni |
+| `cisTransOrientation` | `bond-orientation` | **`c`/`t`** (confermato dal DTD reale, CDATA libero — non `cis`/`trans`). Scritto anche per una coppia di famiglia `unknown`, se il tool ne riporta l'orientamento. Omesso se `null` |
+| `normalizedFamily` | **non scritta**; si ricostruisce da `edge-5p` + `edge-3p` + `bond-orientation` | nessuno slot nativo. Verificato su 4.097 coppie reali: 3.740 ricostruibili esattamente, 357 tutte `unknown` (25 con l'orientamento; 302 senza bordi, 42 con uno, 13 con due; mai orientamento e due bordi insieme), 0 eccezioni |
 | `strandOrientation` | `strand-orientation` | **slot nativo confermato** (§0, M7): scritto verbatim quando riportato (solo mc-annotate), omesso altrimenti |
 | `saengerClassification` | **non scritta** | nessuno slot nativo nel DTD reale (il testo del paper citava "overall base pair geometry", ma nessun elemento del DTD lo rappresenta); niente più `comment` (M3). Resta solo nel JSON |
 
@@ -201,7 +201,7 @@ Stessi dati degli esempi JSON, così i due formati si confrontano a fianco a fia
 | [`1YMO_A.mcannotate.example.rnaml.xml`](examples/1YMO_A.mcannotate.example.rnaml.xml) | sequenza riportata dal tool (`seq-data` piena); coppie con `strand-orientation` nativo valorizzato; `base-stack` per ogni stacking di mc-annotate; nessun `database-entry` (mc-annotate non riporta il PDB ID) |
 | [`1YMO_A.x3dna.example.rnaml.xml`](examples/1YMO_A.x3dna.example.rnaml.xml) | sequenza non riportata (`seq-data` ricostruita, con `N` dove non nota); `numbering-table` 1…N; `database-entry` con `1YMO`; nessuno stacking; nessuna `strand-orientation` (x3dna non la riporta) |
 
-Entrambi generati con l'exporter vero (non a mano), con uno script temporaneo non versionato poi eliminato (stessa convenzione degli esempi JSON). Rigenerati con la 0.3.0 il 2026-11-30, con gli stessi input (mc-annotate `1YMO_A.txt`, x3dna `1YMO_A.json`): cambiano la sezione `sequence`, con un solo `numbering-system`, e la data di esecuzione.
+Entrambi generati con l'exporter vero (non a mano), con uno script temporaneo non versionato poi eliminato (stessa convenzione degli esempi JSON). Rigenerati con la 0.3.0 il 2026-11-30, con gli stessi input (mc-annotate `1YMO_A.txt`, x3dna `1YMO_A.json`): cambiano la sezione `sequence`, con un solo `numbering-system`, e la data di esecuzione. Quello di mc-annotate è stato rigenerato il 2026-12-30: si aggiungono tre `edge-3p`, in coppie senza orientamento di cui il tool riporta un bordo.
 
 Come leggerli accanto al JSON — la stessa coppia (1,25) dell'esempio x3dna:
 

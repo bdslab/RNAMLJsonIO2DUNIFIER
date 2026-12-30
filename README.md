@@ -173,7 +173,7 @@ RNA2DUnifier produces four output formats, selected with the `OutputFormat` enum
 |----------------|--------|
 | `BPSEQ` | Canonical BPSEQ: one row per position, with the partner of the canonical (cWW) pair, or `0` |
 | `BPSEQE` | Extended BPSEQ: a header and, for every position, the partners of each Leontis–Westhof family |
-| `JSON` | JSON document (schema version `0.4.0`) |
+| `JSON` | JSON document (schema version `0.5.0`) |
 | `RNAML` | RNAML document |
 
 **Canonical BPSEQ** — classic three-column format (`index nucleotide partner`), one row for every position of the sequence; `0` means unpaired. Only **cWW** pairs are canonical:
