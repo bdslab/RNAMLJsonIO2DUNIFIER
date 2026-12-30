@@ -347,6 +347,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             ctx.PAIR_ID().getSymbol(),
             ctx.PAIR_ID().getText(),
             bondEdges.type(),
+            bondEdges.cisTransOrientation(),
             bondEdges.firstEdge(),
             bondEdges.secondEdge(),
             strandOrientation,
@@ -358,14 +359,15 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
 
     /**
      * The result of resolving a base‑pair line's bond: the {@link BondType} family, plus the
-     * raw, position‑faithful edge letters that {@link BondType#fromString} alone cannot
-     * preserve.
+     * orientation and the raw, position‑faithful edge letters that {@link BondType#fromString}
+     * alone cannot preserve.
      *
-     * @param type       the resolved {@link BondType}, a symmetric family that does not keep the order of the edges
-     * @param firstEdge  the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
-     * @param secondEdge the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
+     * @param type                the resolved {@link BondType}, a symmetric family that does not keep the order of the edges
+     * @param cisTransOrientation {@code "cis"}/{@code "trans"}, or {@code null} if the line does not report it
+     * @param firstEdge           the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
+     * @param secondEdge          the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
      */
-    private record BondEdges(BondType type, String firstEdge, String secondEdge) {}
+    private record BondEdges(BondType type, String cisTransOrientation, String firstEdge, String secondEdge) {}
 
     /**
      * Converts an orientation and bond string into an internal {@link BondType}, preserving
@@ -373,26 +375,29 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * <p>
      * The bond format is {@code edge1/edge2} (e.g., "W/W"). Orientation is either
      * "cis" (converted to 'c') or "trans" (converted to 't').
+     * <p>
+     * Without an orientation the bond cannot be classified, but the edges of its first contact are read by the same
+     * rule: {@code "O2'/Hh"} gives no edge for the first residue and {@code "H"} for the second.
      *
      * @param orientation the orientation token (may be null)
      * @param bond        the bond string (e.g., "W/W")
-     * @return the resolved bond and its raw edges; {@link BondEdges#type()} is
+     * @return the resolved bond, its orientation and its raw edges; {@link BondEdges#type()} is
      *         {@link BondType#UNKNOWN} if the orientation is missing, or if the bond is malformed or not recognised
      */
     private BondEdges getBondType(TerminalNode orientation, String bond) {
+        String cisTrans = null;
         if (orientation == null || orientation.getText().isEmpty()) {
             logger.warn("Missing orientation for bond '{}' -> UNKNOWN", bond);
-            return new BondEdges(BondType.UNKNOWN, null, null);
+        } else {
+            cisTrans = orientation.getText().equals("cis") ? "cis" : "trans";
         }
-
-        String prefix = orientation.getText().equals("cis") ? "c" : "t";
 
         String cleanBond = bond.split("\\s+")[0];
         String[] edges = cleanBond.split("/");
 
         if (edges.length < 2) {
             logger.warn("Malformed bond string '{}' - UNKNOWN", bond);
-            return new BondEdges(BondType.UNKNOWN, null, null);
+            return new BondEdges(BondType.UNKNOWN, cisTrans, null, null);
         }
 
         // Edges here may be atom names rather than LW edge letters for non-standard
@@ -402,8 +407,8 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         String edge1 = edges[0].isEmpty() ? "?" : edges[0].substring(0, 1);
         String edge2 = edges[1].isEmpty() ? "?" : edges[1].substring(0, 1);
 
-        BondType type = BondType.fromString(prefix + edge1 + edge2);
-        return new BondEdges(type, BondType.edgeLetterOrNull(edge1.charAt(0)), BondType.edgeLetterOrNull(edge2.charAt(0)));
+        BondType type = cisTrans == null ? BondType.UNKNOWN : BondType.fromString(cisTrans.charAt(0) + edge1 + edge2);
+        return new BondEdges(type, cisTrans, BondType.edgeLetterOrNull(edge1.charAt(0)), BondType.edgeLetterOrNull(edge2.charAt(0)));
     }
 
     /**
@@ -423,13 +428,13 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @return a new {@code Pair} with resolved positions and nucleotides
      */
     private Pair buildPair(Token token, String pos, BondType bondType, String stackingTopology) {
-        return buildPair(token, pos, bondType, null, null, null, null, stackingTopology);
+        return buildPair(token, pos, bondType, null, null, null, null, null, stackingTopology);
     }
 
     /**
-     * Builds a {@link Pair} object from a pair identifier string, a bond type, the raw
-     * per‑residue edges ({@code null}/{@code null} for stacking lines, which
-     * have no edge concept), the pair's strand orientation ({@code null} for
+     * Builds a {@link Pair} object from a pair identifier string, a bond type, the cis/trans
+     * orientation and the raw per‑residue edges (all {@code null} for stacking lines, which
+     * have neither), the pair's strand orientation ({@code null} for
      * stacking lines, and for base‑pair lines where mc‑annotate itself does not report one),
      * its Saenger classification (same null‑when‑absent rule), and its stacking
      * topology ({@code null} for base‑pair lines, which have no stacking‑topology
@@ -438,6 +443,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
      * @param token             the token of the pair identifier, where a rejection of the input is reported
      * @param pos                    the pair identifier (e.g., "A1-U2")
      * @param bondType               the type of interaction
+     * @param cisTransOrientation    {@code "cis"}/{@code "trans"}, or {@code null}
      * @param firstEdge              the raw edge for the first residue ("W"/"H"/"S"), or {@code null}
      * @param secondEdge             the raw edge for the second residue ("W"/"H"/"S"), or {@code null}
      * @param strandOrientation      {@code "antiparallel"}/{@code "parallel"}, or {@code null}
@@ -449,6 +455,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
         Token token,
         String pos,
         BondType bondType,
+        String cisTransOrientation,
         String firstEdge,
         String secondEdge,
         String strandOrientation,
@@ -492,6 +499,7 @@ public class McAnnotateCustomListener extends McAnnotateGrammarBaseListener {
             .setNucleotide1(nt1)
             .setNucleotide2(nt2)
             .setType(bondType)
+            .setCisTransOrientation(cisTransOrientation)
             .setFirstEdge(firstEdge)
             .setSecondEdge(secondEdge)
             .setStrandOrientation(strandOrientation)

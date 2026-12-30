@@ -63,6 +63,7 @@ class ReferenceReindexerTest {
 
     private static final String F_4PLX = "mmcif/4PLX.cif";
     private static final String F_2K95 = "mmcif/2K95_model1.cif";
+    private static final String F_1FJG = "mmcif/1FJG_chain_A_C1prime.cif";
     private static final String F_5LZA_V = "mmcif/5LZA_chain_v_C1prime.cif";
     private static final String F_PDB = "mmcif/4PLX_chain_B.pdb";
     private static final String F_NO_SEQRES = "mmcif/4PLX_no_seqres.cif";
@@ -705,6 +706,7 @@ class ReferenceReindexerTest {
                 assertEquals(i.getNucleotide2(), o.getNucleotide2());
                 assertEquals(i.getFirstEdge(), o.getFirstEdge());
                 assertEquals(i.getSecondEdge(), o.getSecondEdge());
+                assertEquals(i.getCisTransOrientation(), o.getCisTransOrientation());
                 assertEquals(i.getStrandOrientation(), o.getStrandOrientation());
                 assertEquals(i.getSaengerClassification(), o.getSaengerClassification());
                 assertEquals(i.getStackingTopology(), o.getStackingTopology());
@@ -1101,5 +1103,30 @@ class ReferenceReindexerTest {
 
         Run run = run(letters(10, "1A-2A", "3G-4A", "5A-6A", "7A-8A", "9A-10A"), ToolType.RNAPOLIS, referenceOfA(10));
         assertOneLetterWarning(run, 5, "1 of the 10", "3 (tool G, reference A)");
+    }
+
+    // ------------------------------------------------------------------ //
+    //  14. cis/trans orientation                                          //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("14. 1FJG, x3dna-DSSR e RNAview: l'orientamento letto dallo strumento sopravvive al riallineamento, anche nelle coppie UNKNOWN")
+    void cisTransOrientationSurvivesTheAlignment() throws IOException {
+        // Counted on the files: 36 LW that are not a family, 7 with 'c' and 13 with 't'; 50 edge pairs with '.' or '?', 28 cis, 22 tran
+        assertOrientationsOf(new Case(ToolType.X3DNA, "x3dna-dssr/1FJG_A_1_dssr.json"), 36, 7, 13);
+        assertOrientationsOf(new Case(ToolType.RNAVIEW, "rnaview/1FJG_A_1.pdb.out"), 50, 28, 22);
+    }
+
+    private static void assertOrientationsOf(Case c, int unknown, int cis, int trans) throws IOException {
+        ExtendedRNASecondaryStructure in = parse(c);
+        ExtendedRNASecondaryStructure out = ReferenceReindexer.reindex(in, c.tool(), reference(F_1FJG, "A"));
+        assertEquals(in.getPairs().size(), out.getPairs().size(), c + ": every pair is kept");
+        for (int k = 0; k < in.getPairs().size(); k++) {
+            assertEquals(in.getPairs().get(k).getCisTransOrientation(), out.getPairs().get(k).getCisTransOrientation(), c.toString());
+        }
+        List<Pair> left = out.getPairs().stream().filter(p -> p.getType() == BondType.UNKNOWN).toList();
+        assertEquals(unknown, left.size(), c.toString());
+        assertEquals(cis, left.stream().filter(p -> "cis".equals(p.getCisTransOrientation())).count(), c.toString());
+        assertEquals(trans, left.stream().filter(p -> "trans".equals(p.getCisTransOrientation())).count(), c.toString());
     }
 }

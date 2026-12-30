@@ -18,8 +18,13 @@ package it.unicam.cs.bdslab.rna2dunifier.parser.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import it.unicam.cs.bdslab.mcannotate.McAnnotateGrammarLexer;
 import it.unicam.cs.bdslab.mcannotate.McAnnotateGrammarParser;
+import it.unicam.cs.bdslab.rna2dunifier.listeners.mcAnnotate.McAnnotateCustomListener;
 import it.unicam.cs.bdslab.rna2dunifier.models.BondType;
 import it.unicam.cs.bdslab.rna2dunifier.models.ExtendedRNASecondaryStructure;
 import it.unicam.cs.bdslab.rna2dunifier.models.Pair;
@@ -38,6 +43,7 @@ import org.antlr.v4.runtime.Recognizer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 @DisplayName("McAnnotateParser – mc-annotate output")
 class McAnnotateParserTest {
@@ -467,5 +473,72 @@ class McAnnotateParserTest {
         // a one-letter name is kept, a longer name becomes N
         assertEquals(6, s.getSequence().length());
         assertEquals("GNGNNN", s.getSequence());
+    }
+
+    // =========================================================================
+    // Pairs that cannot be classified: orientation and edges
+    // =========================================================================
+
+    /** The type, the orientation and the two edges of the only base pair between two author numbers. */
+    private void assertReadBond(ExtendedRNASecondaryStructure s, int number1, int number2, BondType type, String orientation, String edge1, String edge2) {
+        List<Pair> found = s
+            .getPairs()
+            .stream()
+            .filter(p -> p.getType() != BondType.STACKING)
+            .filter(p -> p.getResidue1().getAuthSeqId() == number1 && p.getResidue2().getAuthSeqId() == number2)
+            .toList();
+        assertEquals(1, found.size(), "base pairs " + number1 + "-" + number2);
+        Pair p = found.get(0);
+        assertEquals(type, p.getType(), p.toString());
+        assertEquals(orientation, p.getCisTransOrientation(), p.toString());
+        assertEquals(edge1, p.getFirstEdge(), p.toString());
+        assertEquals(edge2, p.getSecondEdge(), p.toString());
+    }
+
+    @Test
+    @DisplayName("a bond with an edge that is not W, H or S is UNKNOWN, but keeps its orientation")
+    void testOrientationOfUnknownPairs() throws Exception {
+        ExtendedRNASecondaryStructure k95 = parser.parse(resource("2K95_A.txt"));
+        // "A105-A107 : U-G Ww/Bh pairing parallel cis one_hbond"
+        assertReadBond(k95, 105, 107, BondType.UNKNOWN, "cis", "W", null);
+        // "A97-A171 : U-A Bs/Bh O2'/Hh pairing parallel cis"
+        assertReadBond(k95, 97, 171, BondType.UNKNOWN, "cis", null, null);
+        // "A111-A331 : G-G Ww/Bh pairing antiparallel trans 115"
+        assertReadBond(parser.parse(resource("1FJG_A_1_MC_ANNOTATE.txt")), 111, 331, BondType.UNKNOWN, "trans", "W", null);
+        // "A14-A17 : outward pairing antiparallel cis", in the stackings: a stacking has no cis/trans orientation
+        assertNull(getStacking(parser.parse(resource("PAN2.mc-annotate.txt")).getPairs(), 13, 16).getCisTransOrientation());
+    }
+
+    @Test
+    @DisplayName("a base pair without cis/trans is UNKNOWN with no orientation, but keeps the edges of its first contact; the warning stays")
+    void testEdgesOfPairsWithoutOrientation() throws Exception {
+        Logger logger = (Logger) LoggerFactory.getLogger(McAnnotateCustomListener.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        ExtendedRNASecondaryStructure ymo;
+        try {
+            ymo = parser.parse(resource("1YMO_A.txt"));
+        } finally {
+            logger.detachAppender(appender);
+        }
+        assertReadBond(ymo, 6, 7, BondType.UNKNOWN, null, null, "H"); // "O2'/Hh adjacent_5p pairing"
+        assertReadBond(ymo, 13, 43, BondType.UNKNOWN, null, null, "W"); // "O2P/Ww O2P/Bh pairing"
+        assertReadBond(ymo, 2, 3, BondType.UNKNOWN, null, null, null); // "O2'/C8 adjacent_5p upward pairing"
+        assertReadBond(ymo, 12, 17, BondType.UNKNOWN, null, null, null); // "Bh/O2P pairing"
+
+        ExtendedRNASecondaryStructure fjg = parser.parse(resource("1FJG_A_1_MC_ANNOTATE.txt"));
+        assertReadBond(fjg, 9, 558, BondType.UNKNOWN, null, "H", null); // "Hh/O2' pairing"
+        assertReadBond(fjg, 16, 1080, BondType.UNKNOWN, null, "S", null); // "Ss/O2' pairing"
+
+        // One warning for each of the 8 lines of 1YMO_A without cis/trans
+        List<String> warnings = appender.list
+            .stream()
+            .filter(e -> e.getLevel() == Level.WARN)
+            .map(ILoggingEvent::getFormattedMessage)
+            .filter(m -> m.startsWith("Missing orientation"))
+            .toList();
+        assertEquals(8, warnings.size(), warnings.toString());
+        assertTrue(warnings.contains("Missing orientation for bond 'O2'/Hh' -> UNKNOWN"), warnings.toString());
     }
 }

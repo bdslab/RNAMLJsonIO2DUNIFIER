@@ -386,4 +386,40 @@ class RnaviewParserTest {
         // "16_59, V:    16 U-U    59 V: W/W tran        XII,XIII"
         assertSaengerOfPair(s, 15, 58, "XII,XIII");
     }
+
+    /** The type, the orientation and the two edges of the only pair with the given assigned numbers (from 1, as in the file). */
+    private void assertReadBond(ExtendedRNASecondaryStructure s, int number1, int number2, BondType type, String orientation, String edge1, String edge2) {
+        List<Pair> found = s.getPairs().stream().filter(p -> p.getPos1() == number1 - 1 && p.getPos2() == number2 - 1).toList();
+        assertEquals(1, found.size(), "pairs " + number1 + "_" + number2);
+        Pair p = found.get(0);
+        assertEquals(type, p.getType(), p.toString());
+        assertEquals(orientation, p.getCisTransOrientation(), p.toString());
+        assertEquals(edge1, p.getFirstEdge(), p.toString());
+        assertEquals(edge2, p.getSecondEdge(), p.toString());
+    }
+
+    @Test
+    @DisplayName("an edge pair with '.' or '?' is UNKNOWN, but keeps the orientation ('tran' is 'trans') and the other edge")
+    void testOrientationAndEdgeOfUnknownPairs() throws Exception {
+        assertReadBond(parseWithoutSyntaxErrors("2K95_A.pdb.out"), 14, 44, BondType.UNKNOWN, "trans", "H", null); // "H/. tran"
+        assertReadBond(parseWithoutSyntaxErrors("2M8K_A.pdb.out"), 11, 16, BondType.UNKNOWN, "cis", "W", null); // "W/. cis"
+        ExtendedRNASecondaryStructure fjg = parseWithoutSyntaxErrors("1FJG_A_1.pdb.out");
+        assertReadBond(fjg, 832, 845, BondType.UNKNOWN, "cis", null, "W"); // "./W cis"
+        assertReadBond(fjg, 210, 372, BondType.UNKNOWN, "cis", "S", null); // "S/? cis"
+        assertReadBond(fjg, 96, 316, BondType.UNKNOWN, "trans", null, "H"); // "?/H tran"
+        assertReadBond(fjg, 1421, 1423, BondType.UNKNOWN, "cis", null, null); // "?/? cis"
+    }
+
+    @Test
+    @DisplayName("the orientation is read also for a classified pair, and a stacking has none")
+    void testOrientationOfClassifiedPairsAndStackings() throws Exception {
+        ExtendedRNASecondaryStructure fjg = parseWithoutSyntaxErrors("1FJG_A_1.pdb.out");
+        for (Pair p : fjg.getPairs()) {
+            if (p.getType() == BondType.STACKING) {
+                assertNull(p.getCisTransOrientation(), p.toString());
+            } else if (p.getType() != BondType.UNKNOWN) {
+                assertEquals(p.getType().isCis() ? "cis" : "trans", p.getCisTransOrientation(), p.toString());
+            }
+        }
+    }
 }

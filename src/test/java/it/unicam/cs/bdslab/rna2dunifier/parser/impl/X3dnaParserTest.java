@@ -606,4 +606,37 @@ class X3dnaParserTest {
         assertTrue(parser.parse(resource("4PLX_B_dssr.json")).reportsInsertionCodes());
         assertTrue(parser.parse(resource("1FJG_A_1_dssr.json")).reportsInsertionCodes());
     }
+
+    // -------------------------------------------------------------------------
+    // cis/trans orientation, also of the pairs that cannot be classified
+    // -------------------------------------------------------------------------
+
+    /** The type, the orientation and the two edges of the only pair between two author numbers without insertion code. */
+    private void assertReadBond(ExtendedRNASecondaryStructure s, int number1, int number2, BondType type, String orientation, String edge1, String edge2) {
+        List<Pair> found = s
+            .getPairs()
+            .stream()
+            .filter(p -> p.getResidue1().getAuthSeqId() == number1 && p.getResidue2().getAuthSeqId() == number2)
+            .toList();
+        assertEquals(1, found.size(), "pairs " + number1 + "-" + number2);
+        Pair p = found.get(0);
+        assertEquals(type, p.getType(), p.toString());
+        assertEquals(orientation, p.getCisTransOrientation(), p.toString());
+        assertEquals(edge1, p.getFirstEdge(), p.toString());
+        assertEquals(edge2, p.getSecondEdge(), p.toString());
+    }
+
+    @Test
+    @DisplayName("LW with an unknown edge: 'c.W' and 't.W' keep the orientation, '.WW', '.H.' and '--' have none")
+    void testOrientationOfUnknownPairs() throws Exception {
+        ExtendedRNASecondaryStructure k95 = parser.parse(resource("2K95_A_dssr.json"));
+        assertReadBond(k95, 103, 112, BondType.UNKNOWN, "cis", null, "W"); // "c.W"
+        ExtendedRNASecondaryStructure plx = parser.parse(resource("4PLX_B_dssr.json"));
+        assertReadBond(plx, 1, 55, BondType.UNKNOWN, null, "H", null); // ".H."
+        ExtendedRNASecondaryStructure j6b = parser.parse(resource("3J6B_A_A_dssr.json"));
+        assertReadBond(j6b, 111, 156, BondType.UNKNOWN, "trans", null, "W"); // "t.W"
+        assertReadBond(j6b, 712, 898, BondType.UNKNOWN, "trans", "H", null); // "tH."
+        assertReadBond(j6b, 429, 1935, BondType.UNKNOWN, null, "W", "W"); // ".WW"
+        assertReadBond(j6b, 341, 360, BondType.UNKNOWN, null, null, null); // "--"
+    }
 }

@@ -260,7 +260,11 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             String edgePair = ctx.EDGE_PAIR().getText();
             String orientation = ctx.ORIENTATION().getText();
             EdgePairConverter.EdgeConversion conversion = EdgePairConverter.convert(edgePair, orientation);
-            pairBuilder.setType(conversion.type()).setFirstEdge(conversion.firstEdge()).setSecondEdge(conversion.secondEdge());
+            pairBuilder
+                .setType(conversion.type())
+                .setCisTransOrientation(orientationOf(orientation))
+                .setFirstEdge(conversion.firstEdge())
+                .setSecondEdge(conversion.secondEdge());
             if (logger.isTraceEnabled()) {
                 logger.trace(
                     "Annotation: edgePair={}, orientation={} -> BondType={}",
@@ -272,6 +276,15 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
         }
     }
 
+    /** RNAview writes {@code cis} and {@code tran}: {@code "cis"}, {@code "trans"}, or {@code null} for any other text. */
+    private static String orientationOf(String orientation) {
+        return switch (orientation) {
+            case "cis" -> "cis";
+            case "tran" -> "trans";
+            default -> null;
+        };
+    }
+
     /**
      * Helper class that converts an RNAview edge pair (e.g., "W/W", "S/H", "-/-")
      * and orientation ("cis"/"trans") into the corresponding {@link BondType}.
@@ -279,7 +292,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
      * <p>This class is stateless and thread‑safe; its static mapping tables are built once.
      * The conversion rules are:
      * <ul>
-     *   <li>If either edge is '.' or '?' → {@code BondType.UNKNOWN}.</li>
+     *   <li>If either edge is '.' or '?' → {@code BondType.UNKNOWN}; the other edge, if it is W, H or S, is kept.</li>
      *   <li>If both edges are identical and are '-' or '+' → canonical pair (cWW or tWW).</li>
      *   <li>Otherwise, the result is constructed as {@code prefix + edge1 + edge2},
      *       where prefix is 'c' for cis and 't' for trans.</li>
@@ -325,7 +338,7 @@ public class RNAviewCustomListener extends RNAviewGrammarBaseListener {
             // Unknown edge characters
             if (edge1 == '.' || edge2 == '.' || edge1 == '?' || edge2 == '?') {
                 logger.warn("Unknown edge character(s) in '{}' - setting bond type to UNKNOWN", edgePair);
-                return new EdgeConversion(BondType.UNKNOWN, null, null);
+                return new EdgeConversion(BondType.UNKNOWN, BondType.edgeLetterOrNull(edge1), BondType.edgeLetterOrNull(edge2));
             }
 
             // Special case: '-' or '+' indicate canonical Watson-Crick pairs (WW) - both edges

@@ -43,7 +43,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests of the JSON export with a reference (schema 0.4.0): the residue table has one row for every position of
+ * Tests of the JSON export with a reference (schema 0.5.0): the residue table has one row for every position of
  * the reference, the residues without coordinates have {@code authSeqId = null}, and {@code labelSeqId} and
  * {@code structure.labelAsymId} are written.
  *
@@ -52,7 +52,7 @@ import org.junit.jupiter.api.Test;
  * (rows {@code B 1 <seq_id> <mon_id> <ndb> <pdb> <auth_seq_num> ...}, with {@code ?} as author number where the
  * residue has no coordinates), and the {@code label_asym_id} from the {@code ATOM} rows of the author chain.
  */
-@DisplayName("JsonExporter 0.4.0 – con riferimento mmCIF/PDB")
+@DisplayName("JsonExporter 0.5.0 – con riferimento mmCIF/PDB")
 class JsonExporterReferenceTest {
 
     private static final String REF_4PLX = "mmcif/4PLX.cif";
@@ -131,7 +131,7 @@ class JsonExporterReferenceTest {
         ChainReference reference = ChainReferenceReader.read(file(REF_4PLX), "B");
         JsonNode root = exportWithReference(ToolType.BPNET, BPNET_4PLX_B, reference);
 
-        assertEquals("0.4.0", root.get("schemaVersion").asText());
+        assertEquals("0.5.0", root.get("schemaVersion").asText());
         JsonNode residues = root.get("residues");
         assertEquals(76, residues.size());
 
@@ -239,7 +239,7 @@ class JsonExporterReferenceTest {
         assertTrue(withoutReference.getReferenceResidues().isEmpty());
         JsonNode root = mapper.readTree(exporter.export(withoutReference));
 
-        assertEquals("0.4.0", root.get("schemaVersion").asText());
+        assertEquals("0.5.0", root.get("schemaVersion").asText());
         assertEquals(withoutReference.getResidueByPosition().size(), root.get("residues").size());
         assertTrue(root.get("residues").size() < 73, "only the residues with interactions");
         assertTrue(root.get("structure").get("labelAsymId").isNull());

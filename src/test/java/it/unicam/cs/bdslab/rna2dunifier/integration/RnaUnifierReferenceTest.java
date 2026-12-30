@@ -649,7 +649,7 @@ class RnaUnifierReferenceTest {
 
         String local = unifier.processLocal(tool, ToolType.BPNET, OutputFormat.JSON, ref, "B");
         JsonNode root = mapper.readTree(local);
-        assertEquals("0.4.0", root.get("schemaVersion").asText());
+        assertEquals("0.5.0", root.get("schemaVersion").asText());
         assertEquals(76, root.get("residues").size());
         List<Integer> unmodelled = new ArrayList<>();
         for (JsonNode r : root.get("residues")) {

@@ -231,6 +231,22 @@ class RnamlExporterWellFormednessTest {
         assertValid(xml, "a structure with zero interactions");
     }
 
+    @Test
+    @DisplayName("a pair of unknown family with its orientation and one edge (RNAview 'H/. tran', 2K95) gives a document valid against the DTD")
+    void unknownPairWithOrientationIsValidAgainstTheDtd() throws Exception {
+        ExtendedRNASecondaryStructure structure = parse(ToolType.RNAVIEW, "rna-output/rnaview/2K95_A.pdb.out");
+        String xml = new RnamlExporter().export(RnaModelEnricher.enrich(structure, ToolType.RNAVIEW, DATE));
+        // "14_44, A:   106 C-C   180 A: H/. tran": edge-5p and bond-orientation, no edge-3p
+        String pair = xml
+            .lines()
+            .map(String::strip)
+            .collect(java.util.stream.Collectors.joining())
+            .replaceFirst(".*<base-pair>(?=<base-id-5p><base-id><position>14</position></base-id></base-id-5p><base-id-3p><base-id><position>44<)", "")
+            .replaceFirst("</base-pair>.*", "");
+        assertTrue(pair.endsWith("</base-id-3p><edge-5p>H</edge-5p><bond-orientation>t</bond-orientation>"), pair);
+        assertValid(xml, "RNAview 2K95_A");
+    }
+
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = { "1YMO_A.mcannotate.example.rnaml.xml", "1YMO_A.x3dna.example.rnaml.xml" })
     @DisplayName("the two examples in docs/design/rnaml-export/examples are valid against the DTD")

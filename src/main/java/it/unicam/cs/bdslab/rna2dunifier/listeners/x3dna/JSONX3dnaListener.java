@@ -44,7 +44,8 @@ import org.slf4j.LoggerFactory;
  *   <li>Keeping the raw, non‑"N"-normalised residue code (e.g. {@code "GTP"}) in that same
  *       {@link ResidueId}, while {@code nt1}/{@code nt2} stay normalised on
  *       {@link Pair#getNucleotide1()}/{@link Pair#getNucleotide2()} for compatibility.</li>
- *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType}.</li>
+ *   <li>Converting x3dna bond type annotations (e.g., {@code "cWW"}, {@code "tSH"}) into internal {@link BondType},
+ *       and keeping the cis/trans orientation also when an edge is unknown (e.g. {@code "c.W"}).</li>
  *   <li>Building a zero‑based position map from the residues, identified by PDB number and insertion code, to
  *       ensure consistent indexing: the residues are ordered by number and, with the same number, the one without a
  *       code comes first, then the others in the order of their codes.</li>
@@ -246,7 +247,7 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     // the test samples include non-canonical-order codes like "cHW"/"cSW",
                     // which BondType.fromString's canonicalisation alone would collapse.
                     String[] edges = BondType.extractRawEdges(val);
-                    currentPairBuilder.setFirstEdge(edges[0]).setSecondEdge(edges[1]);
+                    currentPairBuilder.setFirstEdge(edges[0]).setSecondEdge(edges[1]).setCisTransOrientation(orientationOf(val));
                     break;
                 case "Saenger":
                     // DSSR's own "not applicable" marker is "--"; treated as
@@ -257,6 +258,18 @@ public class JSONX3dnaListener extends JSONBaseListener {
                     break;
             }
         }
+    }
+
+    /**
+     * Reads the orientation from the first character of DSSR's {@code "LW"}: {@code 'c'} or {@code 't'}.
+     *
+     * @param lw the raw code, e.g. {@code "cWW"}, {@code "t.S"}, {@code ".WW"} or {@code "--"}
+     * @return {@code "cis"}, {@code "trans"}, or {@code null} for any other character
+     */
+    private static String orientationOf(String lw) {
+        if (lw.startsWith("c")) return "cis";
+        if (lw.startsWith("t")) return "trans";
+        return null;
     }
 
     /**
